@@ -2,6 +2,9 @@
 __pycache__/
 *.pyc
 .env
+var/media/
+var/backups/
+var/secrets/
 .pytest_cache/
 
 # Competitor Intel

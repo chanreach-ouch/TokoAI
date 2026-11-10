@@ -1,3 +1,4 @@
+import os
 import asyncio
 import uuid
 from datetime import datetime, timezone, timedelta
@@ -19,16 +20,17 @@ from app.config import settings
 from app.services.gemini import embed_text
 
 async def seed():
+    seed_email = os.environ["TOKOAI_SEED_SELLER_EMAIL"]
     engine = create_async_engine(settings.DATABASE_URL)
     async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     
     async with async_session() as session:
         # 1. Fetch or verify admin seller
-        result = await session.execute(select(Seller).where(Seller.email == "admin@tokoai.com"))
+        result = await session.execute(select(Seller).where(Seller.email == seed_email))
         seller = result.scalar_one_or_none()
         
         if not seller:
-            print("Admin seller not found! Run recreate_db.py first.")
+            print("Explicit seed seller not found; create the account through the approved bootstrap flow.")
             return
 
         print(f"Seeding TokoAI v2.0 mock data for: {seller.email} ({seller.id})")

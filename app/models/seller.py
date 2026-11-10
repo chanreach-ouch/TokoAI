@@ -13,7 +13,7 @@ class SellerRole(str, enum.Enum):
 class AITrustMode(str, enum.Enum):
     CAUTIOUS = "CAUTIOUS" # Draft only, requires swipe to approve
     BALANCED = "BALANCED" # Auto-replies FAQs, but drafts orders
-    AUTOPILOT = "AUTOPILOT" # Full automation, creates orders, books logistics
+    AUTOPILOT = "AUTOPILOT" # Validated sales tools; never payment verification or automatic dispatch
 
 class Seller(Base):
     __tablename__ = "sellers"
@@ -22,11 +22,14 @@ class Seller(Base):
     hashed_password: Mapped[str] = mapped_column(String, nullable=False)
     
     role: Mapped[str] = mapped_column(String, default=SellerRole.OWNER.value)
-    shop_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("shops.id"), nullable=True)
+    shop_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("shops.id", use_alter=True, name="fk_sellers_shop_id"), nullable=True)
     
     # SaaS Multi-tenant Features
     is_superadmin: Mapped[bool] = mapped_column(default=False)
     is_active: Mapped[bool] = mapped_column(default=True)
+    token_version: Mapped[int] = mapped_column(default=0, server_default="0")
+    ai_enabled: Mapped[bool] = mapped_column(default=True, server_default="true")
+    automation_version: Mapped[int] = mapped_column(default=0, server_default="0")
     bot_tone: Mapped[str] = mapped_column(String, default="Professional")
     ai_trust_mode: Mapped[str] = mapped_column(String, default=AITrustMode.BALANCED.value)
     ai_token_usage: Mapped[int] = mapped_column(default=0)

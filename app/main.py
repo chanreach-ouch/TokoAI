@@ -1,5 +1,4 @@
 from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
 from app.api.v1.tiktok_webhook import router as tiktok_router
 from app.api.v1.webhooks_bakong import router as bakong_router
 from app.api.v1.products import router as products_router
@@ -14,11 +13,33 @@ from app.api.v1.analytics import router as analytics_router
 from app.api.v1.customers import router as customers_router
 from app.api.v1.social_comments import router as social_comments_router
 from app.api.v1.consultant import router as consultant_router
-import os
+from app.api.v1.payments import router as payments_router
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from app.core.rate_limit import limiter
+from app.services.media import UploadBodyLimit
+from contextlib import asynccontextmanager
+from app.core.auth import get_signing_key
+from app.config import settings
+from app.core.observability import RequestObservability
+from app.api.v1.operations import router as operations_router
+
+
+@asynccontextmanager
+async def lifespan(app):
+    from app.core.observability import configure_logging
+    configure_logging()
+    get_signing_key()
+    from app.core.browser_session import validate_session_config
+    validate_session_config()
+    try:
+        yield
+    finally:
+        from app.core.db import engine
+        from app.core.redis import close_pools
+        await close_pools()
+        await engine.dispose()
 
 description = """
 **TokoAI Commerce Agent API (Cambodia Edition v2.0)**
@@ -34,6 +55,7 @@ Core backend engine powering TokoAI, an autonomous multi-tenant AI conversationa
 """
 
 app = FastAPI(
+    lifespan=lifespan,
     title="TokoAI Commerce Agent",
     description=description,
     version="2.0.0",
@@ -43,22 +65,24 @@ app = FastAPI(
     }
 )
 
-frontend_url = os.getenv("FRONTEND_URL", "http://localhost:3000")
+frontend_url = settings.FRONTEND_URL.rstrip("/")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[frontend_url, "http://localhost:3000"],
+    allow_origins=[frontend_url],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 app.state.limiter = limiter
+app.add_middleware(UploadBodyLimit)
+app.add_middleware(RequestObservability)
+app.include_router(operations_router)
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
-# Ensure static directory exists
-os.makedirs("app/static/uploads", exist_ok=True)
-app.mount("/static", StaticFiles(directory="app/static"), name="static")
+# Legacy uploads remain on disk, but are not exposed through a public static mount.
+# New sanitized product images use the authenticated products image endpoint.
 
 app.include_router(auth_router, prefix="/api/v1/auth", tags=["Authentication"])
 app.include_router(admin_router, prefix="/api/v1/admin", tags=["Platform Admin"])
@@ -74,7 +98,8 @@ app.include_router(customers_router, prefix="/api/v1")
 app.include_router(orders_router, prefix="/api/v1/orders", tags=["Order Management"])
 app.include_router(social_comments_router, prefix="/api/v1")
 app.include_router(consultant_router, prefix="/api/v1")
+app.include_router(payments_router, prefix="/api/v1")
 
 @app.get("/health")
 async def health_check():
-    return {"status": "healthy", "version": "2.0.0"}
+    return {"status": "alive", "version": "2.0.0", "readiness": "/health/ready"}

@@ -1,25 +1,31 @@
 "use client";
+import { apiErrorMessage } from "@/lib/errors";
 
-import { useState, useEffect } from "react";
-import { CheckCircle2, ToggleLeft, ToggleRight, Sparkles, CreditCard, Shield, Users, RefreshCw } from "lucide-react";
-import { Button, Card, Input, Textarea, Badge } from "@/components/ui/design-system";
+import { useState } from "react";
+import { useMerchantQuery } from "@/lib/merchant-query";
+import { MerchantState } from "@/components/MerchantState";
+import { CheckCircle2, ToggleLeft, ToggleRight, Sparkles, CreditCard, Shield, Users } from "lucide-react";
+import { Button, Card, Input, Badge } from "@/components/ui/design-system";
 import api from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
 import { useAuth } from "@/context/AuthContext";
 
+interface Settings {
+  bot_tone: string; ai_trust_mode: string; ai_enabled: boolean;
+  ai_token_usage: number; ai_message_limit: number; subscription_tier: string;
+}
 export default function SettingsPage() {
+  const query = useMerchantQuery<Settings>('/seller/settings', true);
+  const { token } = useAuth();
+  return query.data ? <SettingsForm key={`${token}:${JSON.stringify(query.data)}`} settings={query.data} refresh={query.refresh}/> : <MerchantState {...query}/>;
+}
+function SettingsForm({ settings, refresh }: { settings: Settings; refresh: () => void }) {
   const { user } = useAuth();
-  const [tone, setTone] = useState('Friendly');
-  const [aiTrustMode, setAiTrustMode] = useState('BALANCED');
-  const [dualCurrency, setDualCurrency] = useState(true);
-  const [isLoading, setIsLoading] = useState(true);
+  const [tone, setTone] = useState(settings.bot_tone);
+  const [aiTrustMode, setAiTrustMode] = useState(settings.ai_trust_mode);
+  const [isActive, setIsActive] = useState(settings.ai_enabled);
   const [isSaving, setIsSaving] = useState(false);
-  const [isActive, setIsActive] = useState(true);
-  
-  // Billing state
-  const [usage, setUsage] = useState(0);
-  const [limit, setLimit] = useState(50);
-  const [tier, setTier] = useState("FREE");
+  const usage = settings.ai_token_usage, limit = settings.ai_message_limit, tier = settings.subscription_tier;
 
   // Staff state
   const [staffEmail, setStaffEmail] = useState("");
@@ -27,37 +33,16 @@ export default function SettingsPage() {
   const [isInviting, setIsInviting] = useState(false);
 
   const toast = useToast();
-
-  useEffect(() => {
-    fetchSettings();
-  }, []);
-
-  const fetchSettings = async () => {
-    try {
-      const res = await api.get('/seller/settings');
-      setTone(res.data.bot_tone || 'Friendly');
-      setAiTrustMode(res.data.ai_trust_mode || 'BALANCED');
-      setIsActive(res.data.is_active ?? true);
-      setUsage(res.data.ai_token_usage || 0);
-      setLimit(res.data.ai_message_limit || 50);
-      setTier(res.data.subscription_tier || "FREE");
-    } catch(e) {
-      console.error(e);
-      toast.error("Failed to load shop settings");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const handleSave = async () => {
     setIsSaving(true);
     try {
       await api.post('/seller/settings', {
         bot_tone: tone,
         ai_trust_mode: aiTrustMode,
-        is_active: isActive
+        ai_enabled: isActive
       });
-      toast.success("AI safeguards & bot settings saved!");
+      toast.success("AI safeguards and tone saved.");
+      refresh();
     } catch(e) {
       console.error(e);
       toast.error("Failed to update settings");
@@ -82,24 +67,17 @@ export default function SettingsPage() {
       await api.post('/auth/invite', { 
         email: staffEmail, 
         password: staffPassword, 
-        shop_id: (user as any)?.shop_id || undefined 
+        shop_id: user?.shop_id || undefined
       });
-      toast.success(`Staff agent ${staffEmail} invited successfully!`);
+      toast.success(`Staff agent ${staffEmail} account created. Share access securely.`);
       setStaffEmail("");
       setStaffPassword("");
-    } catch (e: any) {
-      toast.error(e.response?.data?.detail || "Failed to invite staff agent.");
+    } catch (e: unknown) {
+      toast.error(apiErrorMessage(e, "Failed to invite staff agent."));
     } finally {
       setIsInviting(false);
     }
   };
-
-  if (isLoading) return (
-    <div className="p-12 text-center text-xs text-slate-400">
-      <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-[#1B38A6]" />
-      Loading shop configurations...
-    </div>
-  );
 
   return (
     <div className="max-w-3xl space-y-8 animate-in fade-in duration-500 pb-12">
@@ -113,7 +91,7 @@ export default function SettingsPage() {
           <Badge variant="brand" className="text-[10px]">Autopilot Controls</Badge>
         </div>
         <p className="text-xs md:text-sm text-slate-500 mt-1">
-          Tune conversational Khmer tone, autonomous Bakong checkout limits, and staff roles.
+          Manage saved Khmer tone, AI processing policy and staff accounts. Live delivery and bank verification remain disabled.
         </p>
       </div>
 
@@ -126,26 +104,26 @@ export default function SettingsPage() {
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-bold text-[#0F172A]">{tier} Merchant Tier</h3>
-              <Badge variant="brand" className="text-[9px]">Active</Badge>
+              <Badge variant="brand" className="text-[9px]">Recorded plan</Badge>
             </div>
             <p className="text-xs text-slate-500">
-              AI Messages Handled: <span className={usage >= limit ? "text-rose-600 font-bold" : "text-[#0F172A] font-extrabold tabular-nums"}>{usage}</span> / {limit}
+              AI message quota used: <span className={usage >= limit ? "text-rose-600 font-bold" : "text-[#0F172A] font-extrabold tabular-nums"}>{usage}</span> / {limit}
             </p>
             {/* Progress bar */}
             <div className="w-48 h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1.5">
               <div 
                 className="h-full bg-[#1B38A6] rounded-full transition-all duration-500" 
-                style={{ width: `${Math.min(100, (usage / limit) * 100)}%` }}
+                style={{ width: `${Math.min(100, limit > 0 ? (usage / limit) * 100 : 0)}%` }}
               />
             </div>
             {usage >= limit && (
               <p className="text-[10px] text-rose-600 font-bold uppercase tracking-wider mt-1">
-                Monthly quota reached. Auto-replies paused.
+                Quota reached. New AI generation is blocked.
               </p>
             )}
           </div>
-          <Button variant="primary" className="text-xs h-9 px-4 shrink-0">
-            Upgrade via ABA Payway 🇰🇭
+          <Button variant="primary" disabled title="Self-service billing is not available" className="text-xs h-9 px-4 shrink-0">
+            Self-service billing unavailable
           </Button>
         </Card>
       </div>
@@ -159,7 +137,7 @@ export default function SettingsPage() {
           {[
             { id: 'Friendly', label: 'Friendly (រួសរាយ)', desc: 'Warm, sisterly/brotherly, uses បាទ/ចាស៎ & gentle emojis' },
             { id: 'Professional', label: 'Professional (គួរសម)', desc: 'Direct, crisp, high-trust corporate retail standard' },
-            { id: 'Aggressive Sales', label: 'Fast Closer (ជំរុញ)', desc: 'High urgency, highlights scarcity & fast dispatch' }
+            { id: 'Aggressive Sales', label: 'Fast Closer (ជំរុញ)', desc: 'Sales-focused tone; stock and fulfillment checks still apply' }
           ].map(t => {
             const isSelected = tone.toLowerCase() === t.id.toLowerCase();
             return (
@@ -183,6 +161,12 @@ export default function SettingsPage() {
         </div>
       </div>
 
+      <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4">
+        <div><h2 className="text-sm font-bold">AI processing</h2><p className="text-xs text-slate-600">Changes apply after Save. Pausing does not suspend your account.</p></div>
+        <button type="button" aria-label="Enable AI processing" aria-pressed={isActive} onClick={() => setIsActive(value => !value)} className="rounded-lg p-2 focus-visible:ring-2 focus-visible:ring-blue-600">
+          {isActive ? <ToggleRight size={32}/> : <ToggleLeft size={32}/>}
+        </button>
+      </div>
       {/* AI Trust Engine */}
       <div className="space-y-3 pt-6 border-t border-slate-200/80">
         <div className="flex items-center justify-between">
@@ -191,13 +175,13 @@ export default function SettingsPage() {
           </h2>
           <Badge variant="success" className="text-[9px]">TokoAI Proprietary</Badge>
         </div>
-        <p className="text-xs text-slate-500">Choose how much autonomous authority Gemini has to close sales and generate QR codes.</p>
+        <p className="text-xs text-slate-500">Select the policy for new AI processing. Human takeover, stock checks and payment safeguards always apply.</p>
         
         <div className="grid gap-3">
           {[
-            { id: 'CAUTIOUS', title: 'Cautious (Draft Only)', desc: 'AI prepares responses and KHQR codes as drafts, but requires owner swipe-to-send.' },
-            { id: 'BALANCED', title: 'Balanced Autonomy (Recommended)', desc: 'Auto-replies to inquiries & stock checks; requests approval only on high-value items (>$100).' },
-            { id: 'AUTOPILOT', title: 'Full Autopilot 24/7', desc: '100% autonomous. Closes sales at 2 AM, issues Bakong KHQR, and books J&T waybills.' }
+            { id: 'CAUTIOUS', title: 'Cautious (Draft Only)', desc: 'Text drafts only. No automatic buyer sends or sales tools.' },
+            { id: 'BALANCED', title: 'Balanced Autonomy (Recommended)', desc: 'Only an exact current stored FAQ answer is eligible for automatic sending. Other responses are drafts; sales tools are blocked.' },
+            { id: 'AUTOPILOT', title: 'Autopilot (Validated Sales Tools)', desc: 'Validated sales tools may reserve stock and create orders. No payment verification or carrier booking. Live sending remains disabled.' }
           ].map(mode => {
             const isSelected = aiTrustMode === mode.id;
             return (
@@ -221,23 +205,7 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* Dual Currency Switcher */}
-      <div className="pt-6 border-t border-slate-200/80">
-        <div className="flex items-center justify-between p-4 bg-white border border-slate-200/80 rounded-2xl shadow-sm">
-          <div>
-            <h3 className="text-xs font-bold text-[#0F172A]">Dual Currency Display ($USD / ៛KHR)</h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">
-              AI automatically quotes prices in both US Dollars and Khmer Riel using 4,100 KHR exchange rate.
-            </p>
-          </div>
-          <button 
-            onClick={() => setDualCurrency(!dualCurrency)} 
-            className="p-1 focus:outline-none transition-colors"
-          >
-            {dualCurrency ? <ToggleRight size={32} className="text-[#1B38A6]" /> : <ToggleLeft size={32} className="text-slate-300" />}
-          </button>
-        </div>
-      </div>
+      <p className="text-xs leading-relaxed text-slate-600">Orders and receipts use USD. Any KHR display uses an illustrative 4,100 KHR per USD estimate, not a verified live exchange rate. Currency preferences are not configurable.</p>
 
       {/* Staff Management */}
       <div className="space-y-3 pt-6 border-t border-slate-200/80">
@@ -245,7 +213,7 @@ export default function SettingsPage() {
           <Users size={14} className="text-[#1B38A6]" /> Staff Agent Access
         </h2>
         <p className="text-xs text-slate-500">
-          Invite team members to handle manual customer chat takeovers. Staff cannot access billing or integrations.
+          Create a staff account for your shop. Staff may handle inbox, CRM and orders; owner settings remain restricted. No invitation email is sent.
         </p>
         
         <Card className="p-4 bg-white border border-slate-200/80 rounded-2xl shadow-sm space-y-3">
@@ -253,14 +221,14 @@ export default function SettingsPage() {
             <Input 
               placeholder="Staff Email (e.g. staff@shop.com)" 
               value={staffEmail}
-              onChange={(e: any) => setStaffEmail(e.target.value)}
+              onChange={(e) => setStaffEmail(e.target.value)}
               className="flex-1 text-xs"
             />
             <Input 
               type="password"
-              placeholder="Temporary Password (e.g. Toko@2026)" 
+              placeholder="Staff account password"
               value={staffPassword}
-              onChange={(e: any) => setStaffPassword(e.target.value)}
+              onChange={(e) => setStaffPassword(e.target.value)}
               className="flex-1 text-xs"
             />
             <Button 
@@ -269,7 +237,7 @@ export default function SettingsPage() {
               onClick={handleInviteStaff}
               disabled={isInviting}
             >
-              {isInviting ? "Inviting..." : "Invite Agent"}
+              {isInviting ? "Creating..." : "Create staff account"}
             </Button>
           </div>
         </Card>
@@ -283,7 +251,7 @@ export default function SettingsPage() {
           className="w-full h-11 text-sm font-bold"
           disabled={isSaving}
         >
-          {isSaving ? "Saving..." : "Save Settings & Update AI Core"}
+          {isSaving ? "Saving..." : "Save settings"}
         </Button>
       </div>
 

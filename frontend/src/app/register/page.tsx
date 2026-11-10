@@ -1,10 +1,12 @@
 "use client";
+import { apiErrorMessage } from "@/lib/errors";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Lock, Mail, CheckCircle2, Sparkles, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { Button, Input } from "@/components/ui/design-system";
+import { useAuth } from "@/context/AuthContext";
 import api from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
 
@@ -15,6 +17,7 @@ export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const toast = useToast();
+  const { login } = useAuth();
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,14 +27,14 @@ export default function RegisterPage() {
       await api.post("/auth/register", { email, password });
       
       // 2. Auto-login to obtain session token
-      const res = await api.post("/auth/login", { email, password });
-      localStorage.setItem("tokoai_token", res.data.access_token);
+      await api.post("/auth/browser-login", { email, password });
+      await login("/onboarding");
       
       toast.success("Account created successfully! Welcome to TokoAI.");
       // 3. Forward to Onboarding Wizard for setup
       router.push("/onboarding");
-    } catch (err: any) {
-      toast.error(err.response?.data?.detail || "Registration failed. Please try again.");
+    } catch (err: unknown) {
+      toast.error(apiErrorMessage(err, "Registration failed. Please try again."));
     } finally {
       setIsLoading(false);
     }
@@ -83,7 +86,7 @@ export default function RegisterPage() {
                 type="email" 
                 placeholder="store@domain.com" 
                 value={email}
-                onChange={(e: any) => setEmail(e.target.value)}
+                onChange={(e) => setEmail(e.target.value)}
                 required 
                 className="text-xs md:text-sm bg-slate-50 border-slate-200 focus:bg-white rounded-xl h-11"
               />
@@ -98,7 +101,7 @@ export default function RegisterPage() {
                   type={showPassword ? "text" : "password"} 
                   placeholder="Create a strong password"
                   value={password}
-                  onChange={(e: any) => setPassword(e.target.value)}
+                  onChange={(e) => setPassword(e.target.value)}
                   required 
                   className="text-xs md:text-sm bg-slate-50 border-slate-200 focus:bg-white rounded-xl pr-10 h-11"
                 />

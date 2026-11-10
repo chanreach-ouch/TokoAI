@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, Integer, Float, ForeignKey, Text, DateTime, Boolean
+from sqlalchemy import Column, String, Integer, Float, ForeignKey, Text, DateTime, Boolean, Index, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from pgvector.sqlalchemy import Vector
 from app.models.base import Base
@@ -7,6 +7,12 @@ from datetime import datetime
 
 class Product(Base):
     __tablename__ = "products"
+    __table_args__ = (
+        UniqueConstraint("id", "seller_id", name="uq_product_owner_binding"),
+        Index("ix_products_seller_sku", "seller_id", "sku"),
+        Index("ix_products_embedding_hnsw", "embedding", postgresql_using="hnsw",
+              postgresql_ops={"embedding": "vector_cosine_ops"}),
+    )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     seller_id = Column(UUID(as_uuid=True), ForeignKey("sellers.id", ondelete="CASCADE"), nullable=False, index=True)
@@ -18,7 +24,7 @@ class Product(Base):
     description = Column(Text)
     
     price = Column(Float, nullable=False) # Base price in USD
-    stock = Column(Integer, default=0) # Available inventory
+    stock = Column(Integer, default=0, nullable=False) # Available inventory
     cost_price_usd = Column(Float, default=0.0) # For automated P&L / COGS calculation
     image_url = Column(String)
     

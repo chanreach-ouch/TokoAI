@@ -1,51 +1,62 @@
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Request
+import asyncio
+from fastapi.responses import Response
+from app.core.tenancy import authorized_shop
+from app.services.media import MAX_IMAGE_BYTES, MediaError, read_image, store_image
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text, select
-from typing import List, Optional
+from typing import Optional
 from app.core.db import get_db
-from app.core.auth import get_current_seller
-from app.models.seller import Seller
+from app.core.auth import get_current_seller, get_current_shop_owner
 from app.models.product import Product
 from app.services.gemini import extract_vision_data, embed_text
 from pydantic import BaseModel
 import uuid
 import json
-import os
 
 router = APIRouter(prefix="/products", tags=["Products"])
 
 @router.post("/extract-vision")
 async def extract_vision(
     file: UploadFile = File(...),
-    seller_id: str = Depends(get_current_seller)
+    seller_id: str = Depends(get_current_shop_owner),
+    db: AsyncSession = Depends(get_db),
 ):
-    """
-    Accepts an image upload from the dashboard and uses Gemini 1.5 Flash 
-    to extract product info in JSON format.
-    """
-    contents = await file.read()
-    mime_type = file.content_type
-    
-    # Save the file temporarily in static/uploads
-    upload_dir = "app/static/uploads"
-    os.makedirs(upload_dir, exist_ok=True)
-    file_path = os.path.join(upload_dir, file.filename)
-    with open(file_path, "wb") as f:
-        f.write(contents)
-        
-    image_url = f"/static/uploads/{file.filename}"
-    
-    # Send to Gemini Vision
-    extracted_data = extract_vision_data(contents, mime_type)
-    extracted_data["image_url"] = image_url
-    
-    return extracted_data
+    shop = await authorized_shop(db, seller_id, owner_only=True)
+    data = await file.read(MAX_IMAGE_BYTES + 1)
+    await file.close()
+    if len(data) > MAX_IMAGE_BYTES:
+        raise HTTPException(413, "Image exceeds the 5 MiB limit")
+    try:
+        asset_id, clean, mime = await asyncio.to_thread(
+            store_image, shop.owner_id, data, file.content_type or "", file.filename,
+        )
+    except (MediaError, FileExistsError) as exc:
+        raise HTTPException(422, "Invalid or unsafe image upload") from exc
+    extracted = await asyncio.to_thread(extract_vision_data, clean, mime)
+    extracted["image_url"] = f"/api/v1/products/images/{asset_id}"
+    return extracted
+
+
+@router.get("/images/{asset_id}")
+async def product_image(
+    asset_id: uuid.UUID,
+    seller_id: str = Depends(get_current_seller),
+    db: AsyncSession = Depends(get_db),
+):
+    shop = await authorized_shop(db, seller_id)
+    try:
+        data, mime = await asyncio.to_thread(read_image, shop.owner_id, asset_id)
+    except (FileNotFoundError, MediaError) as exc:
+        raise HTTPException(404, "Image not found") from exc
+    return Response(data, media_type=mime, headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
+
 
 @router.post("")
 @router.post("/")
 async def create_product(
     request: Request,
-    seller_id: str = Depends(get_current_seller),
+    seller_id: str = Depends(get_current_shop_owner),
     db: AsyncSession = Depends(get_db)
 ):
     """
@@ -75,7 +86,8 @@ async def create_product(
     min_negotiation_price = float(data.get("min_negotiation_price", price) or price)
     allow_free_delivery = bool(data.get("allow_free_delivery_negotiation", True))
     negotiation_step = float(data.get("negotiation_step_usd", 0.50) or 0.50)
-    cost_price = float(data.get("cost_price_usd", price * 0.55)) if data.get("cost_price_usd") is not None else round(price * 0.55, 2)
+    # Missing cost is unknown (legacy schema uses zero), never an invented 55%.
+    cost_price = float(data["cost_price_usd"]) if data.get("cost_price_usd") is not None else 0.0
     reorder_threshold = int(data.get("reorder_threshold", 10) or 10)
     
     # Process variants (Sizes, Colors, Stock)
@@ -163,7 +175,7 @@ async def create_product(
 @router.get("")
 @router.get("/")
 async def get_products(
-    seller_id: str = Depends(get_current_seller),
+    seller_id: str = Depends(get_current_shop_owner),
     db: AsyncSession = Depends(get_db)
 ):
     """
@@ -210,7 +222,7 @@ class ProductUpdate(BaseModel):
 async def update_product(
     product_id: str,
     req: ProductUpdate,
-    seller_id: str = Depends(get_current_seller),
+    seller_id: str = Depends(get_current_shop_owner),
     db: AsyncSession = Depends(get_db)
 ):
     stmt = select(Product).where(Product.id == uuid.UUID(product_id), Product.seller_id == uuid.UUID(seller_id))
@@ -255,7 +267,7 @@ async def update_product(
 @router.delete('/{product_id}')
 async def delete_product(
     product_id: str,
-    seller_id: str = Depends(get_current_seller),
+    seller_id: str = Depends(get_current_shop_owner),
     db: AsyncSession = Depends(get_db)
 ):
     stmt = select(Product).where(Product.id == uuid.UUID(product_id), Product.seller_id == uuid.UUID(seller_id))

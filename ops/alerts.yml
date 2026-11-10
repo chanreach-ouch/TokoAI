@@ -1,0 +1,45 @@
+# Load into an operator-managed Prometheus after configuring an authenticated
+# /internal/metrics scrape. No external notifications are configured here.
+groups:
+  - name: tokoai-readiness
+    rules:
+      - alert: TokoAIMetricsUnavailable
+        expr: up{job="tokoai"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: "TokoAI operational metrics cannot be scraped"}
+      - alert: TokoAIAmbiguousDelivery
+        expr: tokoai_outbound_ambiguous > 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "Owner review required; do not resend uncertain messages"}
+      - alert: TokoAIInboundBacklog
+        expr: tokoai_inbound_backlog > 100
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "Investigate durable input backlog and worker readiness"}
+      - alert: TokoAIProcessingReview
+        expr: tokoai_inbound_failed > 0 or tokoai_outbound_failed > 0 or tokoai_shipment_review > 0
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "Reconcile failed or uncertain work without automatic business replay"}
+      - alert: TokoAIPaymentReview
+        expr: tokoai_payment_review > 0
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "Inspect recorded payment exceptions; never settle from receipt OCR"}
+      - alert: TokoAIWorkerFailures
+        expr: tokoai_latest_worker_failed_jobs > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "Worker reported failed jobs; compare durable PostgreSQL state"}
+      - alert: TokoAIAuthorizationSpike
+        expr: increase(tokoai_authorization_errors_total[5m]) > 30
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "Investigate denied requests without collecting customer payloads"}
+      - alert: TokoAIPaymentRejections
+        expr: increase(tokoai_payment_actions_rejected_total[5m]) > 5
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "Investigate rejected payment actions and account permissions"}

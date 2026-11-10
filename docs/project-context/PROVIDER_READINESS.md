@@ -1,0 +1,19 @@
+# Provider readiness — 2026-11-10
+
+Public documentation was reviewed read-only. No provider endpoint, sandbox or
+live credential was exercised. Missing contracts/credentials block adapters;
+mock tests prove local behavior only. No provider was enabled in Batch 6.
+
+| Boundary | Verified local behavior | Contract evidence and release requirements |
+|---|---|---|
+| TikTok inbound | Bounded raw-body HMAC, indexed durable events, tenant/channel/buyer deduplication; Redis only notifies | The [general developer webhook guide](https://developers.tiktok.com/docs/en/webhooks-overview) describes immediate HTTPS 200 acknowledgment, duplicate delivery and up-to-72-hour retry. This is **not proof** that our normalized messaging payload/header/signature matches the merchant's actual TikTok product. Match real event schema, signature canonicalization, timestamp/replay rules, event IDs, app scope, region and page/buyer ownership to the approved product/version. Keep the existing boundary until a separately reviewed adapter and captured sandbox fixtures establish that match. |
+| TikTok outbound | Unconditional DisabledAdapter; PostgreSQL intent/attempts, FIFO/fencing, review after unknown submission; no direct sends | [TikTok Shop Customer Service send-message 202606](https://partner.tiktokshop.com/docv2/page/send-message-202606) documents seller.customer_service, seller access token and a conversation-based endpoint. Its success example returns a message ID; that does not establish delivery or safe replay after a timeout. The currently normalized page/open-ID path is not established as this Shop API. Need app entitlement, OAuth lifecycle, request signing, rate limits, bounded timeout behavior, rejection taxonomy, idempotency reconciliation and delivery receipts for the selected product. No assumption that another TikTok API family's retry contract applies. |
+| Bank verification | Receipt OCR cannot settle. Unverified bank callback stays disabled; current owner-attested exact receipts remain available | NBC's [Bakong implementation guideline v1.0.1](https://api-bakong.nbc.gov.kh/Bakong%20Open%20API%20Docs%20v1.0.1.pdf) documents bearer-authorized POST /v1/check_transaction_by_md5 and a QR-derived MD5 request. This is a transaction-query API, **not** evidence authenticating our legacy callback. Need current NBC/bank onboarding and sandbox credentials, API/version/host confirmation, response schema/status finality, merchant/account identity, currency/exact amount/reference binding, uniqueness, reversals and key rotation. No sandbox account was available. |
+| J&T / VET / manual parcel operations | No carrier network calls; manually recorded parcel lifecycle and owner COD attestation; unknown outcomes do not restock/rebook | No merchant-specific authoritative API contract, sandbox credentials, signed callbacks or reconciliation arrangement supplied/verified. Need supported countries/services, authenticated booking/idempotency, rates, address schema, parcel tracking/finality, cancellation, COD reconciliation/fees/currency, failed delivery and returns. Manual records remain explicitly manual. |
+| Gemini | Native asynchronous sales pipeline and deterministic business/policy checks preserved; secret-file settings now reach the existing helper | No live model request was authorized or executed. Existing synchronous embedding/persona paths remain documented debt; readiness does not certify model availability, quota, language quality or bank/carrier effects. |
+
+Provider enablement requires reviewed sandbox evidence plus a distinct operator
+cutover decision. Preserve one shop per owner, exact tenant identity, current
+account/session/policy checks through submission and all stock/payment guards.
+Pause automation while reconciling pre-ledger or restored uncertain events.
+Never infer success from saved configuration, HTTP 200 alone or mock acceptance.

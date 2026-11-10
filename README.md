@@ -1,3 +1,5 @@
+> **Current implementation: Batch 6 (2026-11-10).** Read [CURRENT_STATE](docs/project-context/CURRENT_STATE.md), [Batch 6 report](docs/project-context/BATCH_6_REPORT.md) and the [operations runbook](docs/project-context/OPERATIONS_RUNBOOK.md) before setup. Production release remains blocked. Provider messaging/carriers/bank verification remain disabled; merchant operations are manual. Older feature descriptions below are historical and do not establish connectivity/readiness. Do not run seed/reset scripts or copy development credentials into a deployment.
+
 # TikTok Commerce AI Agent (Cambodia Edition) 🇰🇭
 
 An autonomous conversational commerce agent built specifically for Cambodian retail sellers on TikTok. The agent intercepts direct messages via the official TikTok Business Messaging API, queries live inventory using vector similarity search, converses naturally in authentic spoken Khmer (ភាសានិយាយ) while seamlessly parsing Romanized Khmer (Khmeringlish), and delivers dynamic Bakong KHQR codes directly inside the chat window to close sales.
@@ -144,26 +146,9 @@ tiktok-agent-kh/
    # Edit .env with your TikTok credentials and Gemini API Key
    ```
 
-3. **Start Infrastructure (PostgreSQL + Redis):**
-   ```bash
-   docker-compose up -d
-   ```
+3. **Use the current operations runbook.** Compose requires explicit trusted URLs and private secret files. It does not migrate an application database at startup. For isolated non-live infrastructure rehearsal only, use `sh scripts/compose_rehearsal.sh` on a Docker-capable host. It creates a fresh test project/database and retains evidence. Do not substitute a merchant database or invoke historical seed scripts.
 
-4. **Initialize Virtual Environment & Seed Database:**
-   ```bash
-   # Ensure your .venv is active and dependencies are installed
-   python scripts/seed_vector_store.py
-   ```
-
-5. **Run the FastAPI Server (Terminal 1):**
-   ```bash
-   uvicorn app.main:app --reload
-   ```
-
-6. **Run the ARQ Background Worker (Terminal 2):**
-   ```bash
-   arq app.worker.worker.WorkerSettings
-   ```
+4. **Use reviewed migrations and safe checks.** Follow [DEVELOPMENT_GUIDELINES](docs/project-context/DEVELOPMENT_GUIDELINES.md) for Python 3.12, PostgreSQL/Redis disposable fixtures and pinned Node frontend validation. `/health/live` is liveness; `/health/ready` checks actual dependencies/schema. Browser login uses HttpOnly cookies/CSRF; Bearer API clients remain supported. No live provider or production deployment is enabled by this setup.
 
 ---
 

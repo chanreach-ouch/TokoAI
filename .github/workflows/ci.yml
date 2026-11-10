@@ -8,7 +8,30 @@ on:
 
 jobs:
   test-backend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    services:
+      auth-redis:
+        image: redis:7.4.12-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      payment-postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-payment-tests-only
+          POSTGRES_DB: tokoai_payment_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d tokoai_payment_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
     - uses: actions/checkout@v4
     
@@ -20,7 +43,9 @@ jobs:
         
     - name: Install dependencies
       run: |
-        python -m pip install --upgrade pip
+        sudo apt-get update
+        sudo apt-get install -y postgresql-client-16
+        python -m pip install pip==26.3
         pip install -r requirements.txt
         pip install pytest httpx
         
@@ -29,31 +54,70 @@ jobs:
         DATABASE_URL: "postgresql+asyncpg://postgres:postgres@localhost:5432/tokoai"
         REDIS_URL: "redis://localhost:6379/0"
         GEMINI_API_KEY: "mock_gemini_api_key"
+        JWT_SECRET_KEY: "ci-only-signing-key-not-for-deployment-0123456789"
+        TOKOAI_TEST_REDIS_URL: "redis://127.0.0.1:6379/15"
+        TOKOAI_KEEP_TEST_SCHEMAS: "1"
+        TOKOAI_PG_BIN: "/usr/lib/postgresql/16/bin"
         TIKTOK_APP_SECRET: "dev_secret_key_123"
         TIKTOK_ACCESS_TOKEN: "mock_tiktok_access_token"
         BAKONG_MERCHANT_ID: "tokoai@dev"
         BAKONG_ACCOUNT_NAME: "TOKOAI STORE"
+        TOKOAI_TEST_POSTGRES_URL: "postgresql+asyncpg://postgres:ci-payment-tests-only@127.0.0.1:5432/tokoai_payment_test"
       run: |
         # Set PYTHONPATH so absolute imports work
         PYTHONPATH=. pytest tests/ -v
 
-  build-frontend:
+    - name: Audit installed backend dependencies
+      run: |
+        python -m venv .audit-tools
+        .audit-tools/bin/python -m pip install pip-audit==2.10.1
+        .audit-tools/bin/pip-audit --strict --path "$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+
+  disposable-compose:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Fresh startup, health, graceful shutdown and persistence recovery
+      run: sh scripts/compose_rehearsal.sh
+
+  build-frontend:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
     - uses: actions/checkout@v4
     
     - name: Set up Node.js
       uses: actions/setup-node@v4
       with:
-        node-version: '20'
+        node-version-file: frontend/.nvmrc
         cache: 'npm'
-        cache-dependency-path: frontend/package.json
+        cache-dependency-path: frontend/package-lock.json
         
-    - name: Install and Build
+    - name: Install locked dependencies
+      working-directory: ./frontend
+      run: npm ci --include=dev --include=optional --no-audit --no-fund
+    - name: TypeScript
+      working-directory: ./frontend
+      run: npm run typecheck
+    - name: Lint
+      working-directory: ./frontend
+      run: npm run lint
+    - name: Frontend regressions
+      working-directory: ./frontend
+      run: npm test
+    - name: Production build
       working-directory: ./frontend
       env:
         NEXT_TELEMETRY_DISABLED: 1
-      run: |
-        npm install
-        npm run build
+      run: npm run build
+    - name: Full dependency security audit
+      working-directory: ./frontend
+      run: npm run audit:security
 

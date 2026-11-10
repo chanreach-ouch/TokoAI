@@ -1,14 +1,14 @@
 "use client";
+import type { ConversationSummary, InboxMessage, AutomationTurn } from "@/lib/types";
+import { apiErrorMessage } from "@/lib/errors";
 
-import { useState, useEffect, useRef } from "react";
-import { 
-  Search, Send, ShieldAlert, Bot, QrCode, User, ChevronLeft, Sparkles, 
-  MessageCircle, Phone, MapPin, Truck, CheckCircle2, Zap, ArrowRight, ShieldCheck, RefreshCw,
-  Volume2, VolumeX, PlusCircle, AlertTriangle, Image as ImageIcon, ExternalLink, Gift,
-  Mic, Play, Pause, Crown, Tag, Package
-} from "lucide-react";
-import { Button, Input, Badge } from "@/components/ui/design-system";
+import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from "react";
+import { Search, Send, ShieldAlert, Bot, QrCode, ChevronLeft, Sparkles, MessageCircle, Phone, MapPin, ShieldCheck, RefreshCw, Volume2, VolumeX, AlertTriangle, Image as ImageIcon, ExternalLink, Mic, Play, Pause, Crown, Package } from "lucide-react";
+import { Button, Input } from "@/components/ui/design-system";
+import { useAuth } from "@/context/AuthContext";
+import { makeReplySender, deliveryLabel } from "@/lib/manual-reply";
 import api from "@/lib/api";
+import Image from "next/image";
 import { useToast } from "@/context/ToastContext";
 
 // Detect Cambodian mobile telecom carrier from phone prefix
@@ -28,25 +28,39 @@ const detectCarrier = (phone?: string | null): string => {
 };
 
 export default function InboxPage() {
-  const [conversations, setConversations] = useState<any[]>([]);
+  const { token } = useAuth();
+  return token ? <InboxSession key={token} /> : null;
+}
+
+function InboxSession() {
+  const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
-  const [messages, setMessages] = useState<any[]>([]);
+  const [messages, setMessages] = useState<InboxMessage[]>([]);
+  const [automationTurns, setAutomationTurns] = useState<AutomationTurn[]>([]);
+  const { token, user } = useAuth();
+  const sendReply = useMemo(() => ({ token, send: makeReplySender() }), [token]).send;
+  const activeChatRef = useRef(activeChatId);
+  useLayoutEffect(() => { activeChatRef.current = activeChatId; }, [activeChatId]);
+  const sessionRef = useRef(token);
+  useLayoutEffect(() => { sessionRef.current = token; return () => { sessionRef.current = null; }; }, [token]);
   const [replyText, setReplyText] = useState("");
   const [isPaused, setIsPaused] = useState(false);
   const [aiMode, setAiMode] = useState<'autopilot' | 'draft' | 'manual'>('autopilot');
-  const [suggestedDraft, setSuggestedDraft] = useState<string>("ជម្រាបសួរបង! ខាងអូនមាន size M និង size XL ពណ៌ខ្មៅក្នុងស្តុកណា៎បង តម្លៃ $12.00 ដឹកជូនដល់ផ្ទះចា៎ 🥰");
+  const [suggestedDraft, setSuggestedDraft] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState("");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [isSimulating, setIsSimulating] = useState(false);
+  const [inboxError, setInboxError] = useState('');
+  const [chatError, setChatError] = useState('');
+  const [inboxLoading, setInboxLoading] = useState(true);
   const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
   const prevMsgCountRef = useRef<number>(0);
   const toast = useToast();
 
-  const playInboundChime = () => {
+  const playInboundChime = useCallback(() => {
     if (!soundEnabled) return;
     try {
-      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      const AudioCtx = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return;
       const ctx = new AudioCtx();
       const osc = ctx.createOscillator();
@@ -60,61 +74,51 @@ export default function InboxPage() {
       gain.connect(ctx.destination);
       osc.start();
       osc.stop(ctx.currentTime + 0.35);
-    } catch (e) {}
-  };
+    } catch  {}
+  }, [soundEnabled]);
 
-  useEffect(() => {
-    fetchConversations();
-    const interval = setInterval(fetchConversations, 4000);
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    if (activeChatId) {
-      fetchMessages(activeChatId);
-      const interval = setInterval(() => fetchMessages(activeChatId), 2500);
-      return () => clearInterval(interval);
-    }
-  }, [activeChatId]);
-
-  const fetchConversations = async () => {
-    try {
-      const res = await api.get('/seller/inbox');
-      const convList = res.data || [];
-      setConversations(convList);
+  const fetchConversations = useCallback(() => api.get('/seller/inbox').then(({ data }) => {
+      if (sessionRef.current !== token) return;
+      const convList = data || [];
+      setConversations(convList); setInboxError('');
       if (convList.length > 0) {
         setActiveChatId(prev => prev || convList[0].id);
       }
-    } catch (e) {
-      console.error(e);
+  }).catch(() => {
+    if (sessionRef.current === token) { setConversations([]); setActiveChatId(null); setInboxError('Inbox records could not be loaded. Refresh to retry.'); }
+  }).finally(() => { if (sessionRef.current === token) setInboxLoading(false); }), [token]);
+
+  const fetchMessages = useCallback((id: string) => api.get(`/seller/inbox/${id}`).then(({ data }) => {
+    if (activeChatRef.current !== id || sessionRef.current !== token) return;
+    const newMessages = data?.messages || [];
+    setAutomationTurns(data?.automation_turns || []);
+    if (prevMsgCountRef.current > 0 && newMessages.length > prevMsgCountRef.current) {
+      const last = newMessages[newMessages.length - 1];
+      if (last?.role === 'user' || last?.role === 'customer') playInboundChime();
     }
-  };
+    prevMsgCountRef.current = newMessages.length;
+    setChatError(''); setMessages(newMessages); setIsPaused(data?.is_human_takeover ?? false);
+    const last = newMessages[newMessages.length - 1];
+    const draft = last?.is_draft ? last : null;
+    setSuggestedDraft(draft?.content || '');
+    if (draft && !data?.is_human_takeover) setAiMode('draft');
+  }).catch(() => {
+    if (activeChatRef.current === id && sessionRef.current === token) { setMessages([]); setAutomationTurns([]); setChatError('Conversation could not be loaded. Refresh to retry.'); }
+  }), [token, playInboundChime]);
 
-  const fetchMessages = async (id: string) => {
-    try {
-      const res = await api.get(`/seller/inbox/${id}`);
-      const newMessages = res.data?.messages || [];
-      
-      if (prevMsgCountRef.current > 0 && newMessages.length > prevMsgCountRef.current) {
-        const lastMsg = newMessages[newMessages.length - 1];
-        if (lastMsg?.role === 'user' || lastMsg?.role === 'customer') {
-          playInboundChime();
-        }
-      }
-      prevMsgCountRef.current = newMessages.length;
+  useEffect(() => {
+    if (!token) return;
+    void fetchConversations();
+    const interval = setInterval(fetchConversations, 4000);
+    return () => clearInterval(interval);
+  }, [token, fetchConversations]);
 
-      setMessages(newMessages);
-      setIsPaused(res.data?.is_human_takeover ?? false);
-
-      // Extract draft if AI mode is draft
-      const lastUser = [...newMessages].reverse().find((m: any) => m.role === 'user');
-      if (lastUser && lastUser.content.includes("chos")) {
-        setSuggestedDraft("ចា៎បង! បើបងយក ២ ឡើងទៅ ខាងអូនជួយ Free Delivery ក្នុងភ្នំពេញជូនបងភ្លាមៗណា៎បង 🥰");
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  };
+  useEffect(() => {
+    if (!token || !activeChatId) return;
+    void fetchMessages(activeChatId);
+    const interval = setInterval(() => fetchMessages(activeChatId), 2500);
+    return () => clearInterval(interval);
+  }, [token, activeChatId, fetchMessages]);
 
   const toggleAI = async () => {
     if (!activeChatId) return;
@@ -127,29 +131,32 @@ export default function InboxPage() {
         toast.info("Human Takeover active: AI autonomous replies paused.");
       } else {
         setAiMode('autopilot');
-        toast.success("AI Autopilot resumed: Listening and closing sales.");
+        toast.success("Conversation returned to the shop automation policy.");
       }
       fetchConversations();
-    } catch (e) {
+    } catch (e)  {
       console.error(e);
-      toast.error("Failed to toggle AI mode.");
+      toast.error(apiErrorMessage(e, "Failed to toggle AI mode."));
     }
   };
 
   const handleSendReply = async (customText?: string) => {
     const text = customText || replyText;
-    if (!text.trim() || !activeChatId) return;
-
+    const chat = activeChatId;
+    const sessionToken = token;
+    if (!text.trim() || !chat) return;
     try {
-      await api.post(`/seller/inbox/${activeChatId}/reply`, { content: text });
+      const receipt = await sendReply(chat, text);
+      if (activeChatRef.current !== chat || sessionRef.current !== sessionToken) return;
       setReplyText("");
       setIsPaused(true);
       setAiMode('manual');
-      toast.success("Message sent to TikTok DM.");
-      fetchMessages(activeChatId);
-    } catch (e) {
-      console.error(e);
-      toast.error("Failed to send message.");
+      toast.info(receipt.notice || "Reply saved in the delivery queue.");
+      fetchMessages(chat);
+    } catch (error: unknown) {
+      if (activeChatRef.current === chat && sessionRef.current === sessionToken) {
+        toast.error(apiErrorMessage(error, "Reply acknowledgment failed. Retry to check the same saved request."));
+      }
     }
   };
 
@@ -158,31 +165,6 @@ export default function InboxPage() {
     await fetchConversations();
     if (activeChatId) await fetchMessages(activeChatId);
     setTimeout(() => setIsRefreshing(false), 500);
-  };
-
-  const handleSimulateInbound = async (sampleText: string) => {
-    if (!activeChatId || isSimulating) return;
-    setIsSimulating(true);
-    const conv = conversations.find(c => c.id === activeChatId);
-    const senderId = conv?.customer_id || "sim-customer-1";
-
-    try {
-      toast.info("Simulating TikTok webhook inbound...");
-      await api.post('/webhooks/tiktok/', {
-        message_id: `sim_${Date.now()}`,
-        sender_id: senderId,
-        recipient_id: "mock_page_id",
-        text: sampleText
-      });
-      playInboundChime();
-      setTimeout(async () => {
-        await fetchMessages(activeChatId);
-        await fetchConversations();
-        setIsSimulating(false);
-      }, 1500);
-    } catch (e) {
-      setIsSimulating(false);
-    }
   };
 
   const activeConv = conversations.find(c => c.id === activeChatId);
@@ -199,7 +181,7 @@ export default function InboxPage() {
   });
 
   // Render message bubble with audio support
-  const renderMessageContent = (msg: any) => {
+  const renderMessageContent = (msg: InboxMessage) => {
     const isCustomer = msg.role === 'customer' || msg.role === 'user';
     const isAudio = msg.media_type === 'audio' || msg.content?.startsWith("🎤 [Voice Note]:");
 
@@ -269,7 +251,7 @@ export default function InboxPage() {
               
               {imageUrl && (
                 <div className="rounded-xl overflow-hidden border border-slate-200 shadow-xs max-w-xs mt-1 bg-slate-50">
-                  <img 
+                  <Image unoptimized width={800} height={600}
                     src={imageUrl} 
                     alt="Buyer upload" 
                     className="w-full max-h-56 object-cover cursor-pointer hover:opacity-95"
@@ -288,12 +270,22 @@ export default function InboxPage() {
             <div className="bg-white border-2 border-blue-200 text-[#0F172A] text-xs md:text-sm p-4 rounded-2xl rounded-tr-xs shadow-sm flex flex-col gap-2.5">
               <div className="flex items-center justify-between gap-3 text-[10px] font-sans">
                 <span className="text-[#1B38A6] font-extrabold flex items-center gap-1">
-                  <Sparkles size={11} /> {msg.role === 'human_agent' ? 'Store Manager (Manual)' : 'Spoken Khmer AI Closer'}
+                  <Sparkles size={11} /> {msg.role === 'human_agent' ? 'Store Manager (Manual)' : msg.is_draft ? 'AI draft; not sent' : msg.delivery_status === 'failed' ? 'Delivery failed' : 'Spoken Khmer AI Closer'}
                 </span>
                 <span className="text-slate-400 font-mono">
-                  {msg.role === 'human_agent' ? 'Dashboard Staff' : 'Gemini 2.5 Flash'}
+                  {deliveryLabel(msg.delivery_status, msg.delivery?.error_code)}
                 </span>
               </div>
+              {msg.delivery?.review_required && !msg.delivery?.reviewed_at && user?.role === 'OWNER' && (
+                <button type="button" className="text-xs text-amber-800 underline text-left" onClick={async () => {
+                  if (!msg.delivery?.outbox_id) return;
+                  try {
+                    await api.post(`/seller/inbox/${activeChatId}/delivery/${msg.delivery.outbox_id}/acknowledge`);
+                    toast.info("Review recorded. The message was not resent.");
+                    if (activeChatId) fetchMessages(activeChatId);
+                  } catch { toast.error("Could not record the delivery review."); }
+                }}>Record owner review without resending</button>
+              )}
               <span className="leading-relaxed font-medium font-khmer">{msg.content.replace(/khqr:\/\/bakong\/[a-zA-Z0-9-]+/g, '')}</span>
               
               {(msg.type === 'bakong' || msg.content.includes('khqr://bakong')) && (
@@ -356,48 +348,26 @@ export default function InboxPage() {
             <Input 
               placeholder="Search buyer name, phone, or message..." 
               value={searchQuery}
-              onChange={(e: any) => setSearchQuery(e.target.value)}
+              onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 h-9 text-xs bg-slate-50 border-slate-200 rounded-xl focus:bg-white" 
             />
           </div>
 
-          {/* Quick Simulation Bar */}
-          <div className="flex items-center gap-1.5 pt-1 overflow-x-auto text-[10px]">
-            <span className="font-bold text-slate-400 uppercase tracking-widest shrink-0 text-[9px]">Test Sim:</span>
-            <button
-              onClick={() => handleSimulateInbound("man stock tee black ot b? price man?")}
-              disabled={isSimulating}
-              className="px-2 py-0.5 rounded-lg bg-blue-50 text-[#1B38A6] border border-blue-200/80 font-bold hover:bg-blue-100 transition-colors shrink-0"
-            >
-              Price Query
-            </button>
-            <button
-              onClick={() => handleSimulateInbound("ok yok 1 cod tov toul kork 012 884 921")}
-              disabled={isSimulating}
-              className="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/80 font-bold hover:bg-emerald-100 transition-colors shrink-0"
-            >
-              Order COD
-            </button>
-            <button
-              onClick={() => handleSimulateInbound("chos ban 15$ ot b? Nhom yok 2")}
-              disabled={isSimulating}
-              className="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200/80 font-bold hover:bg-amber-100 transition-colors shrink-0"
-            >
-              Bargain $15
-            </button>
-          </div>
+
         </div>
 
         {/* Conversation List */}
         <div className="flex-1 overflow-y-auto p-2 space-y-1.5">
-          {filteredConversations.length === 0 && (
+          {inboxError && <p role="alert" className="p-4 text-sm text-rose-700">{inboxError}</p>}
+          {inboxLoading && <p role="status" className="p-4 text-sm">Loading conversations?</p>}
+          {!inboxLoading && !inboxError && filteredConversations.length === 0 && (
             <div className="p-8 text-center text-xs flex flex-col items-center justify-center h-64 text-slate-500">
               <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200/80 flex items-center justify-center text-[#1B38A6] mb-3 shadow-sm">
                 <MessageCircle size={22} />
               </div>
-              <span className="font-bold text-sm text-[#0F172A]">Live DM Stream Ready</span>
+              <span className="font-bold text-sm text-[#0F172A]">No conversations recorded</span>
               <p className="text-[11px] text-slate-400 mt-1 max-w-[200px] leading-relaxed">
-                Listening for incoming TikTok customer messages in Phnom Penh.
+                Live outbound delivery is disabled. Recorded inbound conversations will appear here.
               </p>
             </div>
           )}
@@ -455,10 +425,15 @@ export default function InboxPage() {
                 <p className={`text-xs truncate font-khmer pl-10.5 leading-relaxed ${isSelected ? 'text-slate-800 font-semibold' : 'text-slate-500'}`}>
                   {conv.last_message || "No messages yet"}
                 </p>
+                {conv.last_delivery_status && conv.last_delivery_status !== 'received' && (
+                  <span className="block pl-10.5 text-xs text-slate-600 truncate">
+                    {deliveryLabel(conv.last_delivery_status, conv.last_delivery_error)}
+                  </span>
+                )}
 
                 <div className="flex items-center justify-between pl-10.5 pt-0.5 border-t border-slate-100">
                   <span className="text-[10px] text-slate-400 truncate max-w-[120px]">
-                    📍 {conv.customer_address ? String(conv.customer_address).split(',')[0] : "Phnom Penh"}
+                    📍 {conv.customer_address ? String(conv.customer_address).split(',')[0] : "Address not recorded"}
                   </span>
 
                   <div className="flex items-center gap-1">
@@ -545,15 +520,15 @@ export default function InboxPage() {
                     ? 'bg-[#1B38A6] text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
-                title="Full 24/7 autonomous replies"
+                title="Resume this conversation under the shop trust policy"
               >
                 <Sparkles size={11} className={aiMode === 'autopilot' && !isPaused ? 'text-amber-300' : ''} />
-                <span>AI Pilot</span>
+                <span>Resume AI</span>
               </button>
               <button
                 onClick={() => {
                   setAiMode('draft');
-                  toast.info("Copilot Draft Mode: AI prepares suggested reply for your 1-click review.");
+                  toast.info("Drafts follow the shop trust mode configured by its owner.");
                 }}
                 className={`px-3 py-1 rounded-full transition-all flex items-center gap-1.5 ${
                   aiMode === 'draft'
@@ -597,9 +572,20 @@ export default function InboxPage() {
             )}
           </div>
 
+          <div role="status" className="px-4 py-2 text-xs text-amber-800 bg-amber-50">
+            {chatError && <span role="alert">{chatError} </span>}
+            Live delivery is disabled. Saved replies do not reach buyers until the provider integration is verified.
+            {automationTurns.some(t => t.status === 'review_required') && (
+              <p className="mt-1">An automated turn has an uncertain result. Review orders and payments before resuming AI.</p>
+            )}
+            {automationTurns.some(t => ['failed', 'blocked'].includes(t.status)) && (
+              <p className="mt-1">An automated turn stopped. Check pause settings, account access and quota before continuing.</p>
+            )}
+          </div>
+
           {/* Reply Bar & Optional Draft Review Box */}
           <div className="p-3.5 bg-white border-t border-slate-200">
-            {aiMode === 'draft' && (
+            {aiMode === 'draft' && suggestedDraft && (
               <div className="mb-2.5 p-3 bg-blue-50/80 border border-blue-200/90 rounded-2xl flex items-start justify-between gap-3 shadow-xs animate-in slide-in-from-bottom-2">
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#1B38A6]">
@@ -622,11 +608,11 @@ export default function InboxPage() {
                   <button
                     onClick={() => {
                       handleSendReply(suggestedDraft);
-                      toast.success("AI draft approved & sent to buyer!");
+
                     }}
                     className="px-3 py-1 text-xs font-bold text-white bg-[#1B38A6] hover:bg-blue-800 rounded-lg shadow-xs flex items-center gap-1 transition-colors"
                   >
-                    <Send size={11} /> Approve &amp; Send
+                    <Send size={11} /> Save draft reply
                   </button>
                 </div>
               </div>
@@ -635,13 +621,14 @@ export default function InboxPage() {
             <div className="relative flex items-center">
               <Input 
                 value={replyText}
-                onChange={(e: any) => setReplyText(e.target.value)}
-                onKeyDown={(e: any) => e.key === 'Enter' && handleSendReply()}
-                placeholder={isPaused ? "Type your manual reply (Khmer or English)..." : aiMode === 'draft' ? "Review AI draft above, or type custom message..." : "AI is actively answering in spoken Khmer. Type here to takeover..."} 
+                onChange={(e) => setReplyText(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleSendReply()}
+                placeholder={isPaused ? "Type your manual reply (Khmer or English)..." : aiMode === 'draft' ? "Review AI draft above, or type custom message..." : "Type a reply to take over. Replies are saved while delivery is disabled."}
                 className="pr-12 h-11 bg-slate-50 border-slate-200 rounded-full text-xs md:text-sm focus:bg-white transition-colors" 
               />
               <Button 
                 onClick={() => handleSendReply()} 
+                aria-label="Save reply"
                 variant="primary" 
                 className="absolute right-1.5 h-8 w-8 p-0 rounded-full shadow-sm bg-[#1B38A6] hover:bg-blue-800"
               >
@@ -697,11 +684,11 @@ export default function InboxPage() {
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500 font-medium">Orders Placed</span>
+                  <span className="text-slate-500 font-medium">Historical order count (unverified)</span>
                   <span className="font-bold text-[#1B38A6]">{activeConv?.customer_orders || 0} Orders</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500 font-medium">Lifetime Value</span>
+                  <span className="text-slate-500 font-medium">Historical CRM funds (unverified)</span>
                   <span className="font-bold text-emerald-700">${Number(activeConv?.customer_ltv || 0).toFixed(2)}</span>
                 </div>
                 {activeConv?.communication_style_notes && (
@@ -746,7 +733,7 @@ export default function InboxPage() {
                     <MapPin size={11} className="text-[#00938C]" /> Destination
                   </span>
                   <span className="font-bold text-[#0F172A] text-right truncate max-w-[120px]">
-                    {activeConv?.customer_address || "Phnom Penh"}
+                    {activeConv?.customer_address || "Address not recorded"}
                   </span>
                 </div>
               </div>

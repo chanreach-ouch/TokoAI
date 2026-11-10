@@ -2,14 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { 
-  Sparkles, Zap, Bot, ShieldCheck, CheckCircle2, ArrowRight, 
-  MessageSquare, ShoppingBag, Clock, QrCode, Truck, Phone, 
-  TrendingUp, AlertCircle, ChevronDown, ChevronUp, Copy, Check,
-  ExternalLink, Play, RotateCcw, Store, Shield, Users, DollarSign,
-  ArrowUpRight, BarChart3, Layers, Sliders, Smartphone, CheckCheck,
-  Send, UserCheck, Star
-} from "lucide-react";
+import { Sparkles, Zap, CheckCircle2, ArrowRight, MessageSquare, ShoppingBag, Clock, QrCode, Truck, ChevronDown, ChevronUp, Check, Play, RotateCcw, Store, Users, DollarSign, ArrowUpRight, BarChart3, Sliders, CheckCheck, UserCheck, Star } from "lucide-react";
 
 export default function LandingPage() {
   const [lang, setLang] = useState<"en" | "kh">("en");
@@ -18,7 +11,6 @@ export default function LandingPage() {
 
   // Interactive Live Demo Simulation State
   const [activeScenario, setActiveScenario] = useState<"midnight" | "khmeringlish" | "khqr">("midnight");
-  const [isCopied, setIsCopied] = useState(false);
   const [simPaid, setSimPaid] = useState(false);
   const [isHumanTakeover, setIsHumanTakeover] = useState(false);
 
@@ -41,12 +33,6 @@ export default function LandingPage() {
       return `${(usd * exchangeRate).toLocaleString()} ៛`;
     }
     return `$${usd.toLocaleString()}`;
-  };
-
-  const copyDemoText = (text: string) => {
-    if (typeof navigator !== "undefined" && navigator.clipboard) { navigator.clipboard.writeText(text); }
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 2000);
   };
 
   return (
@@ -700,11 +686,11 @@ export default function LandingPage() {
             <div className="mt-6 p-3.5 bg-[#FAF9F5] rounded-2xl border border-slate-200/70 space-y-2 text-xs">
               <div className="p-2 bg-rose-50 border border-rose-100 rounded-lg text-rose-700 text-[11px]">
                 <span className="font-bold block">❌ Generic Bot:</span>
-                "សូមអភ័យទោស ខ្ញុំមិនយល់ពីសំណើ..."
+                &quot;សូមអភ័យទោស ខ្ញុំមិនយល់ពីសំណើ...&quot;
               </div>
               <div className="p-2 bg-emerald-50 border border-emerald-100 rounded-lg text-emerald-800 text-[11px]">
                 <span className="font-bold block">✅ TokoAI Spoken Khmer:</span>
-                "បាទបង! នៅសល់ 8 អាវចុងក្រោយក្នុងស្តុក..."
+                &quot;បាទបង! នៅសល់ 8 អាវចុងក្រោយក្នុងស្តុក...&quot;
               </div>
             </div>
           </div>
@@ -1356,7 +1342,7 @@ export default function LandingPage() {
               <Sparkles size={12} />
             </div>
             <span className="font-bold text-[#0F172A]">TokoAI</span>
-            <span>— Cambodia's Autonomous TikTok Commerce SaaS</span>
+            <span>— Cambodia&apos;s Autonomous TikTok Commerce SaaS</span>
           </div>
 
           <div className="flex items-center gap-6 font-medium">

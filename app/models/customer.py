@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import String, DateTime, ForeignKey, Float
+from sqlalchemy import String, DateTime, ForeignKey, Float, UniqueConstraint, CheckConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from app.models.base import Base
@@ -11,9 +11,14 @@ class Customer(Base):
     Tracks LTV, buyer tier, platform identities, communication styles, and past purchases.
     """
     __tablename__ = "customers"
+    __table_args__ = (
+        UniqueConstraint("shop_id", "platform_source", "platform_id", name="uq_customer_identity"),
+        UniqueConstraint("id", "shop_id", "platform_source", "platform_id", name="uq_customer_binding"),
+        CheckConstraint("platform_source IN ('tiktok', 'messenger', 'instagram')", name="ck_customer_channel"),
+    )
     
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    shop_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("shops.id"), nullable=False)
+    shop_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("shops.id"), nullable=False, index=True)
     
     # Omnichannel Identifiers
     platform_id: Mapped[str] = mapped_column(String, index=True, nullable=False) # e.g. PSID for Messenger, TikTok User ID
@@ -34,5 +39,5 @@ class Customer(Base):
     lifetime_value_usd: Mapped[float] = mapped_column(Float, default=0.0)
     total_orders: Mapped[int] = mapped_column(default=0)
     
-    last_active_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    last_active_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, default=lambda: datetime.now(timezone.utc))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))

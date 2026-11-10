@@ -2,11 +2,10 @@
 
 import { useState, useEffect, useRef } from "react";
 import api from "@/lib/api";
-import {
-  Bot, Sparkles, AlertTriangle, TrendingUp, DollarSign,
-  Package, ArrowUpRight, Send, RefreshCw, BarChart2,
-  CheckCircle2, Clock, ShieldCheck, ChevronRight
-} from "lucide-react";
+import { useMerchantQuery } from "@/lib/merchant-query";
+import { MerchantState } from "@/components/MerchantState";
+import { useAuth } from "@/context/AuthContext";
+import { Bot, Sparkles, AlertTriangle, TrendingUp, DollarSign, Send, RefreshCw, BarChart2 } from "lucide-react";
 
 interface ProductForecast {
   product_id: string;
@@ -16,11 +15,11 @@ interface ProductForecast {
   retail_price_usd: number;
   cost_price_usd: number;
   min_negotiation_price: number;
-  unit_margin_usd: number;
-  unit_margin_pct: number;
+  unit_margin_usd: number | null;
+  unit_margin_pct: number | null;
   daily_velocity: number;
   units_sold_30d: number;
-  days_until_stockout: number;
+  days_until_stockout: number | null;
   stock_status: string;
   recommended_reorder_qty: number;
 }
@@ -28,9 +27,9 @@ interface ProductForecast {
 interface BIPnLSummary {
   gross_revenue_usd: number;
   gross_revenue_khr: number;
-  total_cogs_usd: number;
-  gross_profit_usd: number;
-  gross_margin_pct: number;
+  total_cogs_usd: number | null;
+  gross_profit_usd: number | null;
+  gross_margin_pct: number | null;
 }
 
 interface ChatMessage {
@@ -38,58 +37,32 @@ interface ChatMessage {
   role: "user" | "advisor";
   content: string;
   toolCalled?: string;
-  data?: any;
+  data?: unknown;
 }
 
+interface BIReport {
+  products_forecast: ProductForecast[]; pnl_summary: BIPnLSummary; critical_stockouts_count: number;
+  drop_off_metrics: { cart_abandoned: number | null; payment_pending: number; bargain_exit: number | null };
+}
 export default function ConsultantPage() {
-  const [loading, setLoading] = useState(true);
-  const [forecasts, setForecasts] = useState<ProductForecast[]>([]);
-  const [pnl, setPnl] = useState<BIPnLSummary>({
-    gross_revenue_usd: 0,
-    gross_revenue_khr: 0,
-    total_cogs_usd: 0,
-    gross_profit_usd: 0,
-    gross_margin_pct: 0
-  });
-  const [criticalCount, setCriticalCount] = useState(0);
-  const [dropOffs, setDropOffs] = useState({ cart_abandoned: 0, payment_pending: 0, bargain_exit: 0 });
-
+  const { token } = useAuth();
+  return token ? <ConsultantSession key={token}/> : null;
+}
+function ConsultantSession() {
+  const report = useMerchantQuery<BIReport>('/seller/analytics/business-intelligence', true);
   // Chat State
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
     {
       id: "init",
       role: "advisor",
-      content: "ជម្រាបសួរលោកអ្នក! ខ្ញុំជា TokoAI Business & Sales Advisor សម្រាប់ហាងរបស់អ្នក។ ខ្ញុំបានវិភាគលើទិន្នន័យលក់ និងស្តុកជាក់ស្តែង។ តើអ្នកចង់ឱ្យខ្ញុំជួយពិនិត្យមើលស្តុកជិតដាច់ (Stockout) ឬប្រាក់ចំណេញ (P&L Margin) ដែរទេ?"
+      content: "ជម្រាបសួរលោកអ្នក! ខ្ញុំជា TokoAI Business & Sales Advisor សម្រាប់ហាងរបស់អ្នក។ តើអ្នកចង់ឱ្យខ្ញុំជួយពិនិត្យមើលស្តុក ឬទិន្នន័យហាងដែលបានកត់ត្រាដែរទេ?"
     }
   ]);
   const [inputMessage, setInputMessage] = useState("");
   const [sending, setSending] = useState(false);
   const chatBottomRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    fetchBIData();
-  }, []);
-
-  useEffect(() => {
-    chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [chatMessages]);
-
-  const fetchBIData = async () => {
-    setLoading(true);
-    try {
-      const res = await api.get("/seller/analytics/business-intelligence");
-      if (res.data) {
-        setForecasts(res.data.products_forecast || []);
-        setPnl(res.data.pnl_summary || {});
-        setCriticalCount(res.data.critical_stockouts_count || 0);
-        setDropOffs(res.data.drop_off_metrics || { cart_abandoned: 0, payment_pending: 0, bargain_exit: 0 });
-      }
-    } catch (err) {
-      console.error("Failed to load BI data", err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  useEffect(() => { chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [chatMessages]);
 
   const handleSendMessage = async (textToSend?: string) => {
     const text = (textToSend || inputMessage).trim();
@@ -109,12 +82,12 @@ export default function ConsultantPage() {
       const advisorMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
         role: "advisor",
-        content: res.data.reply || "Analysis complete.",
+        content: res.data.reply || "No analysis response was returned. Please retry.",
         toolCalled: res.data.tool_called,
         data: res.data.data
       };
       setChatMessages(prev => [...prev, advisorMsg]);
-    } catch (err) {
+    } catch  {
       setChatMessages(prev => [
         ...prev,
         {
@@ -128,6 +101,8 @@ export default function ConsultantPage() {
     }
   };
 
+  if (!report.data) return <MerchantState {...report}/>;
+  const { products_forecast: forecasts, pnl_summary: pnl, critical_stockouts_count: criticalCount, drop_off_metrics: dropOffs } = report.data;
   return (
     <div className="flex-1 flex flex-col h-screen overflow-hidden bg-[#F1F5F9]">
       {/* Top Header */}
@@ -140,7 +115,7 @@ export default function ConsultantPage() {
             <h1 className="text-base font-black text-slate-900 tracking-tight flex items-center gap-2">
               Executive AI Consultant & Predictive BI
               <span className="text-[10px] bg-blue-100 text-[#1B38A6] font-bold px-2 py-0.5 rounded-full border border-blue-200">
-                PRO ACTIVE
+                Recorded data
               </span>
             </h1>
             <p className="text-xs text-slate-500 font-medium font-khmer">
@@ -150,11 +125,11 @@ export default function ConsultantPage() {
         </div>
 
         <button
-          onClick={fetchBIData}
-          disabled={loading}
+          onClick={report.refresh}
+          disabled={report.loading}
           className="flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 px-3.5 py-2 rounded-xl border border-slate-200 transition-colors cursor-pointer"
         >
-          <RefreshCw size={13} className={loading ? "animate-spin" : ""} />
+          <RefreshCw size={13} className={report.loading ? "animate-spin" : ""} />
           Refresh Intelligence
         </button>
       </div>
@@ -177,14 +152,14 @@ export default function ConsultantPage() {
                 {criticalCount} <span className="text-xs font-bold text-slate-500">SKUs</span>
               </div>
               <p className="text-[11px] text-slate-500 mt-1 font-medium font-khmer">
-                {criticalCount > 0 ? "ទំនិញជិតអស់ក្នុងរយៈពេល ≤ ៥ ថ្ងៃ" : "ស្តុកទាំងអស់ស្ថិតក្នុងកម្រិតសុវត្ថិភាព"}
+                {criticalCount > 0 ? "ទំនិញជិតអស់ក្នុងរយៈពេល ≤ ៥ ថ្ងៃ" : "No recorded critical stock alerts"}
               </p>
             </div>
 
-            {/* Gross Revenue */}
+            {/* Owner-attested funds (30d) */}
             <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Gross Revenue</span>
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Owner-attested funds (30d)</span>
                 <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
                   <DollarSign size={16} />
                 </div>
@@ -193,7 +168,7 @@ export default function ConsultantPage() {
                 ${pnl.gross_revenue_usd.toLocaleString("en-US", { minimumFractionDigits: 2 })}
               </div>
               <p className="text-[11px] text-slate-500 mt-1 font-medium">
-                {pnl.gross_revenue_khr.toLocaleString()} ៛ (Past 30 Days)
+                ≈ {pnl.gross_revenue_khr.toLocaleString()} ៛ (display estimate at 4,100 KHR/USD)
               </p>
             </div>
 
@@ -206,10 +181,10 @@ export default function ConsultantPage() {
                 </div>
               </div>
               <div className="mt-2 text-2xl font-black text-slate-900 tracking-tight">
-                ${pnl.gross_profit_usd.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                {pnl.gross_profit_usd === null ? 'Unknown' : `$${pnl.gross_profit_usd.toLocaleString("en-US", { minimumFractionDigits: 2 })}`}
               </div>
               <p className="text-[11px] text-emerald-600 font-bold mt-1">
-                {pnl.gross_margin_pct}% Gross Margin (COGS: ${pnl.total_cogs_usd.toFixed(0)})
+                Historical cost evidence is unavailable; profit is not inferred.
               </p>
             </div>
 
@@ -222,10 +197,10 @@ export default function ConsultantPage() {
                 </div>
               </div>
               <div className="mt-2 text-2xl font-black text-slate-900 tracking-tight">
-                {dropOffs.payment_pending} <span className="text-xs font-bold text-slate-500">Unpaid QR</span>
+                {dropOffs.payment_pending} <span className="text-xs font-bold text-slate-500">Unpaid orders</span>
               </div>
               <p className="text-[11px] text-slate-500 mt-1 font-medium">
-                {dropOffs.bargain_exit} Negotiated Exits | {dropOffs.cart_abandoned} Stalled
+                Abandonment and negotiation exit causes are unknown.
               </p>
             </div>
           </div>
@@ -236,7 +211,7 @@ export default function ConsultantPage() {
               <div>
                 <h3 className="text-sm font-black text-slate-900">Automated SKU Restock Forecast</h3>
                 <p className="text-xs text-slate-500 font-medium">
-                  Predicts days until depletion based on daily sales velocity
+                  Estimates from exact products on owner-attested receipts. No sales history means no forecast.
                 </p>
               </div>
               <span className="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full">
@@ -278,18 +253,18 @@ export default function ConsultantPage() {
                           <div className="text-[10px] text-slate-400">{f.units_sold_30d} sold (30d)</div>
                         </td>
                         <td className="py-3.5 px-4">
-                          <div className="font-bold text-emerald-600">${f.unit_margin_usd.toFixed(2)}</div>
-                          <div className="text-[10px] text-slate-400">{f.unit_margin_pct}% margin</div>
+                          <div className="font-bold text-emerald-600">{f.unit_margin_usd === null ? 'Unknown' : `$${f.unit_margin_usd.toFixed(2)}`}</div>
+                          <div className="text-[10px] text-slate-400">Catalog cost estimate; legacy defaults may be unverified</div>
                         </td>
                         <td className="py-3.5 px-4 font-bold">
-                          {f.days_until_stockout <= 5.0 && f.current_stock > 0 ? (
+                          {f.days_until_stockout !== null && f.days_until_stockout <= 5.0 && f.current_stock > 0 ? (
                             <span className="text-amber-600 flex items-center gap-1">
                               <AlertTriangle size={13} /> {f.days_until_stockout} days left
                             </span>
                           ) : f.current_stock === 0 ? (
                             <span className="text-rose-600">0 days (Out of Stock)</span>
                           ) : (
-                            <span className="text-slate-600">{f.days_until_stockout} days left</span>
+                            <span className="text-slate-600">{f.days_until_stockout === null ? 'No forecast' : `${f.days_until_stockout} days left`}</span>
                           )}
                         </td>
                         <td className="py-3.5 px-4">

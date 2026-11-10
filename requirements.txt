@@ -10,13 +10,15 @@ httpx
 google-generativeai
 google-genai
 qrcode
-pillow
+pillow==13.0.0
+certifi==2026.10.23
+pyasn1==0.6.5
 crccheck
 pytest
 pytest-asyncio
 python-multipart
 passlib[bcrypt]
-PyJWT
+PyJWT==2.15.1
 slowapi==0.1.9 
 alembic
 

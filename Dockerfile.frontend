@@ -1,17 +1,20 @@
-FROM node:20-alpine AS deps
+FROM node:24.22.2-alpine AS deps
 WORKDIR /app
-COPY frontend/package.json frontend/package-lock.json* ./
-RUN npm install
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --include=dev --include=optional --no-audit --no-fund
 
-FROM node:20-alpine AS builder
+FROM node:24.22.2-alpine AS builder
 WORKDIR /app
+ARG NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 COPY frontend/ .
 COPY --from=deps /app/node_modules ./node_modules
 # Disable telemetry during the build
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm run build
+# Next 16 does not run lint during build. Keep each validation gate explicit.
+RUN npm run typecheck && npm run lint && npm test && npm run audit:security && npm run build
 
-FROM node:20-alpine AS runner
+FROM node:24.22.2-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -19,6 +22,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
+RUN mkdir -p /app/.next/cache && chown -R node:node /app
+USER node
 
 EXPOSE 3000
 ENV PORT=3000

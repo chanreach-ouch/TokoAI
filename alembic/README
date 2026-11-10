@@ -1,1 +1,40 @@
-Generic single-database configuration.
+TokoAI migrations - head 20261109_0006
+
+Read docs/project-context/BATCH_4_REPORT.md before running migrations.
+The complete chain is tested on disposable PostgreSQL/pgvector, including initial
+and already-applied-0003 upgrades. No staging or production migration was run.
+
+Use an explicit asyncpg DATABASE_URL and a reviewed online target. Back up and
+rehearse restoration, inspect/approve legacy data, and stop API/worker writers for
+the maintenance window. Data-dependent inspection means offline --sql is rejected.
+The migration has a five-second lock timeout. pgvector must be installed/available.
+Do not use create_all, destructive recreation or blind revision stamping as an
+upgrade strategy. Incompatible/ambiguous data stops transactionally with counts.
+
+User integers and Customer UUIDs stay distinct. Qualified exact identity may link
+them; unknown channel/identity stays quarantined. Source fields are retained.
+Downgrade cannot safely remove security/history guarantees; use reviewed backup
+restoration or a forward repair under an operator-approved plan.
+
+To validate changes, use tests/test_schema_reconciliation.py against the explicitly
+named disposable localhost test database, with TOKOAI_KEEP_TEST_SCHEMAS=1.
+
+0005 adds four durable messaging tables (15 total model tables), tenant/message
+bindings and recovery indexes. Existing message states remain unchanged; none are
+assumed accepted or delivered. No downgrade discards event/attempt history. Drain
+old API/workers, pause automation and review pre-ledger actions before cutover.
+Old raw jobs are quarantined; historical HTTP retries cannot be retroactively
+proved safe by the new ledger. Live outbound is unconditionally disabled pending
+official provider-contract verification. Test fresh/head and 0004/head preservation
+with tests/test_schema_reconciliation.py; no application migration was run.
+
+0006 adds shipments, fulfillment_actions and cod_collections (18 model tables),
+plus Order.order_state. Existing rows receive LEGACY_UNKNOWN for this new field;
+status, amounts, tracking, labels and payment history are retained exactly. No
+legacy shipment or COD receipt is inferred. Current manual actions require valid
+reservations/payment attribution and fresh tenant/role/session checks. Carrier
+network calls remain disabled. Both fresh/head and 0005/head preservation are
+tested. The additive revision uses a five-second lock timeout and refuses a
+history-dropping downgrade. Back up/rehearse restoration, drain old writers and
+review unknown records before separately approved application migration. No
+staging or production migration was performed.

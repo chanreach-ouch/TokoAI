@@ -1,5 +1,4 @@
-import os
-import httpx
+from app.services.media import MAX_AUDIO_BYTES, fetch_remote_media
 import logging
 from typing import Optional, Tuple
 from google import genai
@@ -25,18 +24,13 @@ async def transcribe_khmer_voice_note(
         detected_mime = mime_type
 
         if not data and audio_url:
-            if audio_url.startswith("http://") or audio_url.startswith("https://"):
-                async with httpx.AsyncClient(timeout=15.0) as http_client:
-                    resp = await http_client.get(audio_url)
-                    if resp.status_code == 200:
-                        data = resp.content
-                        content_type = resp.headers.get("content-type", "")
-                        if content_type:
-                            detected_mime = content_type.split(";")[0]
-
-            elif os.path.exists(audio_url):
-                with open(audio_url, "rb") as f:
-                    data = f.read()
+            data, detected_mime = await fetch_remote_media(
+                audio_url,
+                allowed_types={"audio/ogg", "audio/mpeg", "audio/wav", "audio/mp4", "audio/webm"},
+                limit=MAX_AUDIO_BYTES,
+            )
+        if data and len(data) > MAX_AUDIO_BYTES:
+            return ("", 0.0)
 
         if not data:
             return ("", 0.0)
@@ -61,5 +55,5 @@ async def transcribe_khmer_voice_note(
         return (transcription, estimated_duration)
 
     except Exception as e:
-        logger.error(f"Khmer STT transcription error: {e}")
+        logger.warning("Voice transcription unavailable or unsafe media rejected")
         return ("", 0.0)

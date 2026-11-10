@@ -1,15 +1,21 @@
 "use client";
+import type { ConversationSummary } from "@/lib/types";
 
 import { useState, useEffect } from "react";
+import { useMerchantQuery } from "@/lib/merchant-query";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, Bell, Bot, AlertTriangle, ChevronRight, Zap } from "lucide-react";
+import { Search, Bell, AlertTriangle, ChevronRight } from "lucide-react";
 import api from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 
 export function Topbar() {
-  const [isAiActive, setIsAiActive] = useState(true);
-  const [urgentCount, setUrgentCount] = useState(0);
+  const settings = useMerchantQuery<{ai_enabled: boolean}>('/seller/settings', true);
+  const inbox = useMerchantQuery<ConversationSummary[]>('/seller/inbox');
+  const isAiActive = settings.data?.ai_enabled ?? null;
+  const urgentCount = inbox.data?.filter(c => c.is_human_takeover).length ?? null;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const pathname = usePathname();
   const { user } = useAuth();
 
@@ -30,32 +36,19 @@ export function Topbar() {
   };
 
   const breadcrumb = getBreadcrumb();
+  const refreshInbox = inbox.refresh, refreshSettings = settings.refresh;
 
   useEffect(() => {
-    checkEscalations();
-    const interval = setInterval(checkEscalations, 6000);
+    const interval = setInterval(() => { refreshInbox(); refreshSettings(); }, 6000);
     return () => clearInterval(interval);
-  }, []);
-
-  const checkEscalations = async () => {
-    try {
-      const res = await api.get('/seller/inbox');
-      const convs = res.data || [];
-      const escalated = convs.filter((c: any) => c.is_human_takeover);
-      setUrgentCount(escalated.length);
-    } catch (e) {
-      // Non-blocking
-    }
-  };
+  }, [refreshInbox, refreshSettings]);
 
   const handleToggleAi = async () => {
-    const nextState = !isAiActive;
-    setIsAiActive(nextState);
-    try {
-      await api.post('/seller/settings', { is_active: nextState });
-    } catch (e) {
-      setIsAiActive(!nextState);
-    }
+    if (user?.role !== 'OWNER' || isAiActive === null || busy) return;
+    setBusy(true); setError('');
+    try { await api.post('/seller/settings', { ai_enabled: !isAiActive }); settings.refresh(); }
+    catch { setError('AI setting was not confirmed saved. Reload settings before retrying.'); }
+    finally { setBusy(false); }
   };
 
   return (
@@ -72,6 +65,7 @@ export function Topbar() {
         </span>
       </div>
 
+      {error && <p role="alert" className="text-xs text-rose-700 max-w-xs">{error}</p>}
       {/* Right Controls */}
       <div className="flex items-center gap-3">
         
@@ -80,16 +74,14 @@ export function Topbar() {
           <Search className="w-3.5 h-3.5 text-slate-400 mr-2.5 shrink-0" />
           <input 
             type="text" 
-            placeholder="Search orders, chats, products..." 
+            disabled aria-label="Search unavailable; search within orders or inbox" placeholder="Search within orders or inbox"
             className="bg-transparent border-none outline-none text-xs w-full text-slate-900 placeholder:text-slate-400"
           />
-          <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[9px] font-mono text-slate-400 bg-slate-50 rounded border border-slate-200 shadow-xs">
-            ⌘K
-          </kbd>
+
         </div>
 
         {/* Urgent Human Escalation Badge */}
-        {urgentCount > 0 && (
+        {urgentCount !== null && urgentCount > 0 && (
           <Link 
             href="/dashboard/inbox"
             className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-800 px-3 py-1.5 rounded-full text-xs font-bold hover:bg-amber-500/20 transition-all shadow-xs animate-pulse"
@@ -110,11 +102,13 @@ export function Topbar() {
               <span className={`relative inline-flex rounded-full h-2 w-2 ${isAiActive ? 'bg-emerald-500' : 'bg-rose-500'}`}></span>
             </span>
             <span className="text-[11px] font-bold text-slate-800 hidden sm:inline">
-              {isAiActive ? "AI Pilot Active" : "AI Paused"}
+              {isAiActive === null ? "AI status unavailable" : isAiActive ? "AI processing enabled" : "AI Paused"}
             </span>
           </div>
           <button 
             onClick={handleToggleAi}
+            aria-label={isAiActive === null ? 'AI processing status unavailable' : isAiActive ? 'Pause AI processing' : 'Resume AI processing'}
+            disabled={user?.role !== "OWNER" || isAiActive === null || busy}
             className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-blue-600 px-1 py-0.5 rounded transition-colors"
           >
             {isAiActive ? "Pause" : "Resume"}
@@ -124,10 +118,10 @@ export function Topbar() {
         {/* Notification Bell */}
         <button 
           className="relative p-2 rounded-full bg-white border border-slate-200/80 text-slate-500 hover:text-slate-700 shadow-xs hover:bg-slate-50 transition-colors"
-          title="Notifications"
+          disabled title="Notifications are not available"
         >
           <Bell size={16} />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white" />
+
         </button>
 
         {/* User Profile Avatar */}

@@ -1,21 +1,13 @@
-import uuid
-import json
 import logging
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
 from google import genai
 from google.genai import types
-from datetime import datetime, timezone, timedelta
 
-from app.core.db import get_db, AsyncSessionLocal
-from app.core.auth import get_current_seller
-from app.models.seller import Seller
-from app.models.shop import Shop
-from app.models.product import Product
-from app.models.order import Order
+from app.core.db import get_db
+from app.core.auth import get_current_shop_owner
 from app.config import settings
 
 logger = logging.getLogger(__name__)
@@ -29,19 +21,13 @@ class ConsultantChatRequest(BaseModel):
 @router.post("/chat", summary="Chat with TokoAI Merchant Business Consultant")
 async def chat_consultant(
     payload: ConsultantChatRequest,
-    seller_id: str = Depends(get_current_seller),
+    seller_id: str = Depends(get_current_shop_owner),
     db: AsyncSession = Depends(get_db)
 ):
-    seller_uuid = uuid.UUID(seller_id)
-    
-    # 1. Fetch shops
-    shop_res = await db.execute(select(Shop).where(Shop.owner_id == seller_uuid))
-    shops = shop_res.scalars().all()
-    shop_ids = [s.id for s in shops]
-    
-    seller_res = await db.execute(select(Seller).where(Seller.id == seller_uuid))
-    seller = seller_res.scalar_one_or_none()
-    shop_name = shops[0].name if shops else "Merchant Shop"
+    from app.core.tenancy import authorized_shop
+    from app.services.merchant_reporting import business_intelligence
+    shop = await authorized_shop(db, seller_id, owner_only=True)
+    shop_name = shop.name
 
     # Define deterministic tools for Gemini to query tenant database
     consultant_tools = types.Tool(
@@ -87,7 +73,7 @@ async def chat_consultant(
 You provide sharp, data-backed insights on inventory restocks, pricing, product margins, and customer conversion.
 - ALWAYS use your tools when asked about sales numbers, stockouts, margins, or customer drop-offs.
 - Speak professionally and concisely. Support both English and Spoken Khmer as requested by the merchant.
-- When warning about low stock, recommend exact reorder quantities based on sales velocity.
+- Label forecasts as estimates. Null costs, margins or drop-off causes are unknown; never invent them. Receipts are owner attestations, not bank verification.
 """
 
     user_parts = [types.Part.from_text(text=payload.message)]
@@ -106,49 +92,22 @@ You provide sharp, data-backed insights on inventory restocks, pricing, product 
             fc = response.function_calls[0]
             tool_data = {}
 
-            # Execute tool logic against DB
+            report = await business_intelligence(db, shop)
             if fc.name == "get_top_selling_skus":
-                p_stmt = select(Product).where(Product.seller_id == seller_uuid)
-                prods = (await db.execute(p_stmt)).scalars().all()
-                top_items = [
-                    {"sku": p.sku or str(p.id)[:8], "name": p.name, "stock": p.stock, "price": p.price}
-                    for p in prods[:5]
-                ]
-                tool_data = {"top_products": top_items}
-
+                limit = (fc.args or {}).get("limit", 5)
+                if type(limit) is not int or not 1 <= limit <= 20:
+                    raise HTTPException(422, "Limit must be an integer from 1 to 20")
+                tool_data = {"top_products": sorted(report["products_forecast"],
+                    key=lambda p: p["units_sold_30d"], reverse=True)[:limit], "notice": report["notice"]}
             elif fc.name == "get_low_stock_predictions":
-                p_stmt = select(Product).where(Product.seller_id == seller_uuid, Product.stock <= 10)
-                low_prods = (await db.execute(p_stmt)).scalars().all()
-                tool_data = {
-                    "critical_items": [
-                        {"name": p.name, "sku": p.sku, "stock": p.stock, "recommended_reorder": 30}
-                        for p in low_prods
-                    ]
-                }
-
+                tool_data = {"critical_items": [p for p in report["products_forecast"]
+                    if p["stock_status"] in {"OUT_OF_STOCK", "CRITICAL_RESTOCK"}], "notice": report["notice"]}
             elif fc.name == "get_revenue_and_profit_summary":
-                sales_stmt = select(
-                    func.coalesce(func.sum(Order.total_amount_usd), 0.0),
-                    func.count(Order.id)
-                ).where(Order.shop_id.in_(shop_ids), Order.status.in_(["PAID", "SHIPPED", "CONFIRMED"]))
-                row = (await db.execute(sales_stmt)).first()
-                rev = float(row[0]) if row else 0.0
-                cogs = rev * 0.55
-                profit = rev - cogs
-                tool_data = {
-                    "gross_revenue_usd": rev,
-                    "estimated_cogs_usd": cogs,
-                    "gross_profit_usd": profit,
-                    "margin_pct": 45.0 if rev > 0 else 0.0
-                }
-
+                tool_data = {**report["pnl_summary"], "notice": report["notice"]}
             elif fc.name == "get_drop_off_reasons":
-                unpaid_stmt = select(func.count(Order.id)).where(Order.shop_id.in_(shop_ids), Order.status == "PENDING")
-                unpaid_count = (await db.execute(unpaid_stmt)).scalar() or 0
-                tool_data = {
-                    "pending_unpaid_orders": unpaid_count,
-                    "top_barrier": "Midnight bank transfer friction & delivery hesitation outside Phnom Penh"
-                }
+                tool_data = {**report["drop_off_metrics"], "notice": "Drop-off causes are unknown; pending orders do not prove abandonment."}
+            else:
+                raise HTTPException(422, "Unsupported reporting action")
 
             # Return tool response to Gemini for final strategic coaching
             part_result = types.Part.from_function_response(
@@ -171,10 +130,8 @@ You provide sharp, data-backed insights on inventory restocks, pricing, product 
 
         return {"reply": response.text.strip(), "tool_called": None, "data": None}
 
-    except Exception as e:
-        logger.error(f"Consultant chat error: {e}")
-        return {
-            "reply": "I'm analyzing your store performance. Please ensure your product catalog and recent order data are active to generate complete predictions.",
-            "tool_called": None,
-            "data": None
-        }
+    except HTTPException:
+        raise
+    except Exception:
+        logger.warning("Consultant report request failed")
+        raise HTTPException(503, "Consultant unavailable. Retry later; no analysis was completed.")

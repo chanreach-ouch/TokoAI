@@ -1,9 +1,9 @@
-import os
 import json
 from google import genai
 from google.genai import types
+from app.config import settings
 
-api_key = os.getenv("GEMINI_API_KEY")
+api_key = settings.GEMINI_API_KEY
 client = genai.Client(api_key=api_key, http_options={"api_version": "v1beta"}) if api_key else None
 
 def embed_text(text: str) -> list[float]:
@@ -63,8 +63,9 @@ def extract_vision_data(image_bytes: bytes, mime_type: str) -> dict:
             config=types.GenerateContentConfig(response_mime_type="application/json")
         )
         return json.loads(response.text.strip())
-    except Exception as e:
-        print(f"Vision error: {e}")
+    except Exception:
+        import logging
+        logging.getLogger(__name__).warning("Vision provider request failed")
         return {
             "name": "Vision Product",
             "category": "General",
@@ -103,6 +104,7 @@ TOP MATCHING PRODUCTS:
         reply_text = response.text or ""
         image_url = matched_products[0]['image_url'] if matched_products and "is this the item" in reply_text.lower() else None
         return reply_text, image_url
-    except Exception as e:
-        print(f"Chat error: {e}")
+    except Exception:
+        import logging
+        logging.getLogger(__name__).warning("Chat provider request failed")
         return ("សុំទោសបង ពេលនេះប្រព័ន្ធ AI កំពុងរវល់បន្តិច សូមទាក់ទងមកម្ដងទៀតណា៎បង!", None)

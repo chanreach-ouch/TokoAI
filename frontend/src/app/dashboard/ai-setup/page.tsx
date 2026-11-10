@@ -1,10 +1,8 @@
 "use client";
+import { apiErrorMessage } from "@/lib/errors";
 
 import { useState } from "react";
-import { 
-  Sparkles, Send, ShieldCheck, RefreshCw, Zap, 
-  MessageSquare, AlertTriangle, CheckCircle2, UserCheck, Bot
-} from "lucide-react";
+import { Sparkles, Send, ShieldCheck, RefreshCw, Zap, AlertTriangle, CheckCircle2, UserCheck, Bot } from "lucide-react";
 import { Button } from "@/components/ui/design-system";
 import api from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
@@ -87,9 +85,9 @@ export default function AISetupPage() {
       };
 
       setMessages(prev => [...prev, aiMsg]);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(err.response?.data?.detail || "Simulation failed. Please check backend connection.");
+      toast.error(apiErrorMessage(err, "Simulation failed. Please check backend connection."));
     } finally {
       setIsLoading(false);
     }
@@ -265,7 +263,7 @@ export default function AISetupPage() {
                   </div>
                   <div className="text-xs font-bold text-slate-800 line-clamp-1">{p.label}</div>
                   <div className="text-[11px] text-slate-500 font-mono italic truncate mt-0.5">
-                    "{p.query}"
+                    &quot;{p.query}&quot;
                   </div>
                 </button>
               ))}

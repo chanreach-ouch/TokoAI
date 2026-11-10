@@ -1,40 +1,35 @@
 "use client";
+import type { SellerSummary } from "@/lib/types";
+import { apiErrorMessage } from "@/lib/errors";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Shield, RefreshCw } from "lucide-react";
 import { Button, Card, Badge } from "@/components/ui/design-system";
 import api from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
 
 export default function AdminPage() {
-  const [tenants, setTenants] = useState<any[]>([]);
+  const [tenants, setTenants] = useState<SellerSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const toast = useToast();
+  const showLoadError = toast.error;
 
-  useEffect(() => {
-    fetchSellers();
-  }, []);
 
-  const fetchSellers = async () => {
-    try {
-      const res = await api.get('/admin/sellers');
-      setTenants(res.data);
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed to load platform tenants.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const fetchSellers = useCallback(() => api.get('/admin/sellers')
+    .then(({ data }) => { setTenants(data); })
+    .catch(() => { showLoadError("Failed to load platform tenants."); })
+    .finally(() => setIsLoading(false)), [showLoadError]);
+
+  useEffect(() => { void fetchSellers(); }, [fetchSellers]);
 
   const handleToggleStatus = async (sellerId: string) => {
     try {
       const res = await api.post(`/admin/sellers/${sellerId}/toggle-suspend`);
       toast.success(res.data?.message || "Tenant status updated successfully.");
       fetchSellers();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(error);
-      toast.error(error.response?.data?.detail || "Failed to toggle seller status.");
+      toast.error(apiErrorMessage(error, "Failed to toggle seller status."));
     }
   };
 

@@ -1,15 +1,26 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import String, DateTime, ForeignKey, Text, Boolean, Float
+from sqlalchemy import String, DateTime, ForeignKey, Text, Boolean, Float, UniqueConstraint, ForeignKeyConstraint, CheckConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID
 from app.models.base import Base
 
 class Conversation(Base):
     __tablename__ = "conversations"
+    __table_args__ = (
+        UniqueConstraint("id", "shop_id", "channel", "customer_platform_id", name="uq_conversation_delivery_identity"),
+        UniqueConstraint("shop_id", "channel", "customer_platform_id", name="uq_conversation_identity"),
+        ForeignKeyConstraint(["seller_id", "shop_id"], ["shops.owner_id", "shops.id"], name="fk_conversation_owner_tenant"),
+        ForeignKeyConstraint(["bargain_pending_product_id", "seller_id"], ["products.id", "products.seller_id"], name="fk_conversation_product_owner"),
+        CheckConstraint("channel IS NULL OR channel IN ('tiktok', 'messenger', 'instagram')", name="ck_conversation_channel"),
+    )
     
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     seller_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("sellers.id", ondelete="CASCADE"), index=True)
+    # Legacy rows without a verified channel/shop stay quarantined until reviewed.
+    shop_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("shops.id"), nullable=True, index=True)
+    channel: Mapped[str | None] = mapped_column(String, nullable=True)
+    policy_version: Mapped[int] = mapped_column(default=0, server_default="0")
     customer_platform_id: Mapped[str] = mapped_column(String, index=True) # E.g., TikTok user ID, FB PSID
     
     is_human_takeover: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -28,12 +39,15 @@ class Conversation(Base):
 
 class Message(Base):
     __tablename__ = "messages"
+    __table_args__ = (UniqueConstraint("id", "conversation_id", name="uq_message_conversation"),)
     
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     conversation_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("conversations.id", ondelete="CASCADE"), index=True)
     
     role: Mapped[str] = mapped_column(String) # 'user', 'ai', 'human_agent'
     content: Mapped[str] = mapped_column(Text)
+    is_draft: Mapped[bool] = mapped_column(default=False, server_default="false")
+    delivery_status: Mapped[str] = mapped_column(String, default="received", server_default="received")
     
     # Multimodal Voice & Media Attributes
     media_type: Mapped[str] = mapped_column(String, default="text") # 'text', 'audio', 'image', 'slip'

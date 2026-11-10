@@ -1,24 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { Sidebar } from "@/components/Sidebar";
 import { Topbar } from "@/components/Topbar";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
-import api from "@/lib/api";
-import { useAuth } from "@/context/AuthContext";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
-  const { logout } = useAuth();
-
-  useEffect(() => {
-    // Verify active merchant session
-    api.get('/auth/me').catch(() => {
-      logout();
-    });
-  }, [logout]);
-
+  // AuthProvider restores from /auth/me; every protected API checks the current
+  // database account. Transient operational errors must not trigger fake logout.
   return (
     <div className="h-screen w-screen overflow-hidden bg-[#1B38A6] text-[#0F172A] font-sans flex flex-col md:flex-row selection:bg-blue-600/20 selection:text-blue-700">
       {/* Desktop Royal Cobalt Navigation Shell — FIXED & PINNED, NEVER SCROLLS */}

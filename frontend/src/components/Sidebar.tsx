@@ -1,19 +1,19 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import {
   LayoutDashboard, MessageSquare, BookOpen, BarChart3,
   ShoppingBag, Link2, Settings, Users, LogOut, Shield,
-  Sparkles, CheckCircle2, QrCode, Bot
+  Sparkles, QrCode, Bot
 } from "lucide-react";
 
 interface NavItem {
   name: string;
   href: string;
-  icon: any;
+  icon: import('lucide-react').LucideIcon;
   exact?: boolean;
   badge?: string;
   adminOnly?: boolean;
@@ -24,19 +24,19 @@ const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
   {
     title: "Core Commerce",
     items: [
-      { name: "Command Cockpit",  href: "/dashboard",               icon: LayoutDashboard, exact: true },
-      { name: "Live Inbox",       href: "/dashboard/inbox",          icon: MessageSquare,   badge: "3" },
+      { name: "Command Cockpit",  href: "/dashboard",               icon: LayoutDashboard, exact: true, ownerOnly: true },
+      { name: "Live Inbox",       href: "/dashboard/inbox",          icon: MessageSquare },
       { name: "Orders & Dispatch",href: "/dashboard/orders",         icon: ShoppingBag },
-      { name: "Bakong KHQR Pay",  href: "/dashboard/payments",       icon: QrCode },
+      { name: "Bakong KHQR Pay",  href: "/dashboard/payments",       icon: QrCode, ownerOnly: true },
     ]
   },
   {
     title: "AI Brain & Intelligence",
     items: [
-      { name: "AI Consultant & BI",href: "/dashboard/consultant",     icon: Bot, badge: "NEW" },
-      { name: "Knowledge Base",   href: "/dashboard/knowledge-base", icon: BookOpen },
+      { name: "AI Consultant & BI",href: "/dashboard/consultant",     icon: Bot, badge: "NEW", ownerOnly: true },
+      { name: "Knowledge Base",   href: "/dashboard/knowledge-base", icon: BookOpen, ownerOnly: true },
       { name: "Customer CRM",     href: "/dashboard/customers",      icon: Users },
-      { name: "AI Simulator",     href: "/dashboard/ai-setup",       icon: Sparkles },
+      { name: "AI Simulator",     href: "/dashboard/ai-setup",       icon: Sparkles, ownerOnly: true },
     ]
   },
   {
@@ -60,7 +60,7 @@ export function Sidebar() {
   const itemRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const [indicatorStyle, setIndicatorStyle] = useState({ top: 0, height: 44, opacity: 0 });
 
-  const updateIndicator = () => {
+  const updateIndicator = useCallback(() => {
     const currentPath = pathname || "";
     const activeItem = ALL_ITEMS.find(item => 
       item.exact 
@@ -81,7 +81,7 @@ export function Sidebar() {
         opacity: 1,
       });
     }
-  };
+  }, [pathname]);
 
   useEffect(() => {
     updateIndicator();
@@ -91,7 +91,7 @@ export function Sidebar() {
       clearTimeout(timer);
       window.removeEventListener("resize", updateIndicator);
     };
-  }, [pathname]);
+  }, [updateIndicator]);
 
   return (
     <aside 
@@ -119,7 +119,7 @@ export function Sidebar() {
 
       {/* The Single Sliding Active Cutout that physically glides vertically along the sidebar */}
       <div
-        className="absolute pointer-events-none transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] z-10"
+        className="absolute pointer-events-none transition-all duration-300 [transition-timing-function:cubic-bezier(0.2,0,0,1)] z-10"
         style={{
           left: '16px',
           right: '-1px',
@@ -151,6 +151,7 @@ export function Sidebar() {
         {NAV_SECTIONS.map((section) => {
           const visibleItems = section.items.filter(item => {
             if (item.adminOnly && !user?.is_superadmin) return false;
+            if (item.ownerOnly && user?.role !== "OWNER") return false;
             return true;
           });
 
@@ -214,23 +215,9 @@ export function Sidebar() {
 
       {/* Bottom: Frosted Glass Token Meter + User Card */}
       <div className="p-4 space-y-3 bg-blue-950/20 border-t border-white/10 mx-4 mb-3 rounded-2xl relative z-20">
-        {/* AI Autonomy Telemetry Card */}
-        <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl px-3 pt-2.5 pb-2.5 text-white shadow-xs space-y-2">
-          <div className="flex justify-between items-center">
-            <span className="text-[10px] font-bold text-white flex items-center gap-1.5">
-              <Sparkles size={11} className="text-amber-300" /> AI Autonomy
-            </span>
-            <span className="text-[10px] font-extrabold text-amber-300">84%</span>
-          </div>
-          <div className="h-1.5 w-full bg-white/20 rounded-full overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-amber-300 to-emerald-400 w-[84%] rounded-full shadow-xs" />
-          </div>
-          <div className="flex justify-between items-center text-[9px] text-blue-200/80">
-            <span>8,200 / 10,000 msgs</span>
-            <Link href="/dashboard/settings" className="text-white font-bold hover:underline">
-              Upgrade
-            </Link>
-          </div>
+        <div className="rounded-xl bg-white/10 px-3 py-3 text-xs leading-relaxed text-white">
+          <p>Live delivery disabled</p>
+          {user?.role === 'OWNER' && <Link href="/dashboard/settings" className="mt-2 block underline">Review AI policy and quota</Link>}
         </div>
 
         {/* User Card */}
@@ -239,9 +226,9 @@ export function Sidebar() {
             {user?.email?.charAt(0).toUpperCase() || 'S'}
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-[10px] font-bold text-white truncate">{user?.email || "seller@shop.com"}</div>
+            <div className="text-[10px] font-bold text-white truncate">{user?.email || "Account unavailable"}</div>
             <div className="text-[8px] text-emerald-300 font-medium flex items-center gap-0.5">
-              <CheckCircle2 size={8} /> Bakong Verified
+              {user?.role || "Role unavailable"}
             </div>
           </div>
           <button

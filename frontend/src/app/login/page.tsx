@@ -1,20 +1,28 @@
 "use client";
+import { apiErrorMessage } from "@/lib/errors";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useSyncExternalStore } from "react";
+
 import Link from "next/link";
-import { ArrowRight, Sparkles, Lock, Mail, Eye, EyeOff, ShieldCheck, Zap } from "lucide-react";
+import { ArrowRight, Sparkles, Lock, Mail, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { Button, Input } from "@/components/ui/design-system";
 import api from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 
+function subscribeLocation(listener: () => void) {
+  window.addEventListener('popstate', listener);
+  return () => window.removeEventListener('popstate', listener);
+}
+const readLocalLogout = () => new URLSearchParams(window.location.search).get('logout') === 'local';
+const serverLocalLogout = () => false;
+
 export default function LoginPage() {
-  const [email, setEmail] = useState("admin@tokoai.com");
-  const [password, setPassword] = useState("admin123");
+  const localLogout = useSyncExternalStore(subscribeLocation, readLocalLogout, serverLocalLogout);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
   const { login } = useAuth();
   const toast = useToast();
 
@@ -22,20 +30,14 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
     try {
-      const res = await api.post("/auth/login", { email, password });
+      await api.post("/auth/browser-login", { email, password });
+      await login();
       toast.success("Welcome back to TokoAI!");
-      login(res.data.access_token);
-    } catch (err: any) {
-      toast.error(err.response?.data?.detail || "Invalid email or password");
+    } catch (err: unknown) {
+      toast.error(apiErrorMessage(err, "Invalid email or password"));
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleFillDemo = () => {
-    setEmail("admin@tokoai.com");
-    setPassword("admin123");
-    toast.info("Demo credentials loaded!");
   };
 
   return (
@@ -68,6 +70,7 @@ export default function LoginPage() {
 
         {/* Login Form Card */}
         <div className="p-7 md:p-8 bg-white border border-slate-200/80 rounded-3xl shadow-[0_16px_40px_-8px_rgba(0,0,0,0.25)] space-y-5">
+          {localLogout && <p role="alert" className="text-sm text-slate-700">Signed out on this device. Server session revocation failed. Sign in and sign out again when the service is available to revoke your other sessions.</p>}
           <form onSubmit={handleLogin} className="space-y-4">
             
             <div className="space-y-1.5">
@@ -78,8 +81,8 @@ export default function LoginPage() {
                 type="email" 
                 placeholder="seller@shop.com" 
                 value={email}
-                onChange={(e: any) => setEmail(e.target.value)}
-                required 
+                onChange={(e) => setEmail(e.target.value)}
+                required autoComplete="username"
                 className="text-xs md:text-sm bg-slate-50 border-slate-200 focus:bg-white rounded-xl h-11"
               />
             </div>
@@ -94,29 +97,19 @@ export default function LoginPage() {
                 <Input 
                   type={showPassword ? "text" : "password"} 
                   value={password}
-                  onChange={(e: any) => setPassword(e.target.value)}
+                  onChange={(e) => setPassword(e.target.value)}
                   required 
                   className="text-xs md:text-sm bg-slate-50 border-slate-200 focus:bg-white rounded-xl pr-10 h-11"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 transition-colors"
                 >
                   {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
               </div>
-            </div>
-
-            {/* Quick Demo Pre-fill Pill */}
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={handleFillDemo}
-                className="w-full py-2 px-3 rounded-xl bg-blue-50 border border-blue-200/80 text-[11px] font-bold text-[#1B38A6] hover:bg-blue-100/70 transition-colors flex items-center justify-center gap-1.5"
-              >
-                <Zap size={12} className="fill-[#1B38A6]" /> 1-Click Demo: admin@tokoai.com / admin123
-              </button>
             </div>
 
             <Button 

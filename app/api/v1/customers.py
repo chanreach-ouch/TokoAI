@@ -1,18 +1,18 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, or_
 from app.core.db import get_db
 from app.core.auth import get_current_seller
 from app.models.customer import Customer
-from app.models.shop import Shop
-import uuid
+from app.models import Order, User
+from app.services.merchant_reporting import receipt_rows
 from datetime import datetime, timezone
 
 router = APIRouter(prefix="/seller/customers", tags=["Customers"])
 
 def detect_carrier(phone: str | None) -> str:
     if not phone:
-        return "Local"
+        return "Unknown"
     clean = phone.replace(" ", "").replace("-", "")
     if clean.startswith("+855"):
         clean = "0" + clean[4:]
@@ -31,7 +31,7 @@ def detect_carrier(phone: str | None) -> str:
         if clean.startswith(p):
             return "Metfone"
             
-    return "Cellcard"
+    return "Unknown"
 
 @router.get("", summary="List all customers for the authenticated seller's shop")
 async def get_customers(
@@ -39,14 +39,9 @@ async def get_customers(
     seller_id: str = Depends(get_current_seller),
     db: AsyncSession = Depends(get_db)
 ):
-    # Find all shops belonging to this seller
-    shop_res = await db.execute(select(Shop.id).where(Shop.owner_id == uuid.UUID(seller_id)))
-    shop_ids = shop_res.scalars().all()
-    
-    if not shop_ids:
-        return []
-        
-    query = select(Customer).where(Customer.shop_id.in_(shop_ids))
+    from app.core.tenancy import authorized_shop
+    shop = await authorized_shop(db, seller_id)
+    query = select(Customer).where(Customer.shop_id == shop.id)
     if q and q.strip():
         search_pattern = f"%{q.strip()}%"
         query = query.where(
@@ -58,9 +53,19 @@ async def get_customers(
             )
         )
         
-    query = query.order_by(Customer.last_active_at.desc())
+    query = query.order_by(Customer.last_active_at.desc().nulls_last(), Customer.id)
     result = await db.execute(query)
     customers = result.scalars().all()
+
+    receipts = receipt_rows(shop.id)
+    recorded_orders = dict((await db.execute(select(User.customer_id, func.count(Order.id))
+        .join(Order, Order.user_id == User.id).where(User.shop_id == shop.id,
+            Order.shop_id == shop.id, Order.status != "CANCELLED", User.customer_id.is_not(None))
+        .group_by(User.customer_id))).all())
+    funds = dict((await db.execute(select(User.customer_id, func.sum(receipts.c.amount_usd))
+        .join(receipts, receipts.c.user_id == User.id).where(User.shop_id == shop.id,
+            User.customer_id.is_not(None), receipts.c.received_at <= datetime.now(timezone.utc))
+        .group_by(User.customer_id))).all())
     
     now = datetime.now(timezone.utc)
     
@@ -78,23 +83,25 @@ async def get_customers(
             else:
                 last_active_str = "just now"
         else:
-            last_active_str = "recent"
+            last_active_str = "unknown" if c.last_active_at is None else "just now"
             
-        ltv = float(c.lifetime_value_usd or 0.0)
-        orders_count = int(c.total_orders or 0)
-        is_vip = orders_count >= 5 or ltv >= 100.0
+        ltv = float(funds.get(c.id, 0))
+        orders_count = recorded_orders.get(c.id, 0)
+        is_vip = ltv >= 100.0
         
         records.append({
             "id": str(c.id),
             "name": c.name or f"Customer {c.platform_id[-4:]}",
-            "phone": c.phone or "N/A",
+            "phone": c.phone,
             "carrier": detect_carrier(c.phone),
-            "landmark": c.shipping_address or "Phnom Penh",
-            "platform": "TikTok Shop" if c.platform_source == "tiktok" else c.platform_source.capitalize(),
+            "landmark": c.shipping_address,
+            "platform": "TikTok messaging" if c.platform_source == "tiktok" else c.platform_source.capitalize(),
             "orders": orders_count,
             "ltv": ltv,
             "lastActive": last_active_str,
-            "isVIP": is_vip
+            "isVIP": is_vip,
+            "metrics_source": "OWNER_ATTESTED_RECEIPTS",
+            "carrier_source": "PHONE_PREFIX_ESTIMATE"
         })
         
     return records

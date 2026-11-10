@@ -1,8 +1,9 @@
 import React from 'react';
+import type { LucideIcon } from 'lucide-react';
 import { X } from 'lucide-react';
 
 // ─── Button ──────────────────────────────────────────────────────────────────
-export const Button = ({ children, variant = 'primary', className = '', ...props }: any) => {
+export const Button = ({ children, variant = 'primary', className = '', ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: string }) => {
   const base =
     'inline-flex items-center justify-center gap-1.5 rounded-full text-xs font-semibold ' +
     'transition-all duration-200 select-none active:scale-[0.97] ' +
@@ -41,7 +42,7 @@ export const Button = ({ children, variant = 'primary', className = '', ...props
 };
 
 // ─── Input ───────────────────────────────────────────────────────────────────
-export const Input = ({ className = '', ...props }: any) => (
+export const Input = ({ className = '', ...props }: React.InputHTMLAttributes<HTMLInputElement>) => (
   <input
     className={
       'flex h-10 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs text-[#0F172A] ' +
@@ -55,7 +56,7 @@ export const Input = ({ className = '', ...props }: any) => (
 );
 
 // ─── Textarea ─────────────────────────────────────────────────────────────────
-export const Textarea = ({ className = '', ...props }: any) => (
+export const Textarea = ({ className = '', ...props }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) => (
   <textarea
     className={
       'flex min-h-[85px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-xs text-[#0F172A] ' +
@@ -69,7 +70,7 @@ export const Textarea = ({ className = '', ...props }: any) => (
 );
 
 // ─── Card ─────────────────────────────────────────────────────────────────────
-export const Card = ({ children, className = '', onClick }: any) => (
+export const Card = ({ children, className = '', onClick }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     onClick={onClick}
     className={
@@ -85,7 +86,7 @@ export const Card = ({ children, className = '', onClick }: any) => (
 );
 
 // ─── Badge ────────────────────────────────────────────────────────────────────
-export const Badge = ({ children, variant = 'neutral', className = '' }: any) => {
+export const Badge = ({ children, variant = 'neutral', className = '' }: React.HTMLAttributes<HTMLSpanElement> & { variant?: string }) => {
   const variants: Record<string, string> = {
     neutral:     'bg-slate-100 text-slate-700 border-slate-200/70',
     success:     'bg-emerald-50 text-emerald-700 border-emerald-200/70',
@@ -109,7 +110,7 @@ export const Badge = ({ children, variant = 'neutral', className = '' }: any) =>
 };
 
 // ─── Modal ────────────────────────────────────────────────────────────────────
-export const Modal = ({ isOpen, onClose, title, children }: any) => {
+export const Modal = ({ isOpen, onClose, title, children }: { isOpen: boolean; onClose: () => void; title: React.ReactNode; children: React.ReactNode }) => {
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 z-50 bg-[#0F172A]/40 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
@@ -132,12 +133,12 @@ export const Modal = ({ isOpen, onClose, title, children }: any) => {
 };
 
 // ─── Divider ──────────────────────────────────────────────────────────────────
-export const Divider = ({ className = '' }: any) => (
+export const Divider = ({ className = '' }: { className?: string }) => (
   <div className={`h-px bg-[#E2E8F0] w-full ${className}`} />
 );
 
 // ─── Section Header ──────────────────────────────────────────────────────────
-export const SectionLabel = ({ children, icon: Icon, className = '' }: any) => (
+export const SectionLabel = ({ children, icon: Icon, className = '' }: { children?: React.ReactNode; icon?: LucideIcon; className?: string }) => (
   <div className={`flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 ${className}`}>
     {Icon && <Icon size={13} className="text-[#1B38A6]" />}
     {children}

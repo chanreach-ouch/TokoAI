@@ -10,6 +10,8 @@ import uuid
 import bcrypt
 
 async def recreate():
+    from app.core.bootstrap import bootstrap_credentials
+    email, password = bootstrap_credentials()
     async with engine.begin() as conn:
         await conn.execute(text("DROP SCHEMA public CASCADE;"))
         await conn.execute(text("CREATE SCHEMA public;"))
@@ -19,7 +21,7 @@ async def recreate():
         
         # Seed an admin user
         salt = bcrypt.gensalt()
-        hashed_pw = bcrypt.hashpw(b"admin123", salt).decode('utf-8')
+        hashed_pw = bcrypt.hashpw(password.encode(), salt).decode('utf-8')
         admin_id = uuid.uuid4()
         
         await conn.execute(
@@ -27,9 +29,9 @@ async def recreate():
                 INSERT INTO sellers (id, email, hashed_password, role, is_superadmin, is_active, bot_tone, ai_trust_mode, ai_token_usage, ai_message_limit, subscription_tier, created_at) 
                 VALUES (:id, :email, :pw, 'OWNER', true, true, 'Professional', 'BALANCED', 0, 50, 'FREE', NOW())
             """),
-            {"id": admin_id, "email": "admin@tokoai.com", "pw": hashed_pw}
+            {"id": admin_id, "email": email, "pw": hashed_pw}
         )
-        print("Admin seeded: admin@tokoai.com / admin123")
+        print("Explicit bootstrap administrator created")
 
 if __name__ == "__main__":
     asyncio.run(recreate())

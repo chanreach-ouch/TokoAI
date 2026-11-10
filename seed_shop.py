@@ -1,3 +1,4 @@
+import os
 import asyncio
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
@@ -6,12 +7,13 @@ from app.config import settings
 import uuid
 
 async def seed_shop():
+    seed_email = os.environ["TOKOAI_SEED_SELLER_EMAIL"]
     engine = create_async_engine(settings.DATABASE_URL)
     async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     
     async with async_session() as session:
         # Get Admin
-        result = await session.execute(text("SELECT id FROM sellers WHERE email='admin@tokoai.com' LIMIT 1"))
+        result = await session.execute(text("SELECT id FROM sellers WHERE email=:email"), {"email": seed_email})
         seller_id = result.scalar_one_or_none()
         
         if not seller_id:

@@ -1,79 +1,116 @@
-version: '3.8'
+# No automatic application migration or provider enablement.
+name: tokoai
+x-app: &app
+  build:
+    context: .
+    dockerfile: Dockerfile.backend
+  environment: &app-env
+    APP_ENV: ${APP_ENV:-production}
+    FRONTEND_URL: ${FRONTEND_URL:?Set the exact trusted frontend origin}
+    SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
+    TOKOAI_SECRETS_DIR: /run/secrets
+    UPLOAD_ROOT: /app/var/media
+    READINESS_REQUIRE_WORKER: "true"
+  secrets: [DATABASE_URL, REDIS_URL, JWT_SECRET_KEY, GEMINI_API_KEY, OPS_METRICS_TOKEN]
+  volumes: [private_media:/app/var/media]
+  read_only: true
+  tmpfs: ["/tmp:uid=10001,gid=10001,mode=0700"]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  restart: unless-stopped
+  depends_on:
+    postgres: {condition: service_healthy, restart: true}
+    redis: {condition: service_healthy, restart: true}
+  logging: &logging
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
 
 services:
-  # Database with pgvector extension for AI search
   postgres:
     image: pgvector/pgvector:pg16
-    container_name: tokoai_db
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-      POSTGRES_DB: tokoai
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
-    restart: always
-
-  # Redis for ARQ worker queues and rate limiting
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-tokoai}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password]
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    stop_grace_period: 60s
+    logging: *logging
   redis:
-    image: redis:7-alpine
-    container_name: tokoai_redis
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-    restart: always
-
-  # FastAPI Backend Service
+    image: redis:7.4.12-alpine
+    command: [redis-server, /etc/redis/redis.conf]
+    configs:
+      - {source: redis_config, target: /etc/redis/redis.conf}
+    secrets: [redis_acl, redis_health_password]
+    volumes: [redis_data:/data]
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$(cat /run/secrets/redis_health_password)" redis-cli --user tokoai ping | grep -q PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    stop_grace_period: 30s
+    logging: *logging
   backend:
-    build: 
-      context: .
-      dockerfile: Dockerfile.backend
-    container_name: tokoai_backend
-    env_file:
-      - .env
-    environment:
-      - DATABASE_URL=postgresql+asyncpg://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/tokoai
-      - REDIS_URL=redis://redis:6379/0
-    ports:
-      - "8000:8000"
-    depends_on:
-      - postgres
-      - redis
-    restart: always
-
-  # ARQ Python Background Worker (for AI agent generation)
+    <<: *app
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: [CMD, python, -m, app.ops.probe]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+    stop_grace_period: 45s
   worker:
-    build: 
-      context: .
-      dockerfile: Dockerfile.backend
-    container_name: tokoai_worker
-    env_file:
-      - .env
-    command: ["arq", "app.worker.worker.WorkerSettings"]
-    environment:
-      - DATABASE_URL=postgresql+asyncpg://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/tokoai
-      - REDIS_URL=redis://redis:6379/0
-    depends_on:
-      - postgres
-      - redis
-    restart: always
-
-  # Next.js Frontend Service
+    <<: *app
+    command: [arq, app.worker.worker.WorkerSettings, --custom-log-dict, app.worker.worker.LOGGING_CONFIG]
+    healthcheck:
+      test: [CMD, python, -m, app.ops.probe, worker]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    stop_grace_period: 330s
   frontend:
     build:
       context: .
       dockerfile: Dockerfile.frontend
-    container_name: tokoai_frontend
-    environment:
-      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
-    ports:
-      - "3000:3000"
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?Set the approved build-time API URL}
+    ports: ["127.0.0.1:3000:3000"]
+    read_only: true
+    tmpfs: ["/tmp:uid=1000,gid=1000,mode=0700", "/app/.next/cache:uid=1000,gid=1000,mode=0700"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     depends_on:
-      - backend
-    restart: always
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+    stop_grace_period: 30s
+    logging: *logging
 
+configs:
+  redis_config: {file: ./ops/redis.conf}
+secrets:
+  postgres_password: {file: "${TOKOAI_SECRETS_DIR:?Set a private secrets directory}/postgres_password"}
+  redis_acl: {file: "${TOKOAI_SECRETS_DIR}/redis_acl"}
+  redis_health_password: {file: "${TOKOAI_SECRETS_DIR}/redis_health_password"}
+  DATABASE_URL: {file: "${TOKOAI_SECRETS_DIR}/DATABASE_URL"}
+  REDIS_URL: {file: "${TOKOAI_SECRETS_DIR}/REDIS_URL"}
+  JWT_SECRET_KEY: {file: "${TOKOAI_SECRETS_DIR}/JWT_SECRET_KEY"}
+  GEMINI_API_KEY: {file: "${TOKOAI_SECRETS_DIR}/GEMINI_API_KEY"}
+  OPS_METRICS_TOKEN: {file: "${TOKOAI_SECRETS_DIR}/OPS_METRICS_TOKEN"}
 volumes:
   postgres_data:
   redis_data:
+  private_media:

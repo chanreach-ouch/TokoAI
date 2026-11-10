@@ -1,97 +1,85 @@
 "use client";
+import React, {createContext, useContext, useEffect, useRef, useState} from 'react';
+import {usePathname, useRouter} from 'next/navigation';
+import api, {browserCsrf, setBrowserSession} from '@/lib/api';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
-import { jwtDecode } from "jwt-decode";
-
-interface JwtPayload {
-  sub: string;
-  email: string;
-  is_superadmin: boolean;
-  exp: number;
-}
-
+interface Profile { sub: string; email: string; role: 'OWNER' | 'AGENT'; shop_id: string | null; is_superadmin: boolean; exp: number }
+interface Session {user: Omit<Profile,'sub'|'exp'> & {id: string}; expires_at: number; session_id: string; csrf_token: string}
 interface AuthContextType {
-  token: string | null;
-  user: JwtPayload | null;
-  login: (token: string) => void;
-  logout: () => void;
-  isLoading: boolean;
+  /** Opaque view identifier, never a JWT or an authentication credential. */
+  token: string | null; user: Profile | null; isLoading: boolean;
+  login: (nextPath?: string) => Promise<void>; logout: () => Promise<void>;
 }
-
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+let restoring: Promise<Session | null> | null = null;
+function restoreSession() {
+  if (!restoring) restoring = (async () => {
+    if (sessionStorage.getItem('tokoai_logout_pending')) {
+      await api.post('/auth/browser-clear'); sessionStorage.removeItem('tokoai_logout_pending'); return null;
+    }
+    const legacy = localStorage.getItem('tokoai_token');
+    if (legacy) {
+      try { await api.post('/auth/browser-exchange', undefined, {headers:{Authorization:`Bearer ${legacy}`}}); }
+      finally { localStorage.removeItem('tokoai_token'); }
+    }
+    return (await api.get<Session>('/auth/session')).data;
+  })().finally(() => { restoring = null; });
+  return restoring;
+}
+export function AuthProvider({children}: {children: React.ReactNode}) {
   const [token, setToken] = useState<string | null>(null);
-  const [user, setUser] = useState<JwtPayload | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const router = useRouter();
-  const pathname = usePathname();
-
+  const [user, setUser] = useState<Profile | null>(null);
+  const [isLoading, setLoading] = useState(true);
+  const generation = useRef(0), redirected = useRef(false);
+  const router = useRouter(), pathname = usePathname();
+  const apply = (session: Session) => {
+    setBrowserSession(session.csrf_token, session.session_id);
+    setToken(session.session_id); setUser({...session.user, sub:session.user.id, exp:session.expires_at});
+  };
   useEffect(() => {
-    // Check local storage for token on mount
-    const storedToken = localStorage.getItem('tokoai_token');
-    if (storedToken) {
-      setToken(storedToken);
-      try {
-        const decoded = jwtDecode<JwtPayload>(storedToken);
-        setUser(decoded);
-      } catch (e) {
-        localStorage.removeItem('tokoai_token');
-        setToken(null);
-        setUser(null);
+    let active = true;
+    const epoch = generation.current;
+    void restoreSession().then(session => {
+      if (active && epoch === generation.current && session) {
+        setBrowserSession(session.csrf_token, session.session_id); setToken(session.session_id);
+        setUser({...session.user, sub:session.user.id, exp:session.expires_at});
       }
-    }
-    setIsLoading(false);
+    }).catch(() => {}).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
-
   useEffect(() => {
-    // Basic route protection
-    if (!isLoading) {
-      const isPublicPath = pathname === '/login' || pathname === '/register';
-      if (!token && !isPublicPath && pathname !== '/') {
-        router.push('/login');
-      } else if (token && isPublicPath) {
-        if (user?.is_superadmin) {
-          router.push('/dashboard/admin');
-        } else {
-          router.push('/dashboard');
-        }
-      }
+    if (isLoading) return;
+    const publicPath = ['/', '/login', '/register'].includes(pathname || '');
+    if (!token && !publicPath) router.replace('/login');
+    else if (token && ['/login','/register'].includes(pathname || '') && !redirected.current) {
+      router.replace(user?.is_superadmin ? '/dashboard/admin' : user?.role === 'AGENT' ? '/dashboard/inbox' : '/dashboard');
     }
-  }, [token, user, isLoading, pathname, router]);
-
-  const login = (newToken: string) => {
-    localStorage.setItem('tokoai_token', newToken);
-    setToken(newToken);
-    const decoded = jwtDecode<JwtPayload>(newToken);
-    setUser(decoded);
-    
-    if (decoded.is_superadmin) {
-      router.push('/dashboard/admin');
-    } else {
-      router.push('/dashboard');
-    }
+  }, [isLoading,token,user,pathname,router]);
+  const login = async (nextPath?: string) => {
+    const current = ++generation.current;
+    setBrowserSession('', '');
+    const {data} = await api.get<Session>('/auth/session');
+    if (current !== generation.current) return;
+    apply(data); redirected.current = true; sessionStorage.removeItem('tokoai_logout_pending');
+    localStorage.setItem('tokoai_session_epoch', crypto.randomUUID());
+    router.push(nextPath || (data.user.is_superadmin ? '/dashboard/admin' : data.user.role === 'AGENT' ? '/dashboard/inbox' : '/dashboard'));
   };
-
-  const logout = () => {
-    localStorage.removeItem('tokoai_token');
-    setToken(null);
-    setUser(null);
-    router.push('/login');
+  const logout = async () => {
+    ++generation.current;
+    sessionStorage.setItem('tokoai_logout_pending','1');
+    const revoke = api.post('/auth/logout', undefined, {headers:{'X-CSRF-Token':browserCsrf()}});
+    setBrowserSession('', ''); setToken(null); setUser(null);
+    localStorage.setItem('tokoai_session_epoch',crypto.randomUUID()); router.push('/login');
+    try { await revoke; sessionStorage.removeItem('tokoai_logout_pending'); }
+    catch { try { await api.post('/auth/browser-clear'); sessionStorage.removeItem('tokoai_logout_pending'); } catch {} router.replace('/login?logout=local'); }
   };
-
-  return (
-    <AuthContext.Provider value={{ token, user, login, logout, isLoading }}>
-      {!isLoading && children}
-    </AuthContext.Provider>
-  );
+  useEffect(() => {
+    const clear = () => { ++generation.current; setBrowserSession('', ''); setToken(null); setUser(null); };
+    const sync = (event: StorageEvent) => { if (event.key === 'tokoai_session_epoch') clear(); };
+    window.addEventListener('storage',sync); window.addEventListener('tokoai-session-invalid',clear);
+    const timer = user ? setTimeout(clear,Math.max(0,user.exp*1000-Date.now())) : undefined;
+    return () => { window.removeEventListener('storage',sync); window.removeEventListener('tokoai-session-invalid',clear); if (timer !== undefined) clearTimeout(timer); };
+  },[user]);
+  return <AuthContext.Provider value={{token,user,isLoading,login,logout}}>{!isLoading && children}</AuthContext.Provider>;
 }
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
-}
+export function useAuth() { const value=useContext(AuthContext); if (!value) throw new Error('useAuth requires AuthProvider'); return value; }

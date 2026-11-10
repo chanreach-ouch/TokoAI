@@ -1,24 +1,23 @@
 "use client";
+import type { Product, FAQ } from "@/lib/types";
+import { apiErrorMessage } from "@/lib/errors";
+import ProductImage from "@/components/ProductImage";
 
-import { useState, useRef, useEffect } from "react";
-import { 
-  UploadCloud, FileText, Trash2, Bot, Plus, Sparkles, CheckCircle2, 
-  Layers, HelpCircle, PlusCircle, Search, Edit3, X, ArrowRight, Package,
-  AlertTriangle, DollarSign, Tag, TrendingDown
-} from "lucide-react";
-import { Button, Input, Card, Badge, Modal } from "@/components/ui/design-system";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { UploadCloud, Trash2, Bot, Plus, Sparkles, HelpCircle, Search, X, Package } from "lucide-react";
+import { Button, Input, Card, Modal } from "@/components/ui/design-system";
 import api from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
 
 export default function KnowledgeBasePage() {
   const [activeTab, setActiveTab] = useState<'products' | 'faqs'>('products');
-  const [products, setProducts] = useState<any[]>([]);
-  const [faqs, setFaqs] = useState<any[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   
   // Vision Upload state
   const [isUploading, setIsUploading] = useState(false);
-  const [draftProduct, setDraftProduct] = useState<any>(null);
+  const [draftProduct, setDraftProduct] = useState<Partial<Product> | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Manual Add Product Modal state
@@ -40,24 +39,11 @@ export default function KnowledgeBasePage() {
   const [newAnswer, setNewAnswer] = useState("");
   const toast = useToast();
 
-  useEffect(() => {
-    fetchProducts();
-    fetchFaqs();
-  }, []);
-
-  const fetchProducts = async () => {
-    try {
-      const res = await api.get('/products');
-      setProducts(res.data || []);
-    } catch(e) { console.error(e); }
-  };
-
-  const fetchFaqs = async () => {
-    try {
-      const res = await api.get('/seller/faqs');
-      setFaqs(res.data || []);
-    } catch(e) { console.error(e); }
-  };
+  const fetchProducts = useCallback(() => api.get('/products')
+    .then(({ data }) => setProducts(data || [])).catch(console.error), []);
+  const fetchFaqs = useCallback(() => api.get('/seller/faqs')
+    .then(({ data }) => setFaqs(data || [])).catch(console.error), []);
+  useEffect(() => { void fetchProducts(); void fetchFaqs(); }, [fetchProducts, fetchFaqs]);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -73,7 +59,7 @@ export default function KnowledgeBasePage() {
       });
       setDraftProduct(res.data);
       toast.success("Gemini Vision extracted product metadata! Please review draft.");
-    } catch (e) {
+    } catch  {
       console.error(e);
       toast.error("Vision AI extraction failed. Try a clearer product image.");
     } finally {
@@ -83,12 +69,13 @@ export default function KnowledgeBasePage() {
   };
 
   const handleSaveProduct = async () => {
+    if (!draftProduct) return;
     try {
       await api.post("/products", draftProduct);
       setDraftProduct(null);
       fetchProducts();
       toast.success(`"${draftProduct.name}" added to AI catalog! Embeddings synced.`);
-    } catch (e) {
+    } catch (e)  {
       console.error(e);
       toast.error("Failed to save product to database.");
     }
@@ -139,20 +126,20 @@ export default function KnowledgeBasePage() {
       setManualSku("");
       setManualDesc("");
       fetchProducts();
-    } catch (e: any) {
-      toast.error(e.response?.data?.detail || "Failed to create product");
+    } catch  {
+      toast.error(apiErrorMessage(e, "Failed to create product"));
     } finally {
       setIsSavingManual(false);
     }
   };
 
-  const handleAdjustStock = async (product: any, delta: number) => {
+  const handleAdjustStock = async (product: Product, delta: number) => {
     const newStock = Math.max(0, product.stock + delta);
     try {
       await api.patch(`/products/${product.id}`, { stock: newStock });
       setProducts(prev => prev.map(p => p.id === product.id ? { ...p, stock: newStock } : p));
       toast.info(`Stock updated: ${product.name} (${newStock} units remaining)`);
-    } catch (e) {
+    } catch  {
       toast.error("Failed to update stock");
     }
   };
@@ -162,7 +149,7 @@ export default function KnowledgeBasePage() {
       await api.delete(`/products/${productId}`);
       setProducts(prev => prev.filter(p => p.id !== productId));
       toast.info(`"${productName}" removed from store catalog.`);
-    } catch (e) {
+    } catch  {
       toast.error("Failed to delete product");
     }
   };
@@ -178,7 +165,7 @@ export default function KnowledgeBasePage() {
       setNewAnswer("");
       fetchFaqs();
       toast.success("Custom conversational rule learned by AI!");
-    } catch(e) { 
+    } catch (e) {
       console.error(e);
       toast.error("Failed to save conversational rule.");
     }
@@ -189,7 +176,7 @@ export default function KnowledgeBasePage() {
       await api.delete(`/seller/faqs/${id}`);
       fetchFaqs();
       toast.info("Rule removed from AI Knowledge Base.");
-    } catch(e) { 
+    } catch (e) {
       console.error(e); 
       toast.error("Failed to delete rule.");
     }
@@ -269,7 +256,7 @@ export default function KnowledgeBasePage() {
           <Input 
             placeholder={activeTab === 'products' ? "Search SKU or name..." : "Search QA rules..."}
             value={searchQuery}
-            onChange={(e: any) => setSearchQuery(e.target.value)}
+            onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-9 h-8 text-xs bg-white border-slate-200 rounded-xl"
           />
         </div>
@@ -353,9 +340,8 @@ export default function KnowledgeBasePage() {
                   <div>
                     <div className="h-36 bg-slate-50 flex items-center justify-center overflow-hidden border-b border-slate-100 relative">
                       {p.image_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img 
-                          src={p.image_url.startsWith('http') ? p.image_url : `${(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000').replace('/api/v1', '')}${p.image_url}`} 
+                        <ProductImage
+                          src={p.image_url}
                           alt={p.name} 
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
                         />
@@ -389,7 +375,7 @@ export default function KnowledgeBasePage() {
                         <span className="text-amber-700 font-bold bg-amber-50 px-1.5 py-0.2 rounded-sm border border-amber-200">
                           Floor: ${Number(p.min_negotiation_price || p.price).toFixed(2)}
                         </span>
-                        {p.cost_price_usd > 0 && (
+                        {(p.cost_price_usd ?? 0) > 0 && (
                           <span className="text-slate-400 font-medium">
                             COGS: ${Number(p.cost_price_usd).toFixed(2)}
                           </span>
@@ -399,7 +385,7 @@ export default function KnowledgeBasePage() {
                       {/* Product Variant Pills */}
                       {p.variants && Array.isArray(p.variants) && p.variants.length > 0 && (
                         <div className="flex flex-wrap gap-1 pt-2">
-                          {p.variants.map((v: any, idx: number) => {
+                          {p.variants.map((v, idx: number) => {
                             const isOutOfStock = (v.stock ?? 0) <= 0;
                             const label = v.size ? (v.color ? `${v.size}/${v.color}` : v.size) : (v.color || `V${idx + 1}`);
                             return (
@@ -473,7 +459,7 @@ export default function KnowledgeBasePage() {
                   <Input 
                     placeholder="e.g. Vintage Acid Wash Tee" 
                     value={manualName}
-                    onChange={(e: any) => setManualName(e.target.value)}
+                    onChange={(e) => setManualName(e.target.value)}
                     required
                     className="text-xs bg-slate-50 border-slate-200 h-9"
                   />
@@ -483,7 +469,7 @@ export default function KnowledgeBasePage() {
                   <Input 
                     placeholder="e.g. អាវយឺត Vintage ពេញនិយម" 
                     value={manualNameKh}
-                    onChange={(e: any) => setManualNameKh(e.target.value)}
+                    onChange={(e) => setManualNameKh(e.target.value)}
                     className="text-xs bg-slate-50 border-slate-200 h-9 font-khmer"
                   />
                 </div>
@@ -497,7 +483,7 @@ export default function KnowledgeBasePage() {
                     step="0.01"
                     placeholder="18.00" 
                     value={manualPrice}
-                    onChange={(e: any) => setManualPrice(e.target.value)}
+                    onChange={(e) => setManualPrice(e.target.value)}
                     required
                     className="text-xs bg-slate-50 border-slate-200 h-9 font-bold"
                   />
@@ -509,7 +495,7 @@ export default function KnowledgeBasePage() {
                     step="0.01"
                     placeholder="15.00" 
                     value={manualMinBargain}
-                    onChange={(e: any) => setManualMinBargain(e.target.value)}
+                    onChange={(e) => setManualMinBargain(e.target.value)}
                     className="text-xs bg-amber-50/50 border-amber-200 text-amber-800 font-bold h-9"
                   />
                 </div>
@@ -520,7 +506,7 @@ export default function KnowledgeBasePage() {
                     step="0.01"
                     placeholder="10.00" 
                     value={manualCostPrice}
-                    onChange={(e: any) => setManualCostPrice(e.target.value)}
+                    onChange={(e) => setManualCostPrice(e.target.value)}
                     className="text-xs bg-slate-50 border-slate-200 h-9"
                   />
                 </div>
@@ -533,7 +519,7 @@ export default function KnowledgeBasePage() {
                     type="number"
                     placeholder="30" 
                     value={manualStock}
-                    onChange={(e: any) => setManualStock(e.target.value)}
+                    onChange={(e) => setManualStock(e.target.value)}
                     required
                     className="text-xs bg-slate-50 border-slate-200 h-9 font-bold"
                   />
@@ -543,7 +529,7 @@ export default function KnowledgeBasePage() {
                   <Input 
                     placeholder="Streetwear" 
                     value={manualCategory}
-                    onChange={(e: any) => setManualCategory(e.target.value)}
+                    onChange={(e) => setManualCategory(e.target.value)}
                     className="text-xs bg-slate-50 border-slate-200 h-9"
                   />
                 </div>
@@ -554,7 +540,7 @@ export default function KnowledgeBasePage() {
                 <Input 
                   placeholder="e.g. TEE-ACID-01" 
                   value={manualSku}
-                  onChange={(e: any) => setManualSku(e.target.value)}
+                  onChange={(e) => setManualSku(e.target.value)}
                   className="text-xs bg-slate-50 border-slate-200 h-9 font-mono"
                 />
               </div>
@@ -564,7 +550,7 @@ export default function KnowledgeBasePage() {
                 <Input 
                   placeholder="Key details (fabric quality, size chart, guarantee)" 
                   value={manualDesc}
-                  onChange={(e: any) => setManualDesc(e.target.value)}
+                  onChange={(e) => setManualDesc(e.target.value)}
                   className="text-xs bg-slate-50 border-slate-200 h-9"
                 />
               </div>
@@ -577,7 +563,7 @@ export default function KnowledgeBasePage() {
                 <Input 
                   placeholder="S: 10, M: 25, L: 0, XL: 15" 
                   value={manualVariants}
-                  onChange={(e: any) => setManualVariants(e.target.value)}
+                  onChange={(e) => setManualVariants(e.target.value)}
                   className="text-xs bg-slate-50 border-slate-200 h-9 font-mono"
                 />
               </div>
@@ -602,15 +588,14 @@ export default function KnowledgeBasePage() {
             <div className="flex gap-4">
               {draftProduct.image_url && (
                 <div className="w-24 h-24 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={draftProduct.image_url} alt="Draft preview" className="w-full h-full object-cover" />
+                  <ProductImage src={draftProduct.image_url} alt="Draft preview" className="w-full h-full object-cover" />
                 </div>
               )}
               <div className="space-y-1 flex-1">
                 <label className="font-bold text-slate-700">Product Title</label>
                 <Input 
                   value={draftProduct.name} 
-                  onChange={(e: any) => setDraftProduct({...draftProduct, name: e.target.value})} 
+                  onChange={(e) => setDraftProduct({...draftProduct, name: e.target.value})}
                   className="text-xs"
                 />
               </div>
@@ -622,7 +607,7 @@ export default function KnowledgeBasePage() {
                 <Input 
                   type="number" 
                   value={draftProduct.price || 18.00} 
-                  onChange={(e: any) => setDraftProduct({...draftProduct, price: parseFloat(e.target.value)})} 
+                  onChange={(e) => setDraftProduct({...draftProduct, price: parseFloat(e.target.value)})}
                   className="text-xs font-bold"
                 />
               </div>
@@ -631,7 +616,7 @@ export default function KnowledgeBasePage() {
                 <Input 
                   type="number" 
                   value={draftProduct.min_negotiation_price || 15.00} 
-                  onChange={(e: any) => setDraftProduct({...draftProduct, min_negotiation_price: parseFloat(e.target.value)})} 
+                  onChange={(e) => setDraftProduct({...draftProduct, min_negotiation_price: parseFloat(e.target.value)})}
                   className="text-xs text-amber-800 font-bold bg-amber-50"
                 />
               </div>
@@ -641,7 +626,7 @@ export default function KnowledgeBasePage() {
               <label className="font-bold text-slate-700">Description</label>
               <Input 
                 value={draftProduct.description || ""} 
-                onChange={(e: any) => setDraftProduct({...draftProduct, description: e.target.value})} 
+                onChange={(e) => setDraftProduct({...draftProduct, description: e.target.value})}
                 className="text-xs"
               />
             </div>
@@ -673,7 +658,7 @@ export default function KnowledgeBasePage() {
                 <Input 
                   placeholder="e.g. តើមានសេវាដឹកទៅខេត្តកំពតទេ?" 
                   value={newQuestion}
-                  onChange={(e: any) => setNewQuestion(e.target.value)}
+                  onChange={(e) => setNewQuestion(e.target.value)}
                   className="text-xs bg-slate-50 border-slate-200 rounded-xl font-khmer h-10"
                 />
               </div>
@@ -682,7 +667,7 @@ export default function KnowledgeBasePage() {
                 <Input 
                   placeholder="e.g. ខាងអូនមានសេវាដឹកទៅកំពតតាម Virak Buntham ថ្លៃ $2.50 ចា៎" 
                   value={newAnswer}
-                  onChange={(e: any) => setNewAnswer(e.target.value)}
+                  onChange={(e) => setNewAnswer(e.target.value)}
                   className="text-xs bg-slate-50 border-slate-200 rounded-xl font-khmer h-10"
                 />
               </div>

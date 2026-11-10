@@ -1,20 +1,23 @@
 import uuid
-from typing import List, Optional, Dict, Any
+from typing import List, Optional
 from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 from app.core.db import get_db
 from app.models.shop import Shop
 from app.models.seller_persona import SellerPersonaProfile
-from app.core.auth import get_current_seller
+from app.core.auth import get_current_owner
+from app.core.auth import verify_token
+from app.core.tenancy import authorized_shop, account
 from app.services.persona_learner import extract_seller_persona_from_transcripts, save_learned_persona
 
 router = APIRouter()
 
 class ShopCreate(BaseModel):
-    tiktok_page_id: str
-    name: str
+    model_config = ConfigDict(str_strip_whitespace=True)
+    tiktok_page_id: str = Field(min_length=1, max_length=256)
+    name: str = Field(min_length=1, max_length=200)
     bakong_merchant_id: str | None = None
     tiktok_access_token: str | None = None
     facebook_page_id: str | None = None
@@ -24,15 +27,22 @@ class ShopCreate(BaseModel):
 async def create_or_update_shop(
     shop: ShopCreate, 
     db: AsyncSession = Depends(get_db),
-    seller_id: str = Depends(get_current_seller)
+    seller_id: str = Depends(get_current_owner), payload: dict = Depends(verify_token)
 ):
     try:
+        owner = await account(db, seller_id, owner_only=True, lock=True)
+        if payload.get("ver", 0) != (owner.token_version or 0):
+            raise HTTPException(401, "Session revoked")
+        owned = (await db.execute(select(Shop).where(Shop.owner_id == uuid.UUID(seller_id)))).scalars().all()
+        if len(owned) > 1 or (owned and owned[0].tiktok_page_id != shop.tiktok_page_id):
+            raise HTTPException(409, "One shop per owner; update the existing integration instead")
         result = await db.execute(select(Shop).where(Shop.tiktok_page_id == shop.tiktok_page_id))
         existing_shop = result.scalar_one_or_none()
         
         if existing_shop:
-            if str(existing_shop.owner_id) != seller_id and existing_shop.owner_id is not None:
+            if str(existing_shop.owner_id) != seller_id:
                 raise HTTPException(status_code=403, detail="Shop belongs to another user")
+            await authorized_shop(db, seller_id, existing_shop.id, owner_only=True, lock=True)
                 
             existing_shop.name = shop.name
             existing_shop.owner_id = uuid.UUID(seller_id)
@@ -44,6 +54,7 @@ async def create_or_update_shop(
                 existing_shop.facebook_page_id = shop.facebook_page_id
             if shop.facebook_access_token:
                 existing_shop.facebook_access_token = shop.facebook_access_token
+            owner.automation_version = (owner.automation_version or 0) + 1
             await db.commit()
             return {"status": "success", "message": "Shop updated", "shop_id": existing_shop.id}
             
@@ -60,64 +71,80 @@ async def create_or_update_shop(
         await db.commit()
         await db.refresh(new_shop)
         return {"status": "success", "message": "Shop created", "shop_id": new_shop.id}
+    except HTTPException:
+        await db.rollback()
+        raise
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Shop save was not confirmed; review existing configuration before retrying") from e
 
 class IntegrationsUpdate(BaseModel):
-    tiktok_page_id: str | None = None
-    bakong_merchant_id: str | None = None
+    model_config = ConfigDict(str_strip_whitespace=True)
+    tiktok_page_id: str | None = Field(default=None, min_length=1, max_length=256)
+    bakong_merchant_id: str | None = Field(default=None, max_length=256)
     facebook_page_id: str | None = None
     facebook_access_token: str | None = None
+
+
+def integration_view(shop):
+    return {
+        "shop_exists": shop is not None, "shop_id": str(shop.id) if shop else None,
+        "shop_name": shop.name if shop else None,
+        "tiktok_page_id": shop.tiktok_page_id if shop else "",
+        "bakong_merchant_id": (shop.bakong_merchant_id or "") if shop else "",
+        "facebook_page_id": (shop.facebook_page_id or "") if shop else "",
+        "tiktok": {"configured": bool(shop and shop.tiktok_page_id and not shop.tiktok_page_id.startswith("temp_")),
+                   "connection_verified": False, "delivery_enabled": False, "status": "PROVIDER_DISABLED"},
+        "bakong": {"configured": bool(shop and shop.bakong_merchant_id),
+                   "connection_verified": False, "verification_enabled": False, "status": "MANUAL_ATTESTATION_ONLY"},
+        "facebook": {"connection_verified": False, "delivery_enabled": False, "status": "DISABLED"},
+        "carrier": {"booking_enabled": False, "status": "MANUAL_ONLY"},
+    }
 
 @router.get("/integrations", summary="Get shop integrations")
 async def get_integrations(
     db: AsyncSession = Depends(get_db),
-    seller_id: str = Depends(get_current_seller)
+    seller_id: str = Depends(get_current_owner)
 ):
     result = await db.execute(select(Shop).where(Shop.owner_id == uuid.UUID(seller_id)))
     shop = result.scalar_one_or_none()
-    if not shop:
-        return {"tiktok_page_id": "", "bakong_merchant_id": "", "facebook_page_id": ""}
-    return {
-        "shop_id": str(shop.id),
-        "tiktok_page_id": shop.tiktok_page_id or "",
-        "bakong_merchant_id": shop.bakong_merchant_id or "",
-        "facebook_page_id": shop.facebook_page_id or ""
-    }
+    if shop:
+        await authorized_shop(db, seller_id, shop.id, owner_only=True)
+    return integration_view(shop)
 
 @router.post("/integrations", summary="Update shop integrations")
 async def update_integrations(
     data: IntegrationsUpdate,
     db: AsyncSession = Depends(get_db),
-    seller_id: str = Depends(get_current_seller)
+    seller_id: str = Depends(get_current_owner), payload: dict = Depends(verify_token)
 ):
+    owner = await account(db, seller_id, owner_only=True, lock=True)
+    if payload.get("ver", 0) != (owner.token_version or 0):
+        raise HTTPException(401, "Session revoked")
     result = await db.execute(select(Shop).where(Shop.owner_id == uuid.UUID(seller_id)))
     shop = result.scalar_one_or_none()
     
     if shop:
+        shop = await authorized_shop(db, seller_id, shop.id, owner_only=True, lock=True)
         if data.tiktok_page_id is not None:
-            shop.tiktok_page_id = data.tiktok_page_id
+            if not data.tiktok_page_id.strip() or len(data.tiktok_page_id) > 256:
+                raise HTTPException(422, "A valid TikTok page identifier is required")
+            conflict = (await db.execute(select(Shop.id).where(Shop.tiktok_page_id == data.tiktok_page_id, Shop.id != shop.id))).scalar_one_or_none()
+            if conflict:
+                raise HTTPException(409, "Page identifier is unavailable")
+            shop.tiktok_page_id = data.tiktok_page_id.strip()
         if data.bakong_merchant_id is not None:
             shop.bakong_merchant_id = data.bakong_merchant_id
         if data.facebook_page_id is not None:
             shop.facebook_page_id = data.facebook_page_id
         if data.facebook_access_token is not None:
             shop.facebook_access_token = data.facebook_access_token
+        owner.automation_version = (owner.automation_version or 0) + 1
         await db.commit()
     else:
-        shop = Shop(
-            tiktok_page_id=data.tiktok_page_id or f"temp_{uuid.uuid4().hex[:8]}",
-            owner_id=uuid.UUID(seller_id),
-            name="My Shop",
-            bakong_merchant_id=data.bakong_merchant_id,
-            facebook_page_id=data.facebook_page_id,
-            facebook_access_token=data.facebook_access_token
-        )
-        db.add(shop)
-        await db.commit()
+        raise HTTPException(409, "Create your shop with its name and real page identifier before saving integration settings")
         
-    return {"status": "success", "shop_id": str(shop.id)}
+    return {"status": "success", **integration_view(shop)}
 
 # ==============================================================================
 # MODULE 1: Historical Seller Persona Cloning & First-Message Hook Endpoints
@@ -139,14 +166,9 @@ async def ingest_chat_history(
     shop_id: uuid.UUID,
     payload: IngestHistoryRequest,
     db: AsyncSession = Depends(get_db),
-    seller_id: str = Depends(get_current_seller)
+    seller_id: str = Depends(get_current_owner)
 ):
-    # Verify shop ownership
-    stmt = select(Shop).where(Shop.id == shop_id, Shop.owner_id == uuid.UUID(seller_id))
-    shop_res = await db.execute(stmt)
-    shop = shop_res.scalar_one_or_none()
-    if not shop:
-        raise HTTPException(status_code=404, detail="Shop not found or access denied")
+    shop = await authorized_shop(db, seller_id, shop_id, owner_only=True)
 
     if not payload.transcripts.strip():
         raise HTTPException(status_code=400, detail="Transcripts cannot be empty")
@@ -174,8 +196,9 @@ async def ingest_chat_history(
 async def get_shop_persona(
     shop_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    seller_id: str = Depends(get_current_seller)
+    seller_id: str = Depends(get_current_owner)
 ):
+    await authorized_shop(db, seller_id, shop_id, owner_only=True)
     stmt = select(SellerPersonaProfile).where(SellerPersonaProfile.shop_id == shop_id)
     res = await db.execute(stmt)
     profile = res.scalar_one_or_none()
@@ -208,8 +231,9 @@ async def update_shop_persona(
     shop_id: uuid.UUID,
     payload: PersonaUpdateRequest,
     db: AsyncSession = Depends(get_db),
-    seller_id: str = Depends(get_current_seller)
+    seller_id: str = Depends(get_current_owner)
 ):
+    await authorized_shop(db, seller_id, shop_id, owner_only=True, lock=True)
     stmt = select(SellerPersonaProfile).where(SellerPersonaProfile.shop_id == shop_id)
     res = await db.execute(stmt)
     profile = res.scalar_one_or_none()
@@ -248,7 +272,7 @@ class VoiceSettingsUpdate(BaseModel):
 async def get_voice_settings(
     shop_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    seller_id: str = Depends(get_current_seller)
+    seller_id: str = Depends(get_current_owner)
 ):
     stmt = select(Shop).where(Shop.id == shop_id, Shop.owner_id == uuid.UUID(seller_id))
     res = await db.execute(stmt)
@@ -268,7 +292,7 @@ async def update_voice_settings(
     shop_id: uuid.UUID,
     payload: VoiceSettingsUpdate,
     db: AsyncSession = Depends(get_db),
-    seller_id: str = Depends(get_current_seller)
+    seller_id: str = Depends(get_current_owner)
 ):
     stmt = select(Shop).where(Shop.id == shop_id, Shop.owner_id == uuid.UUID(seller_id))
     res = await db.execute(stmt)
@@ -294,7 +318,7 @@ class EscalationRulesUpdate(BaseModel):
 async def get_escalation_rules(
     shop_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    seller_id: str = Depends(get_current_seller)
+    seller_id: str = Depends(get_current_owner)
 ):
     stmt = select(Shop).where(Shop.id == shop_id, Shop.owner_id == uuid.UUID(seller_id))
     res = await db.execute(stmt)
@@ -315,7 +339,7 @@ async def update_escalation_rules(
     shop_id: uuid.UUID,
     payload: EscalationRulesUpdate,
     db: AsyncSession = Depends(get_db),
-    seller_id: str = Depends(get_current_seller)
+    seller_id: str = Depends(get_current_owner)
 ):
     stmt = select(Shop).where(Shop.id == shop_id, Shop.owner_id == uuid.UUID(seller_id))
     res = await db.execute(stmt)

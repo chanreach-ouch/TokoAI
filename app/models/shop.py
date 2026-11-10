@@ -1,22 +1,24 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import String, DateTime, ForeignKey, Boolean, Integer
+from sqlalchemy import String, DateTime, ForeignKey, Boolean, Integer, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from app.models.base import Base
 
 class Shop(Base):
     __tablename__ = "shops"
+    __table_args__ = (UniqueConstraint("owner_id", "id", name="uq_shop_owner_binding"),)
     
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     tiktok_page_id: Mapped[str] = mapped_column(String, unique=True, index=True, nullable=False)
     facebook_page_id: Mapped[str | None] = mapped_column(String, index=True, nullable=True)
     
-    owner_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("sellers.id"), nullable=True)
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("sellers.id"), nullable=True, unique=True)
     tiktok_access_token: Mapped[str | None] = mapped_column(String, nullable=True)
     facebook_access_token: Mapped[str | None] = mapped_column(String, nullable=True)
     
     name: Mapped[str] = mapped_column(String, nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
     bakong_merchant_id: Mapped[str | None] = mapped_column(String, nullable=True)
     
     # Module 2: Voice Cloning Profile (STT & TTS)

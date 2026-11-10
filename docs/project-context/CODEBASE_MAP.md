@@ -1,0 +1,248 @@
+# Codebase map
+
+## Batch 6 entry points - 2026-11-10
+
+- app/core/browser_session.py, core/auth.py, api/v1/auth.py, frontend/src/lib/api.ts and context/AuthContext.tsx: HttpOnly browser sessions, CSRF, legacy exchange, authoritative revocation, opaque view/cross-tab/stale-response guards. Login/register use browser-login.
+- app/api/v1/operations.py, core/observability.py, core/logging.json, ops/probe.py: live/ready probes, safe structured logs and independent-secret aggregate metrics. app/worker/worker.py and core/redis.py: readiness/heartbeat and async shutdown.
+- app/ops/backup.py: exclusive logical backup and guarded retained disposable restoration. app/ops/bootstrap_test.py and scripts/prepare_infra_test.py: explicitly test-only provisioning. scripts/compose_rehearsal.sh and .github/workflows/ci.yml: fresh/restart/graceful-stop/persistence checks, strict Python and npm audit gates.
+- Dockerfile, Dockerfile.backend, Dockerfile.frontend, docker-compose.yml and ops/redis.conf: private network/media, ACL/AOF, non-root/read-only services, secret files and build-time public API URL. ops/alerts.yml: unprovisioned monitoring rule template.
+- tests/test_browser_sessions*.py, test_operations*.py, test_backup_rehearsal.py, test_worker_crash_redis.py and helpers/crash_worker.py; frontend/tests/product-image.test.cjs and browser-smoke.cjs: added security/recovery regressions.
+- OPERATIONS_RUNBOOK.md, PROVIDER_READINESS.md and BATCH_6_REPORT.md: exact verified versus unverified scope; BATCH_6_*_AUDIT*.json: retained dependency findings/final evidence.
+
+## Batch 5 entry points (2026-11-10)
+
+- app/services/merchant_reporting.py: exact receipt projection, Cambodia daily totals, AI-turn provenance, paginated ledger and honest BI.
+- app/api/v1/analytics.py, customers.py, consultant.py: owner/staff reporting contracts; seller.py: persisted provider-disabled integration status and locked saves; products.py: missing costs stay unknown.
+- frontend/src/lib/merchant-query.ts, merchant-report.ts: session-qualified abortable reads, receipt contracts/labels, safe CSV export. components/MerchantState.tsx, IntegrationSettings.tsx, MerchantOnboarding.tsx: truthful states, saved identifiers and shared actual-persistence setup.
+- Dashboard/analytics/customers/payments/settings/integrations/onboarding/consultant pages and Sidebar/Topbar/MobileBottomNav: recorded merchant information without fabricated operational data or capability claims. Existing private-image/order/reply helpers remain.
+- frontend/eslint.config.mjs, package*.json, .nvmrc, tsconfig.json, Dockerfile.frontend and .github/workflows/ci.yml: supported framework/runtime/tooling, official flat config, explicit separate gates/full audit. Legacy .eslintrc.json is removed.
+- tests/test_merchant_reporting_postgres.py, test_merchant_consultant.py; frontend/tests/merchant-report.test.cjs, lint-policy.test.cjs and browser-smoke.cjs: negative evidence/tenant/auth, unknown costs, failed analysis, real exports and browser states.
+
+Exact manifest and checks: [BATCH_5_REPORT.md](BATCH_5_REPORT.md). Full original/final npm audits and [BATCH_5_DEPENDENCIES.md](BATCH_5_DEPENDENCIES.md) preserve security evidence. Migration head 0006 / 18 tables is unchanged.
+
+## Batch 4 C/D entry points (2026-11-10)
+
+- models/fulfillment.py: Shipment, FulfillmentAction, CODCollection; models/order.py: independent order_state; models/__init__.py registers all 18 tables.
+- services/fulfillment.py: scoped manual transitions, UUID commands, immutable receipts, COD attribution/credit, order views and settled-order predicate. core/tenancy.py: lock_operating_shop. services/orders.py: shipment-aware safe cancellation.
+- api/v1/orders.py: bounded views, fulfillment and disabled legacy waybill endpoints. api/v1/analytics.py: evidence-based financial reporting. integrations/logistics.py: production carrier disabled.
+- alembic/versions/20261109_0006_fulfillment.py: frozen additive DDL; preserved 0005 predecessor.
+- frontend/src/components/OrderFulfillment.tsx, frontend/src/lib/fulfillment.ts and frontend/src/app/dashboard/orders/page.tsx: explicit manual workflow, retained request IDs and distinct states. frontend/src/app/dashboard/payments/page.tsx: real receipt facts without fabricated empty/error records.
+- frontend/src/lib/types.ts, frontend/src/lib/errors.ts and frontend/src/components/ui/design-system.tsx: source type/lint repair. frontend package.json/package-lock.json/.nvmrc/next.config.mjs, Dockerfile.frontend and CI: reproducible install/build, restored gates and honest failing security audit.
+- tests/test_fulfillment.py, test_fulfillment_postgres.py, schema/auth migration tests; frontend/tests/fulfillment.test.cjs and browser-smoke.cjs: unit/PostgreSQL/browser evidence.
+
+Prefixes above are relative to app/ except explicit frontend/alembic/tests paths. [BATCH_4_REPORT.md](BATCH_4_REPORT.md) has the exact changed-file manifest and next-batch blockers.
+
+
+## Batch 4 Sub-batch B entry points (2026-11-09)
+
+- app/services/inbound.py: bounded normalized ingestion, immutable turns, per-buyer PostgreSQL lane lock, run/lease fencing, quota/checkpoint/review recovery.
+- app/models/messaging.py: InboundEvent, InboundTurn, OutboundMessage and DeliveryAttempt; registered in models/__init__.py. app/models/chat.py adds supporting composite unique bindings.
+- app/services/outbox.py: transactional enqueue, current authorization, ordered fenced dispatch, max-five verified-rejection retries/backoff/jitter and expired-send review. app/services/delivery.py: normalized result validation and unconditional production DisabledAdapter. app/integrations/tiktok_client.py: direct sends forbidden.
+- app/api/v1/tiktok_webhook.py: HMAC + durable event commit + post-response Redis notification; app/services/media.py caps webhook bytes. app/core/debouncer.py contains legacy advisory atomic Lua buffering only.
+- app/worker/tasks.py and worker.py: durable lane/outbox jobs, five-second/startup bounded tenant recovery scan, quarantined old raw jobs; social follow-ups stay disabled.
+- app/services/automation.py: policy plus turn/run fences, atomic draft/outbox/turn finish; app/agent/rag.py: memory excludes unaccepted output, existing deterministic tool checks retained.
+- app/api/v1/inbox.py: UUID manual reply command, current session/staff checks, per-message failures/turn statuses and owner review without resend. frontend/src/lib/manual-reply.ts + inbox/page.tsx: per-session duplicate/lost-ack handling and truthful delivery labels.
+- alembic/versions/20261109_0005_durable_messaging.py: frozen additive four-table DDL, composite chat keys, recovery indexes. Head 0005 / 15 tables.
+- tests/test_durable_messaging.py, test_schema_reconciliation.py, test_automation_postgres.py, test_webhook.py, test_login_limit_redis.py, frontend/tests/manual-reply.test.cjs and product-image.test.cjs: durability/migration/policy/UI checks.
+
+The exact changed-file manifest and unverified provider/deployment boundaries are in [BATCH_4_REPORT.md](BATCH_4_REPORT.md). Continue C/A13, then D; all earlier security controls remain.
+
+## Batch 4 Sub-batch A change map (2026-11-09)
+
+- alembic/env.py: complete metadata registration, native async connection lifecycle, injected connection tests, retained-history autogenerate exclusions and explicit online-inspection requirement.
+- alembic/versions/20261109_0003_auth_identity_policy.py: minimal additive initial-schema prerequisite and duplicate-owner/CRM preflight. Revision graph unchanged.
+- alembic/versions/20261109_0004_reconcile_schema.py: frozen 11-table schema, lossless legacy reconciliation/guards, explicit identity and tenant constraints, expected lookup/vector indexes.
+- app/models/{user,customer,order,payment_transaction,shop,product,chat,seller}.py: explicit UUID CRM association, supporting/composite tenant constraints, indexes, stock/activity nullability and named deferred cyclic FK.
+- app/services/{orders,payments}.py: exact CRM link validation/population within existing transactions. app/api/v1/customers.py: unknown legacy activity is reported truthfully.
+- tests/test_schema_reconciliation.py: complete real chain, original/current incremental upgrades, transactional failure preservation, PostgreSQL tenant constraints and commerce workflows on migrated schema. Existing payment fixtures support retained-schema validation.
+
+See [BATCH_4_REPORT.md](BATCH_4_REPORT.md) for the exact file list and resume Sub-batch B next.
+
+## Batch 3 change map (2026-11-09)
+
+See [BATCH_3_REPORT.md](BATCH_3_REPORT.md) for the exact per-file manifest. Current entry points:
+
+- app/core/auth.py, tenancy.py, login_limit.py, bootstrap.py: authoritative authorization, membership, revocation, shared abuse protection and explicit administrator bootstrap.
+- app/api/v1/auth.py, admin.py, settings.py, inbox.py: login/profile/invite/logout; seller/shop suspension; versioned pause/trust settings; tenant/channel history, takeover and manual replies.
+- app/services/automation.py: PolicyTicket, authoritative policy, pre-tool checks, takeover, unapproved bargaining and locked outbound finish. Existing orders.py/payments.py preserve deterministic transactions and add channel/shop-status checks.
+- app/worker/tasks.py: strict signed TikTok page routing, tenant-qualified ingestion, pre-STT policy/quota, exact FAQ/draft/validated sales pipeline; historical follow-up functions disabled. social_comments.py: disabled pending authenticated contracts.
+- alembic/versions/20261109_0003_auth_identity_policy.py: narrow auth/shop/policy/identity migration; full historical schema alignment remains open.
+- frontend/src/components/ProductImage.tsx + lib/product-image.ts: safe private image fetch and blob lifecycle. AuthContext + lib/api.ts: authoritative profile/session/logout and origin-restricted JWT headers. Existing navigation, inbox, upload and preview views consume these boundaries.
+- tests/test_auth_security.py, test_auth_identity_migration.py, test_automation_postgres.py, test_tenant_identity_postgres.py, test_login_limit_redis.py; frontend/tests/product-image.test.cjs: security, concurrency, migration and image/session regressions.
+
+## Batch 2 file additions and boundaries
+
+New runtime files:
+- app/core/tenancy.py: fresh account/current owner/staff membership and one-shop resolution.
+- app/services/media.py: validated pixels-only image codec, private tenant paths, bounded upload ASGI middleware, approved-host DNS-pinned HTTPS fetcher shared by image/STT.
+- app/services/orders.py: Checkout schema, exact variant/price/fee validation, atomic create_order, locked change_order_status and once-only reservation release.
+- alembic/versions/20261109_0002_order_actions.py: nullable action/fingerprint fields, stock_released and unique shop/action key; no complete v2 repair.
+
+New regression files: tests/test_orders.py, tests/test_orders_postgres.py, tests/test_security_media.py, tests/test_checkout_agent.py. tests/test_khqr.py adds tenant/UTF-8 byte-length/CRC coverage. Existing payment suites remain intact; CI's existing disposable PostgreSQL service automatically covers the new integration cases.
+
+Affected callers: seller.py persona operations, products.py upload/private reads, orders.py membership/status/fulfillment locking, rag.py delegate/safe media, worker/tasks.py server action derivation, voice_service.py shared fetcher, khqr_generator.py explicit tenant fields, config.py storage/host settings, main.py body limit and removal of public static mount. .gitignore excludes var/media. No frontend source was changed.
+
+One shop per owner remains the confirmed policy; runtime ownership ambiguity fails closed. Database uniqueness enforcement still needs existing-data reconciliation. See CURRENT_STATE for the full exact file inventory and verification.
+
+Source baseline `ab7facd`; updated 2026-11-09 after Phase 1 batch 2. Paths are relative to repository root. Ignore `.venv`, `node_modules`, `.next`, Python/tool caches, binary/logo assets and generated uploads when exploring source. `.agents/skills/` is tooling, not the commerce runtime.
+
+## Structure and entry points
+
+```text
+TokoAI/
+  AGENTS.md, DESIGN.md                 contribution and visual constraints
+  app/main.py, app/config.py           ASGI app/router registration; Pydantic settings
+  app/core/                           auth, DB, Redis/ARQ, debounce, security, limiter
+  app/api/v1/                         15 router modules
+  app/models/                         Base plus 11 ORM entities
+  app/agent/                          sales RAG, prompts, deterministic helper tools
+  app/services/                       GenAI helpers, persona extraction, voice STT
+  app/integrations/                   TikTok sender; courier adapters
+  app/worker/                         ARQ settings, processing and reminder tasks
+  frontend/src/app/                   marketing/auth/setup/dashboard route tree
+  frontend/src/components/            navigation and two UI primitive sets
+  frontend/src/context/, lib/         session/toasts and Axios client
+  tests/                             historical tests, payment regressions, opt-in PostgreSQL concurrency tests
+  alembic/                           environment and one outdated initial revision
+  scripts/, root *.py                DB/setup/seed and separate live simulation utilities
+  docs/                              historical plans/tutorials; project-context is current baseline
+  .agents/rules/                     historical subsystem descriptions, partly stale
+  .github/workflows/ci.yml            backend tests and frontend build
+  Dockerfile*, docker-compose.yml     container runtime/build configuration
+```
+
+- Web server: `uvicorn app.main:app`; `/health` checks the process only.
+- Worker: `arq app.worker.worker.WorkerSettings`; task and cron definitions in worker files.
+- Web UI: `frontend/src/app/layout.tsx` -> AuthProvider -> ToastProvider; dashboard shell in `dashboard/layout.tsx`.
+- Migration metadata: `app/models/__init__.py` imports all entities; `alembic/env.py` connects metadata/config.
+
+## Backend file/function responsibilities
+
+| Files | Core entry points / purpose |
+|---|---|
+| `core/auth.py` | password hash/verify, access token, token verification, seller/owner/agent/admin guards |
+| `core/db.py` | engine, AsyncSessionLocal, get_db; no async_session_maker export |
+| `core/redis.py` | redis_pool and get_arq_pool |
+| `core/debouncer.py` | push_and_debounce; 2.5s Redis burst batching |
+| `core/security.py` | verify_tiktok_hmac helper with dev bypass; **not used by active webhook** |
+| `core/rate_limit.py` | process-memory SlowAPI limiter |
+| `api/v1/auth.py` | register, login, get_me, invite_staff |
+| `api/v1/seller.py` | shop/integration upserts, ingest_chat_history, persona/voice/escalation GET/PUT |
+| `api/v1/tiktok_webhook.py` | active HMAC verification and enqueue |
+| `api/v1/webhooks_bakong.py` | disabled callback, 503 without parsing or database effects |
+| `api/v1/payments.py` | owner manual-payment-confirmation endpoint |
+| `api/v1/social_comments.py` | keyword lead capture -> CRM/conversation -> DM attempt |
+| `api/v1/products.py` | owner-checked validated private extract_vision/product_image plus catalog CRUD |
+| `api/v1/orders.py` | member-scoped list_orders, service-backed update_order_status, serialized payment-gated waybill flow |
+| `api/v1/inbox.py` | get_conversations/history, toggle_takeover, send_manual_reply |
+| `api/v1/settings.py` | settings read/write and write-capable simulate_reply |
+| `api/v1/faqs.py` | FAQ list/create/delete |
+| `api/v1/customers.py` | detect_carrier and searchable UI-shaped CRM results |
+| `api/v1/analytics.py` | get_analytics; get_business_intelligence velocity/P&L/drop-off |
+| `api/v1/consultant.py` | chat_consultant and separate merchant tool implementations |
+| `api/v1/admin.py` | seller overview and activity toggle aliases |
+| `agent/rag.py` | safe media loading, retrieval, tool orchestration; checkout delegates to transactional service using trusted action_id |
+| `agent/prompts.py` | TONE_INSTRUCTIONS, get_system_prompt, SYSTEM_PROMPT |
+| `agent/tools/khqr_generator.py` | generate_khqr_payload, generate_khqr_image_base64; global merchant settings |
+| `agent/tools/address_parser.py` | regex phone extraction and alias-based delivery fee/zone |
+| `agent/tools/inventory_check.py` | check_inventory; scope optional, not active Gemini tool |
+| `services/gemini.py` | sync embed_text/embed_query/extract_vision_data; older generate_chat_reply |
+| `services/persona_learner.py` | extract_seller_persona_from_transcripts and save_learned_persona |
+| `services/voice_service.py` | transcribe_khmer_voice_note; no TTS/cloning output |
+| `services/payments.py` | ManualPaymentConfirmation, confirm_manual_payment, require_settled_payment; current authorization, exact identity/amount matching and atomic idempotency |
+| `integrations/tiktok_client.py` | send_message; text-only HTTPX sender, hidden failures |
+| `integrations/logistics.py` | hub resolver; J&T/VET adapter with fake-success fallback |
+| `worker/tasks.py` | process_tiktok_message, abandoned_cart_followup, abandoned_bargain_followup |
+| `worker/worker.py` | WorkerSettings functions and hourly/half-hour cron registrations |
+
+Every backend path in this table is under `app/`. Models are `base.py`, `seller.py`, `shop.py`, `product.py`, `user.py`, `customer.py`, `order.py`, `chat.py` (Conversation and Message), `faq.py`, `seller_persona.py`, `payment_transaction.py`, and registry `__init__.py`.
+
+## Frontend location map
+
+Full route/status descriptions are in FEATURES_AND_STATUS. All pages below live under `frontend/src/app/`:
+
+```text
+page.tsx                            marketing and local demo interactions
+login/page.tsx                      login through AuthContext
+register/page.tsx                   register/login then onboarding
+onboarding/page.tsx                 first setup wizard
+dashboard/layout.tsx                desktop/mobile shell and session check
+dashboard/error.tsx                 recoverable dashboard error boundary
+dashboard/page.tsx                  command cockpit
+dashboard/inbox/page.tsx            polling chat, takeover/manual reply, media UI
+dashboard/knowledge-base/page.tsx   products, vision drafts, variants and FAQs
+dashboard/orders/page.tsx           orders, dispatch, card/table/print
+dashboard/customers/page.tsx        CRM search and demo fallback
+dashboard/payments/page.tsx         order-derived settlements/demo fallback
+dashboard/analytics/page.tsx        summary API plus static Recharts data
+dashboard/consultant/page.tsx       BI tables and advisor conversation
+dashboard/ai-setup/page.tsx         agent simulator
+dashboard/integrations/page.tsx     page/Bakong ID configuration
+dashboard/settings/page.tsx         bot safeguards, quota and staff invitation
+dashboard/admin/page.tsx            tenant listing/activity control
+dashboard/onboarding/page.tsx       second setup wizard and timed demo
+```
+
+Navigation: `components/Sidebar.tsx`, `Topbar.tsx`, `MobileBottomNav.tsx`. Active primitives: `components/ui/design-system.tsx` (Button, Input, Textarea, Card, Badge, Modal, Divider, SectionLabel). Separate `button.tsx`, `input.tsx`, `card.tsx`, `table.tsx`, `label.tsx` use Base UI/cn patterns and should not be assumed interchangeable. Contexts are `AuthContext.tsx` and `ToastContext.tsx`; `lib/api.ts` configures Axios/JWT/401 behavior.
+
+Visual configuration: `app/globals.css`, `tailwind.config.ts`, `postcss.config.mjs`, root DESIGN. Build/types/lint: `next.config.mjs`, `tsconfig.json`, `.eslintrc.json`; dependencies/lock in frontend package files. `components.json` describes scaffold configuration; no test runner is declared for frontend.
+
+## Tests, operational files, and historical context
+
+| Files | Responsibility / caution |
+|---|---|
+| `tests/conftest.py` | asyncio backend fixture |
+| `tests/test_webhook.py` | two signature/enqueue tests; disables limiter globally in test process |
+| `tests/test_rag.py` | mocked product retrieval test |
+| `tests/test_khqr.py` | one CRC/amount smoke test |
+| `tests/test_variants_and_stock.py` | three local-object simulations; do not call actual checkout/cancellation |
+| `tests/test_payments.py` | actual payment service/API/agent/signing regressions with isolated fake transactions |
+| `tests/test_payments_postgres.py` | real row-lock/reference-uniqueness tests on explicitly named disposable PostgreSQL/pgvector DB; random per-test schemas |
+| `pytest.ini` | pytest path/async mode |
+| `alembic.ini`, `alembic/env.py`, `script.py.mako`, `README` | migration environment/scaffold |
+| `alembic/versions/20261022_0001_initial_schema.py` | only revision; schema drift documented in audit |
+| `recreate_db.py` | destructive public schema reset and fixed-admin seed; never routine validation |
+| `local_fix_db.py` | DB writes at import, ad hoc index/admin setup |
+| `seed_mock_data.py` | v2 demo catalog/shop/CRM/persona/order setup; may call embeddings and write data |
+| `seed_rich_demo_data.py` | all-seller richer UI data seeding |
+| `seed_shop.py` | raw SQL linking sample shop to admin |
+| `scripts/init_db.py` | extension/create_all setup, not upgrade |
+| `scripts/create_admin.py` | stale session import; not a reliable admin provisioner |
+| `scripts/seed_vector_store.py` | legacy audio seeding with obsolete Product fields |
+| `simulate_tiktok_chat.py` | signed localhost webhook POST; enqueues real work |
+| `test_ai_live.py`, `evaluate_chatbot.py` | standalone mock catalog/tool flows making real GenAI calls; not production integration tests |
+| `requirements.txt` | mostly unpinned Python distributions, both Google SDK packages |
+| `docker-compose.yml`, `Dockerfile.backend`, `Dockerfile.frontend` | active five-service topology and images |
+| `Dockerfile` | legacy Python 3.11 image; Compose does not use it |
+| `Makefile` | service/test/format/migration shortcuts; some mutate state |
+| `.env.example` | names/template only; missing several direct-environment options |
+| `.gitignore`, `.dockerignore`, frontend ignore | generated/dependency/env exclusions |
+| `.github/workflows/ci.yml` | pytest with disposable pgvector/Postgres 16 service for payment concurrency; frontend build remains permissive |
+| `README.md`, `frontend/README.md`, `TASK_LIST.md` | historical/template docs with outdated claims |
+| `docs/saas_architecture_plan.md`, `system_management_upgrade.md` | older tenant/RBAC/rollout plans |
+| `docs/why_no_langchain_and_langgraph.md` | native pipeline rationale; guarantees require independent verification |
+| `docs/api_testing_tutorial.md` | stale endpoint names/development bypass instructions |
+| `docs/competitor_analysis_tobsar.md` | product strategy/competitor claims, externally unverified |
+| `.agents/rules/01-architecture.md` through `04-project-state-and-roadmap.md` | historical subsystem/rule guides, not current completion evidence |
+| `.impeccable/critique/` | prior visual critique artifact, not a current rendered audit |
+| `docs/project-context/` | current persistent project memory and audit baseline |
+
+Logos/icons, `.gitkeep`, LICENSE and desktop metadata have no executable application role. `.env` and excluded customer/competitor binaries are not documentation sources for secret/customer values. No data CSV, agent memory.py, schemas directory, or models/conversation.py described in the older README exists in current tracked source.
+
+## Where to make common changes
+
+| Requested change | Trace first |
+|---|---|
+| Buyer reply/language | prompts -> run_agent context/tools -> worker memory/delivery -> inbox rendering |
+| Retrieval/catalog | Product -> products API + gemini embedding -> rag retrieval -> Knowledge Base |
+| Order/payment behavior | rag order tool + Order/User/Customer/PaymentTransaction -> centralized payments service/manual API (bank callback disabled, receipt evidence only) -> fulfillment gate -> frontend/payment UI -> migrations |
+| Tenant/auth/staff | core/auth -> auth/seller routes -> every data filter -> AuthContext/sidebar -> models/migrations |
+| Handoff/automation | Conversation/Seller/Shop policy -> worker/STT -> agent tools -> inbox/settings/topbar |
+| Voice/persona | voice_service/persona_learner -> seller routes/model -> prompts/worker -> media inbox |
+| Courier dispatch | orders route -> logistics adapter -> Orders UI -> provider config and state transitions |
+| Analytics/advisor | analytics and consultant implementations -> order/payment truth -> consultant/analytics/cockpit screens |
+| Deployment/schema | Compose/Dockerfiles -> validated settings -> alembic revision -> API build URL/storage/network/readiness |
+
+Consult the audit before copying any current implementation pattern into new code.
+
+Batch 2 storage note: .dockerignore excludes both var/media and legacy app/static/uploads so private images are not embedded in build contexts. Custom UPLOAD_ROOT locations must also stay outside build contexts or be explicitly excluded. The fetcher explicitly rejects multicast/NAT64 ranges as well as non-public addresses; tests cover these despite is_global classifications.

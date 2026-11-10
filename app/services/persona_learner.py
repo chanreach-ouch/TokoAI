@@ -1,13 +1,12 @@
 import json
 import logging
-from typing import Dict, Any, List
+from typing import Dict, Any
 from google import genai
 from google.genai import types
 from sqlalchemy import select
 from app.config import settings
 from app.core.db import AsyncSessionLocal
 from app.models.seller_persona import SellerPersonaProfile
-from app.models.shop import Shop
 
 logger = logging.getLogger(__name__)
 client = genai.Client(api_key=settings.GEMINI_API_KEY, http_options={"api_version": "v1beta"})
@@ -56,8 +55,8 @@ Return ONLY valid JSON matching this exact structure:
 
         parsed = json.loads(response.text.strip())
         return parsed
-    except Exception as e:
-        logger.error(f"Error analyzing seller transcripts: {e}")
+    except Exception:
+        logger.error("Seller transcript analysis failed")
         return {
             "selling_signature_summary": "Friendly, responsive boutique seller in spoken Khmer using ចា៎បង and warm emojis.",
             "opening_hooks": ["សួស្តីបង! ម៉ូដនេះទើបមកដល់ក្តៅៗ សាច់ស្អាតខ្លាំងណា៎បង ✨"],
@@ -86,8 +85,8 @@ async def save_learned_persona(shop_id, persona_data: Dict[str, Any], raw_transc
                 contents=summary_text,
             )
             embedding_vector = embed_resp.embeddings[0].values
-        except Exception as e:
-            logger.warning(f"Persona embedding error: {e}")
+        except Exception:
+            logger.warning("Persona embedding failed")
 
         if not profile:
             profile = SellerPersonaProfile(

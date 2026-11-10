@@ -9,6 +9,8 @@ from app.models.faq import FAQ
 from app.models.customer import Customer
 from app.models.seller_persona import SellerPersonaProfile
 from app.models.payment_transaction import PaymentTransaction
+from app.models.messaging import InboundEvent, InboundTurn, OutboundMessage, DeliveryAttempt
+from app.models.fulfillment import Shipment, FulfillmentAction, CODCollection
 
 __all__ = [
     "Base",
@@ -23,4 +25,6 @@ __all__ = [
     "Customer",
     "SellerPersonaProfile",
     "PaymentTransaction",
+    "InboundEvent", "InboundTurn", "OutboundMessage", "DeliveryAttempt",
+    "Shipment", "FulfillmentAction", "CODCollection",
 ]

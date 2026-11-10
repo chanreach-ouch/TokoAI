@@ -6,7 +6,24 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint src --max-warnings 0",
+    "typecheck": "tsc --noEmit --incremental false",
+    "test": "node --test tests/product-image.test.cjs tests/manual-reply.test.cjs tests/fulfillment.test.cjs tests/lint-policy.test.cjs tests/merchant-report.test.cjs",
+    "test:browser": "node --test tests/browser-smoke.cjs",
+    "audit:security": "npm audit --audit-level=low"
+  },
+  "packageManager": "npm@11.19.1",
+  "engines": { "node": ">=24.22.2 <25", "npm": ">=10 <12" },
+  "overrides": {
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.5"
+    },
+    "@eslint/config-array": {
+      "minimatch": "11.0.5"
+    },
+    "eslint": {
+      "minimatch": "11.0.5"
+    }
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
@@ -19,19 +36,21 @@
     "cn": "^0.3.0",
     "jwt-decode": "^4.0.0",
     "lucide-react": "^1.47.0",
-    "next": "14.2.15",
-    "react": "^18",
-    "react-dom": "^18",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "recharts": "^3.10.1",
     "tailwind-merge": "^3.7.0",
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
-    "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
-    "eslint": "^8",
-    "eslint-config-next": "14.2.15",
+    "@types/node": "^24",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.14.0",
+    "eslint-config-next": "16.4.6",
+    "@typescript-eslint/eslint-plugin": "8.72.2",
+    "@typescript-eslint/parser": "8.72.2",
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
     "typescript": "^5"

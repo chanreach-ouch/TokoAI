@@ -1,63 +1,35 @@
-import base64
-import os
+from app.services.automation import AutomationBlocked, check as check_policy
+from fastapi import HTTPException
+from pydantic import ValidationError
+from app.services.orders import Checkout, OrderError, create_order
+import logging
+from app.services.media import load_image_data
 import httpx
-import uuid
-from datetime import datetime, timezone
 from google import genai
 from google.genai import types
-from sqlalchemy import select, or_, func
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import select
 
 from app.core.db import AsyncSessionLocal
 from app.models.product import Product
 from app.models.shop import Shop
 from app.models.seller import Seller
-from app.models.user import User
 from app.models.customer import Customer
 from app.models.faq import FAQ
 from app.models.chat import Conversation, Message
-from app.models.order import Order
 from app.models.seller_persona import SellerPersonaProfile
-from app.models.payment_transaction import PaymentTransaction
 from app.config import settings
-from app.agent.prompts import SYSTEM_PROMPT, get_system_prompt
-from app.agent.tools.khqr_generator import generate_khqr_payload
-from app.agent.tools.address_parser import parse_address_and_phone
+from app.agent.prompts import get_system_prompt
 
 client = genai.Client(api_key=settings.GEMINI_API_KEY, http_options={"api_version": "v1beta"})
 
-async def load_image_part(image_url: str | None, image_bytes: bytes | None = None, mime_type: str = "image/jpeg") -> types.Part | None:
-    """
-    Converts raw image bytes, base64 data URIs, local files, or remote URLs into a Google GenAI Part.
-    """
+async def load_image_part(image_url=None, image_bytes=None, mime_type="image/jpeg", owner_id=None):
     try:
-        if image_bytes:
-            return types.Part.from_bytes(data=image_bytes, mime_type=mime_type)
-            
-        if not image_url:
-            return None
-            
-        if image_url.startswith("data:image/"):
-            header, encoded = image_url.split(",", 1)
-            detected_mime = header.split(";")[0].replace("data:", "")
-            decoded = base64.b64decode(encoded)
-            return types.Part.from_bytes(data=decoded, mime_type=detected_mime or mime_type)
-            
-        if image_url.startswith("http://") or image_url.startswith("https://"):
-            async with httpx.AsyncClient(timeout=10.0) as http_client:
-                resp = await http_client.get(image_url)
-                if resp.status_code == 200:
-                    detected_mime = resp.headers.get("content-type", mime_type).split(";")[0]
-                    return types.Part.from_bytes(data=resp.content, mime_type=detected_mime)
-                    
-        if os.path.exists(image_url):
-            with open(image_url, "rb") as f:
-                data = f.read()
-            ext = os.path.splitext(image_url)[1].lower()
-            m = "image/png" if ext == ".png" else "image/webp" if ext == ".webp" else "image/jpeg"
-            return types.Part.from_bytes(data=data, mime_type=m)
-    except Exception as e:
-        print(f"Image loading error: {e}")
+        loaded = await load_image_data(image_url, image_bytes, mime_type, owner_id)
+        if loaded:
+            data, mime = loaded
+            return types.Part.from_bytes(data=data, mime_type=mime)
+    except (ValueError, OSError, httpx.HTTPError):
+        logging.getLogger(__name__).warning("Rejected unavailable or unsafe image media")
     return None
 
 async def retrieve_relevant_products(query: str, session, shop_id, top_k=4):
@@ -75,7 +47,7 @@ async def retrieve_relevant_products(query: str, session, shop_id, top_k=4):
             
         products = []
         try:
-            response = client.models.embed_content(
+            response = await client.aio.models.embed_content(
                 model="gemini-embedding-001",
                 contents=query,
                 config=types.EmbedContentConfig(output_dimensionality=768)
@@ -88,7 +60,7 @@ async def retrieve_relevant_products(query: str, session, shop_id, top_k=4):
             result = await session.execute(stmt)
             products = result.scalars().all()
         except Exception as embed_err:
-            print(f"Embedding search fallback: {embed_err}")
+            logging.getLogger(__name__).warning("Embedding retrieval unavailable: %s", type(embed_err).__name__)
             
         if not products:
             fallback_stmt = select(Product).where(
@@ -100,7 +72,7 @@ async def retrieve_relevant_products(query: str, session, shop_id, top_k=4):
             
         return products
     except Exception as e:
-        print(f"Product retrieval error: {e}")
+        logging.getLogger(__name__).warning("Product retrieval failed: %s", type(e).__name__)
         return []
 
 async def run_agent(
@@ -110,8 +82,15 @@ async def run_agent(
     memory: list[str], 
     image_url: str | None = None, 
     image_bytes: bytes | None = None, 
-    mime_type: str = "image/jpeg"
+    mime_type: str = "image/jpeg",
+    action_id: str | None = None,
+    policy_ticket=None,
+    channel: str = "tiktok",
 ) -> str:
+    if policy_ticket is not None:
+        if (str(policy_ticket.shop_id), policy_ticket.buyer_id, policy_ticket.channel) != (str(shop_id), sender_id, channel):
+            raise AutomationBlocked("Mismatched automation context")
+        await check_policy(policy_ticket)
     async with AsyncSessionLocal() as session:
         # 1. Look up shop, seller, and persona profile
         shop_stmt = select(Shop).where(Shop.id == shop_id)
@@ -135,6 +114,8 @@ async def run_agent(
                     "avg_reply_length_chars": persona_profile.avg_reply_length_chars or 95
                 }
             
+        if not shop or not shop.is_active or not seller or not seller.is_active or not seller.ai_enabled:
+            raise AutomationBlocked("Shop automation is unavailable")
         bot_tone = seller.bot_tone if (seller and seller.bot_tone) else "Friendly"
         shop_name = shop.name if (shop and shop.name) else "TokoAI Store"
         active_prompt = get_system_prompt(bot_tone=bot_tone, shop_name=shop_name, persona_profile=persona_dict)
@@ -144,12 +125,13 @@ async def run_agent(
         if shop:
             conv_stmt = select(Conversation).where(
                 Conversation.seller_id == shop.owner_id,
+                Conversation.shop_id == shop.id, Conversation.channel == channel,
                 Conversation.customer_platform_id == sender_id
             )
             conv_res = await session.execute(conv_stmt)
             conv_rec = conv_res.scalar_one_or_none()
             if (not memory or len(memory) < 2) and conv_rec:
-                msg_stmt = select(Message).where(Message.conversation_id == conv_rec.id).order_by(Message.created_at.desc()).limit(8)
+                msg_stmt = select(Message).where(Message.conversation_id == conv_rec.id, Message.is_draft.is_(False), Message.delivery_status.in_(["received", "sent"])).order_by(Message.created_at.desc()).limit(8)
                 msg_res = await session.execute(msg_stmt)
                 db_msgs = msg_res.scalars().all()
                 if db_msgs:
@@ -158,7 +140,7 @@ async def run_agent(
         # 3. LONG-TERM BUYER MEMORY & CRM RECOGNITION
         crm_text = ""
         customer_rec = None
-        c_stmt = select(Customer).where(Customer.platform_id == sender_id, Customer.shop_id == shop_id)
+        c_stmt = select(Customer).where(Customer.platform_id == sender_id, Customer.shop_id == shop_id, Customer.platform_source == channel)
         c_res = await session.execute(c_stmt)
         customer_rec = c_res.scalar_one_or_none()
         
@@ -233,7 +215,7 @@ async def run_agent(
                 "\n[ATTACHED MEDIA NOTICE]: The customer attached an image.\n"
                 "1. If this image is a Bank Transfer Slip / Receipt (ABA Mobile, Bakong, Wing, ACLEDA, Canadia):\n"
                 "   - Read Bank Name, Amount, Currency, and Transaction Reference Code.\n"
-                "   - MUST invoke 'confirm_payment_slip' tool immediately with those arguments.\n"
+                "   - Use 'confirm_payment_slip' only to acknowledge UNVERIFIED evidence. Never claim funds arrived.\n"
                 "2. If this image is a Product / Clothing item:\n"
                 "   - Compare visually against the Relevant Products Catalog and describe availability, price, and sizes.\n"
             )
@@ -258,21 +240,23 @@ async def run_agent(
                     parameters=types.Schema(
                         type=types.Type.OBJECT,
                         properties={
-                            "sku": types.Schema(type=types.Type.STRING, description="The exact SKU or product name to buy"),
+                            "sku": types.Schema(type=types.Type.STRING, description="The exact product SKU from the catalog; names/fuzzy matches are not accepted"),
                             "quantity": types.Schema(type=types.Type.INTEGER, description="Quantity to purchase"),
                             "payment_method": types.Schema(type=types.Type.STRING, description="'KHQR' for QR scan or 'COD' for Cash on Delivery"),
                             "delivery_city": types.Schema(type=types.Type.STRING, description="'Phnom Penh', 'Province', or specific province name"),
                             "customer_phone": types.Schema(type=types.Type.STRING, description="Customer Cambodian phone number (e.g. 012345678)"),
                             "delivery_address": types.Schema(type=types.Type.STRING, description="Customer landmark delivery address"),
                             "size": types.Schema(type=types.Type.STRING, description="Product size if specified (e.g. S, M, L, XL)"),
-                            "color": types.Schema(type=types.Type.STRING, description="Product color if specified (e.g. Black, White, Denim)")
+                            "color": types.Schema(type=types.Type.STRING, description="Product color if specified (e.g. Black, White, Denim)"),
+                            "variant_sku": types.Schema(type=types.Type.STRING, description="Exact sub-SKU to uniquely select a variant when needed"),
+                            "expected_unit_price": types.Schema(type=types.Type.NUMBER, description="Catalog unit price only; discounts require merchant approval")
                         },
-                        required=["sku", "quantity"]
+                        required=["sku", "quantity", "customer_phone", "delivery_address", "delivery_city"]
                     )
                 ),
                 types.FunctionDeclaration(
                     name="negotiate_price",
-                    description="Handles customer bargaining/discount offers ('chos ban ot', '15$ ban ot'). Checks product minimum negotiation price floor and calculates authentic counter-offer.",
+                    description="Records a buyer offer for an exact SKU. Does not authorize discounts; a validated merchant quote is required before checkout.",
                     parameters=types.Schema(
                         type=types.Type.OBJECT,
                         properties={
@@ -284,7 +268,7 @@ async def run_agent(
                 ),
                 types.FunctionDeclaration(
                     name="confirm_payment_slip",
-                    description="Confirms payment from bank transfer slip (ABA Mobile, Bakong, Wing, ACLEDA, Canadia). Verifies idempotency against duplicate transactions.",
+                    description="Acknowledges UNVERIFIED receipt evidence only. Does not verify, settle, mark paid, or authorize packing/shipping. The shop owner must independently confirm received funds.",
                     parameters=types.Schema(
                         type=types.Type.OBJECT,
                         properties={
@@ -311,114 +295,48 @@ async def run_agent(
         )
         
         # Load multimodal image part if provided
-        image_part = await load_image_part(image_url, image_bytes, mime_type)
+        image_part = await load_image_part(image_url, image_bytes, mime_type, owner_id=shop.owner_id if shop else None)
         user_parts = []
         if image_part:
             user_parts.append(image_part)
         user_parts.append(types.Part.from_text(text=user_turn_prompt))
         
         try:
+            if policy_ticket is not None:
+                await check_policy(policy_ticket)
             # First turn generation with Gemini 2.5 Flash
             response = await client.aio.models.generate_content(
                 model="gemini-2.5-flash",
                 contents=[types.Content(role="user", parts=user_parts)],
                 config=types.GenerateContentConfig(
                     system_instruction=active_prompt,
-                    tools=[agent_tools]
+                    tools=[agent_tools] if policy_ticket is not None and policy_ticket.mode == "AUTOPILOT" else None
                 )
             )
             
             # Check for function calls
             if response.function_calls:
+                await check_policy(policy_ticket, tool=True)
                 fc = response.function_calls[0]
                 
                 # --- CASE 1: Escalate to Human ---
                 if fc.name == "escalate_to_human":
-                    reason = str(fc.args.get("reason", "Customer requested human support"))
-                    if shop and conv_rec:
-                        conv_rec.is_human_takeover = True
-                        conv_rec.takeover_reason = reason
-                        esc_msg = Message(
-                            conversation_id=conv_rec.id,
-                            role="system",
-                            content=f"⚠️ Human Takeover Activated: {reason}"
-                        )
-                        session.add(esc_msg)
-                        await session.commit()
-                            
-                    part_result = types.Part.from_function_response(
-                        name="escalate_to_human",
-                        response={"status": "escalated", "reason": reason, "message": "Human manager alerted. AI paused."}
-                    )
-                    tool_content = types.Content(role="tool", parts=[part_result])
-                    final_response = await client.aio.models.generate_content(
-                        model="gemini-2.5-flash",
-                        contents=[
-                            types.Content(role="user", parts=user_parts),
-                            response.candidates[0].content,
-                            tool_content
-                        ],
-                        config=types.GenerateContentConfig(
-                            system_instruction=active_prompt,
-                            tools=[agent_tools]
-                        )
-                    )
-                    return (final_response.text or "").strip() or "អូនបានជូនដំណឹងទៅកាន់បងៗ Admin មនុស្សផ្ទាល់ហើយបង គាត់នឹងចូលមកឆ្លើយតបជូនបងភ្លាមៗណា៎បង!"
+                    from app.services.automation import take_over
+                    await take_over(policy_ticket, str(fc.args.get("reason", "CUSTOM_REQUEST")))
+                    raise AutomationBlocked("Human takeover activated")
 
                 # --- CASE 2: Cultural Bargaining Engine Tool ---
                 elif fc.name == "negotiate_price":
-                    sku = str(fc.args.get("sku", "")).strip()
-                    buyer_bid = float(fc.args.get("buyer_offered_price", 0.0))
-
-                    stmt = select(Product).where(
-                        Product.seller_id == shop.owner_id,
-                        or_(
-                            Product.sku == sku,
-                            Product.name.ilike(f"%{sku}%")
-                        )
-                    )
-                    p_res = await session.execute(stmt)
-                    prod = p_res.scalars().first()
-                    if not prod and products:
-                        prod = products[0]
-
-                    if not prod:
-                        negotiate_res = {"status": "rejected", "message": f"Product not found for SKU: {sku}."}
-                    else:
-                        base_price = float(prod.price)
-                        min_price = float(prod.min_negotiation_price or base_price)
-                        step = float(prod.negotiation_step_usd or 0.50)
-
-                        if buyer_bid >= min_price:
-                            # Acceptable offer
-                            agreed_price = buyer_bid
-                            negotiate_res = {
-                                "status": "accepted",
-                                "agreed_price_usd": agreed_price,
-                                "base_price_usd": base_price,
-                                "message_to_user": f"Price of ${agreed_price:.2f} accepted for {prod.name}. Offer closing order."
-                            }
-                        else:
-                            # Below floor price: Hold line at min_negotiation_price
-                            negotiate_res = {
-                                "status": "counter_offer",
-                                "counter_price_usd": min_price,
-                                "base_price_usd": base_price,
-                                "message_to_user": f"Offered price ${buyer_bid:.2f} is below floor. Lowest possible discount is ${min_price:.2f}."
-                            }
-
-                        # Update conversation bargaining state
-                        if conv_rec:
-                            conv_rec.last_bargain_at = datetime.now(timezone.utc)
-                            conv_rec.bargain_pending_product_id = prod.id
-                            conv_rec.bargain_offered_price = buyer_bid
-                            await session.commit()
+                    from app.services.automation import record_bargain
+                    negotiate_res = await record_bargain(policy_ticket, str(fc.args.get("sku", "")), fc.args.get("buyer_offered_price"))
 
                     part_result = types.Part.from_function_response(
                         name="negotiate_price",
                         response=negotiate_res
                     )
                     tool_content = types.Content(role="tool", parts=[part_result])
+                    if policy_ticket is not None:
+                        await check_policy(policy_ticket)
                     final_response = await client.aio.models.generate_content(
                         model="gemini-2.5-flash",
                         contents=[
@@ -428,252 +346,59 @@ async def run_agent(
                         ],
                         config=types.GenerateContentConfig(
                             system_instruction=active_prompt,
-                            tools=[agent_tools]
+                            tools=[agent_tools] if policy_ticket is not None and policy_ticket.mode == "AUTOPILOT" else None
                         )
                     )
                     return (final_response.text or "").strip()
 
-                # --- CASE 3: Confirm Payment Slip (With Idempotent PaymentTransaction) ---
+                # --- CASE 3: Receipt evidence is never financial verification ---
                 elif fc.name == "confirm_payment_slip":
-                    bank_name = str(fc.args.get("bank_name", "ABA Bank"))
-                    raw_amount = float(fc.args.get("amount", 0.0))
-                    currency = str(fc.args.get("currency", "USD")).upper()
-                    tx_ref = str(fc.args.get("transaction_ref", "")).strip() or f"TRX-{uuid.uuid4().hex[:8].upper()}"
-                    
-                    amount_usd = raw_amount / 4100.0 if currency == "KHR" else raw_amount
-
-                    # Idempotency Check: Prevent duplicate reuse of the same slip
-                    tx_stmt = select(PaymentTransaction).where(PaymentTransaction.bank_ref_id == tx_ref)
-                    existing_tx = (await session.execute(tx_stmt)).scalar_one_or_none()
-
-                    if existing_tx:
-                        # Duplicate slip detected!
-                        tool_result = {
-                            "status": "duplicate_slip_detected",
-                            "bank_ref_id": tx_ref,
-                            "message_to_user": f"This payment receipt ({tx_ref}) has already been used. Please check again."
-                        }
-                    else:
-                        # Find pending order for customer
-                        pending_order = None
-                        if shop and conv_rec:
-                            ord_stmt = select(Order).where(
-                                Order.shop_id == shop_id,
-                                Order.status == "PENDING"
-                            ).order_by(Order.created_at.desc())
-                            pending_order = (await session.execute(ord_stmt)).scalars().first()
-
-                        # Insert verified PaymentTransaction
-                        new_tx = PaymentTransaction(
-                            shop_id=shop.id if shop else shop_id,
-                            order_id=pending_order.id if pending_order else None,
-                            bank_name=bank_name,
-                            bank_ref_id=tx_ref,
-                            amount_usd=amount_usd,
-                            amount_khr=raw_amount if currency == "KHR" else (amount_usd * 4100),
-                            status="VERIFIED",
-                            raw_payload={"bank": bank_name, "ref": tx_ref, "currency": currency, "amount": raw_amount}
-                        )
-                        session.add(new_tx)
-
-                        if pending_order:
-                            pending_order.status = "PAID"
-                            pending_order.tracking_number = f"SLIP-{bank_name}-{tx_ref}"
-                            
-                        if customer_rec:
-                            customer_rec.lifetime_value_usd = (customer_rec.lifetime_value_usd or 0.0) + amount_usd
-                            customer_rec.buyer_tier = "VIP" if customer_rec.lifetime_value_usd >= 100 else "RETURNING"
-                                
-                        if conv_rec:
-                            sys_msg = Message(
-                                conversation_id=conv_rec.id,
-                                role="system",
-                                content=f"✅ Payment Slip Verified: ${amount_usd:.2f} via {bank_name} (Ref: {tx_ref})"
-                            )
-                            session.add(sys_msg)
-                                    
-                        await session.commit()
-                        tool_result = {
-                            "status": "success",
-                            "order_id": pending_order.id if pending_order else "N/A",
-                            "amount": amount_usd,
-                            "bank_name": bank_name,
-                            "transaction_ref": tx_ref,
-                            "message_to_user": f"Payment of ${amount_usd:.2f} via {bank_name} verified! Packing started."
-                        }
-                        
-                    part_result = types.Part.from_function_response(
-                        name="confirm_payment_slip",
-                        response=tool_result
+                    # The worker already stores inbound text/media as evidence. Do not
+                    # let model arguments select an order, create a transaction, or
+                    # establish payment. Return deterministic wording rather than
+                    # another model turn that could hallucinate successful settlement.
+                    return (
+                        "អរគុណបង! បង្កាន់ដៃនេះមិនទាន់បានផ្ទៀងផ្ទាត់ការទូទាត់ទេ។ "
+                        "សូមរង់ចាំម្ចាស់ហាងពិនិត្យការបង់ប្រាក់ជូនបង។"
                     )
-                    tool_content = types.Content(role="tool", parts=[part_result])
-                    final_response = await client.aio.models.generate_content(
-                        model="gemini-2.5-flash",
-                        contents=[
-                            types.Content(role="user", parts=user_parts),
-                            response.candidates[0].content,
-                            tool_content
-                        ],
-                        config=types.GenerateContentConfig(
-                            system_instruction=active_prompt,
-                            tools=[agent_tools]
-                        )
-                    )
-                    return (final_response.text or "").strip() or f"អូនបានពិនិត្យឃើញការផ្ទេរប្រាក់ចំនួន ${amount_usd:.2f} តាម {bank_name} រួចរាល់ហើយណា៎បង 🥰 ឥឡូវអូនកំពុងរៀបចំវេចខ្ចប់ទំនិញជូនបងភ្លាមៗណា៎បង!"
 
-                # --- CASE 4: Create Order (With Atomic SELECT ... FOR UPDATE) ---
+                # Deterministic service owns validation, locking, idempotency and all effects.
                 elif fc.name == "create_order":
-                    sku = str(fc.args.get("sku", "")).strip()
-                    qty = int(fc.args.get("quantity", 1))
-                    pay_method = str(fc.args.get("payment_method", "KHQR")).upper()
-                    if "COD" in pay_method or "CASH" in pay_method:
-                        pay_method = "COD"
-                    else:
-                        pay_method = "KHQR"
-                        
-                    raw_city = str(fc.args.get("delivery_city", "Phnom Penh"))
-                    customer_phone = fc.args.get("customer_phone")
-                    delivery_address = fc.args.get("delivery_address")
-                    size = fc.args.get("size")
-                    color = fc.args.get("color")
-                    if size: size = str(size).strip()
-                    if color: color = str(color).strip()
-                    
-                    if not customer_phone and customer_rec and customer_rec.phone:
-                        customer_phone = customer_rec.phone
-                    if not delivery_address and customer_rec and customer_rec.shipping_address:
-                        delivery_address = customer_rec.shipping_address
-                        
-                    geo_text = f"{delivery_address or ''} {raw_city} {customer_phone or ''} {message_text}"
-                    parsed_geo = parse_address_and_phone(geo_text)
-                    
-                    final_phone = customer_phone or parsed_geo.get("phone")
-                    final_address = delivery_address or parsed_geo.get("address")
-                    delivery_fee = parsed_geo.get("delivery_fee_usd", 1.50)
-                    
-                    if not shop:
-                        tool_result = {"status": "failed", "reason": "Shop not found."}
-                    else:
-                        # ATOMIC STOCK LOCKING: SELECT ... FOR UPDATE to avoid flash-sale race conditions
-                        stmt = select(Product).where(
-                            Product.seller_id == shop.owner_id,
-                            or_(
-                                Product.sku == sku,
-                                Product.name.ilike(f"%{sku}%"),
-                                func.lower(Product.name_kh).like(f"%{sku.lower()}%")
+                    try:
+                        if not action_id:
+                            raise OrderError("Simulation/direct calls cannot create orders without a trusted event ID")
+                        request = Checkout.model_validate(dict(fc.args))
+                        async with AsyncSessionLocal() as checkout_session:
+                            created = await create_order(
+                                checkout_session, shop_id=shop.id, buyer_platform_id=sender_id,
+                                action_key=action_id, request=request, channel=channel, policy_ticket=policy_ticket,
                             )
-                        ).with_for_update()
-                        p_res = await session.execute(stmt)
-                        prod = p_res.scalars().first()
-                        
-                        if not prod and products:
-                            # Fallback lock by product ID
-                            p_id = products[0].id
-                            stmt2 = select(Product).where(Product.id == p_id).with_for_update()
-                            prod = (await session.execute(stmt2)).scalars().first()
-                        
-                        if not prod:
-                            tool_result = {"status": "failed", "reason": f"Product not found for SKU: {sku}."}
-                        else:
-                            total_stock = int(getattr(prod, "stock", getattr(prod, "stock_qty", 0)))
-                            if total_stock < qty:
-                                tool_result = {"status": "failed", "reason": f"Out of stock for {prod.name} (Only {total_stock} units left)."}
-                            else:
-                                # Deduct stock atomically
-                                prod.stock = max(0, total_stock - qty)
-                                
-                                price_item = float(getattr(prod, "price", getattr(prod, "price_usd", 0.0)))
-                                subtotal = price_item * qty
-                                total_usd = subtotal + delivery_fee
-                                total_khr = int(total_usd * 4100)
-                                
-                                # Ensure User record exists
-                                user_stmt = select(User).where(User.tiktok_open_id == sender_id, User.shop_id == shop_id)
-                                u_res = await session.execute(user_stmt)
-                                user = u_res.scalar_one_or_none()
-                                if not user:
-                                    user = User(
-                                        shop_id=shop_id,
-                                        tiktok_open_id=sender_id,
-                                        phone_number=final_phone,
-                                        delivery_address=final_address
-                                    )
-                                    session.add(user)
-                                    await session.flush()
-                                elif final_phone or final_address:
-                                    if final_phone: user.phone_number = final_phone
-                                    if final_address: user.delivery_address = final_address
-                                    await session.flush()
+                        tool_result = {
+                            "status": "success", "order_id": str(created.id),
+                            "order_status": created.status,
+                            "total_usd": str(created.total_amount_usd),
+                            "delivery_fee_usd": str(created.delivery_fee_usd),
+                            "payment_method": created.payment_method,
+                            "khqr_code": created.khqr_string,
+                            "message_to_user": f"Order state: {created.status}. Only the payment ledger establishes manual settlement, never a receipt.",
+                        }
+                    except (OrderError, ValidationError, HTTPException) as exc:
+                        tool_result = {"status": "failed", "reason": str(exc),
+                                       "message_to_user": "Order was not created. Ask for valid SKU, variant, delivery details or merchant approval."}
 
-                                variant_label = f" ({size or ''} {color or ''})".strip() if (size or color) else ""
-                                if pay_method == "COD":
-                                    khqr_code = None
-                                    order_status = "PENDING"
-                                    msg_notice = f"Order #{sku}{variant_label} placed with Cash on Delivery (COD)! Total: ${total_usd:.2f} ({total_khr:,} ៛) including ${delivery_fee:.2f} delivery. Customer pays driver upon arrival."
-                                else:
-                                    try:
-                                        khqr_code = generate_khqr_payload(total_usd)
-                                    except Exception:
-                                        khqr_code = f"00020101021229370016bakong@aba0110tokoai123520459995303840540{total_usd:.2f}5802KH5911TokoAIShop6010Phnom Penh6304ABCD"
-                                    order_status = "PENDING"
-                                    msg_notice = f"Order #{sku}{variant_label} created! Total: ${total_usd:.2f} ({total_khr:,} ៛) including ${delivery_fee:.2f} delivery. Please scan Bakong KHQR to complete payment."
+                    if tool_result["status"] == "failed":
+                        return (
+                            "សូមពិនិត្យព័ត៌មានទំនិញ និងការដឹកជញ្ជូន ឬទាក់ទងម្ចាស់ហាងសិនណា៎បង។ "
+                            "អូនមិនទាន់អាចបង្កើតការកម្ម៉ង់នេះបានទេ។"
+                        )
 
-                                new_order = Order(
-                                    shop_id=shop_id,
-                                    user_id=user.id,
-                                    items={
-                                        "sku": prod.sku or sku, 
-                                        "name": prod.name, 
-                                        "qty": qty, 
-                                        "unit_price": price_item,
-                                        "size": size,
-                                        "color": color
-                                    },
-                                    total_amount_usd=total_usd,
-                                    payment_method=pay_method,
-                                    delivery_fee_usd=delivery_fee,
-                                    customer_phone=final_phone,
-                                    delivery_address=final_address,
-                                    khqr_string=khqr_code,
-                                    status=order_status
-                                )
-                                session.add(new_order)
-                                await session.commit()
-                                
-                                # Update Customer Memory
-                                if customer_rec:
-                                    customer_rec.total_orders = (customer_rec.total_orders or 0) + 1
-                                    customer_rec.buyer_tier = "VIP" if customer_rec.total_orders >= 3 else "RETURNING"
-                                    skus_list = list(customer_rec.last_purchased_skus or [])
-                                    if sku not in skus_list:
-                                        skus_list.append(sku)
-                                    customer_rec.last_purchased_skus = skus_list
-                                    if size:
-                                        var_dict = dict(customer_rec.preferred_sizes_variants or {})
-                                        var_dict["preferred_size"] = size
-                                        customer_rec.preferred_sizes_variants = var_dict
-                                    await session.commit()
-                                
-                                tool_result = {
-                                    "status": "success", 
-                                    "order_id": str(new_order.id), 
-                                    "subtotal_usd": subtotal,
-                                    "delivery_fee_usd": delivery_fee,
-                                    "total_usd": total_usd,
-                                    "total_khr": total_khr,
-                                    "payment_method": pay_method,
-                                    "size": size,
-                                    "color": color,
-                                    "remaining_stock": prod.stock,
-                                    "khqr_code": khqr_code,
-                                    "message_to_user": msg_notice
-                                }
-                    
                     part_result = types.Part.from_function_response(
                         name="create_order",
                         response=tool_result
                     )
                     tool_content = types.Content(role="tool", parts=[part_result])
+                    if policy_ticket is not None:
+                        await check_policy(policy_ticket)
                     final_response = await client.aio.models.generate_content(
                         model="gemini-2.5-flash",
                         contents=[
@@ -683,14 +408,16 @@ async def run_agent(
                         ],
                         config=types.GenerateContentConfig(
                             system_instruction=active_prompt,
-                            tools=[agent_tools]
+                            tools=[agent_tools] if policy_ticket is not None and policy_ticket.mode == "AUTOPILOT" else None
                         )
                     )
                     return (final_response.text or "").strip() or tool_result.get("message_to_user", "អរគុណច្រើនបង! អូនបានកត់ត្រាការកម្ម៉ង់ជូនបងរួចរាល់ហើយណា៎បង!")
                     
             return response.text
+        except AutomationBlocked:
+            raise
         except Exception as e:
-            print(f"Gemini error: {e}")
+            logging.getLogger(__name__).warning("Gemini generation failed: %s", type(e).__name__)
             return "សួស្តីបង! អរគុណសម្រាប់ការទាក់ទងមក TokoAI។ តើបងត្រូវការឱ្យខ្ញុំជួយពិនិត្យមើលម៉ូដ ឬតម្លៃទំនិញណាមួយដែរទេបង?"
 
 async def generate_agent_reply(message_text: str, session=None, shop_id=None, sender_id: str = "sim-customer", conversation_history: list = None, image_url: str | None = None) -> str:
