@@ -1,0 +1,12 @@
+# Evaluation only. SOURCE_IMAGE is an ownership/source-verified local artifact.
+ARG SOURCE_IMAGE=scratch
+FROM ${SOURCE_IMAGE} AS application
+FROM node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS runtime
+WORKDIR /app
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME="0.0.0.0"
+COPY --from=application --chown=node:node /app /app
+RUN apk add --no-cache --upgrade zlib \
+    && rm -rf /usr/local/lib/node_modules/npm /opt/yarn-* \
+    && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/yarn /usr/local/bin/yarnpkg
+USER node
+CMD ["node", "server.js"]

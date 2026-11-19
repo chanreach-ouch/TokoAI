@@ -4,7 +4,7 @@ groups:
   - name: tokoai-readiness
     rules:
       - alert: TokoAIMetricsUnavailable
-        expr: up{job="tokoai"} == 0
+        expr: up{job="tokoai"} == 0 or absent_over_time(up{job="tokoai"}[5m])
         for: 2m
         labels: {severity: critical}
         annotations: {summary: "TokoAI operational metrics cannot be scraped"}
@@ -43,3 +43,42 @@ groups:
         for: 2m
         labels: {severity: warning}
         annotations: {summary: "Investigate rejected payment actions and account permissions"}
+  # Requires a separately provisioned local aggregate/textfile collector. These
+  # metrics are not supplied by /internal/metrics. Missing collector is a failure.
+  - name: tokoai-redis-and-backup
+    rules:
+      - alert: TokoAIOperationalCollectorUnavailable
+        expr: absent_over_time(tokoai_redis_persistence_healthy[5m]) or (time() - tokoai_operational_snapshot_timestamp_seconds > 300) or (tokoai_operational_snapshot_timestamp_seconds > time() + 60)
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "Provision or repair the private operational collector; do not assume healthy persistence"}
+      - alert: TokoAIRedisPersistenceFailure
+        expr: tokoai_redis_persistence_healthy == 0 or tokoai_redis_aof_replay_error > 0
+        for: 0m
+        labels: {severity: critical}
+        annotations: {summary: "Stop cutover and reconcile durable ledgers; never replay uncertain business effects"}
+      - alert: TokoAIRedisTelemetryUnknown
+        expr: tokoai_redis_capacity_observed == 0 or tokoai_redis_replay_log_observed == 0 or tokoai_redis_evictions_observed == 0
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "Redis capacity or replay telemetry is missing; investigate without broadening application ACLs"}
+      - alert: TokoAIRedisMemoryPressure
+        expr: tokoai_redis_memory_utilization_ratio > 0.8 or tokoai_redis_evicted_keys > 0
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: "Investigate capacity and noeviction write failures; preserve queued work and AOF"}
+      - alert: TokoAIARQBacklog
+        expr: tokoai_arq_backlog > 100
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "Investigate queue age and workers against PostgreSQL completion ledgers"}
+      - alert: TokoAIWorkerHeartbeatMissing
+        expr: tokoai_worker_heartbeat_present == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "Worker heartbeat missing or stale; do not retry ambiguous submissions"}
+      - alert: TokoAIBackupUnverifiedOrStale
+        expr: tokoai_backup_timestamp_valid == 0 or tokoai_backup_verified == 0 or tokoai_backup_age_seconds > 86400
+        for: 5m
+        labels: {severity: critical}
+        annotations: {summary: "Backup absent, unverified or older than draft daily policy; verify encrypted restore evidence"}

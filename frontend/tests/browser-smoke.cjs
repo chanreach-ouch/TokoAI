@@ -6,6 +6,7 @@ const { spawn } = require('node:child_process');
 const { mkdir, writeFile } = require('node:fs/promises');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
+const { confirmedCancellation } = require('./browser-interception.cjs');
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const appURL = process.env.TOKOAI_BROWSER_URL;
 const binary = process.env.TOKOAI_BROWSER_BINARY;
@@ -15,7 +16,7 @@ if (!appURL || !binary) {
 } else {
   const origin = new URL(appURL);
   assert.ok(origin.protocol === 'http:' && ['127.0.0.1','localhost'].includes(origin.hostname) && origin.port === '3100');
-  const artifacts = path.resolve('../.venv/batch6-browser');
+  const artifacts = path.resolve(process.env.TOKOAI_BROWSER_ARTIFACTS || '../.venv/batch6-browser');
   const token = Buffer.from('{"alg":"HS256"}').toString('base64url') + '.' + Buffer.from(JSON.stringify({
     sub:'00000000-0000-4000-8000-000000000001', exp:Math.floor(Date.now()/1000)+3600,
   })).toString('base64url') + '.fixture-only-not-a-signature';
@@ -35,6 +36,9 @@ if (!appURL || !binary) {
     ai_assisted_receipts:0,ai_assisted_sales_usd:0,total_chats:0,total_products:0,total_customers:0,ai_messages_used:0,ai_message_limit:50,ai_enabled:false,ai_trust_mode:'CAUTIOUS',subscription_tier:'FREE',
     attribution_note:'Other receipts have unknown provenance.',daily_receipts:[{date:'2026-11-10',attested_usd:merchantMode==='populated'?11.5:0,ai_assisted_usd:0,unattributed_usd:merchantMode==='populated'?11.5:0}]});
   const pending = new Map();
+  const canceled = new Set();
+  const loaders = new Map();
+  const domReady = new Set();
   const conv = () => ({id:conversation,customer_id:'fixture-buyer',customer_name:'Fixture buyer',channel:'tiktok',updated_at:'2026-11-09T12:00:00Z',
     is_human_takeover:replies.length>0,last_message:messages.at(-1).content,last_delivery_status:messages.at(-1).delivery_status});
 
@@ -49,7 +53,8 @@ if (!appURL || !binary) {
     const deadline=Date.now()+20000;
     while(!stderr.includes('DevTools listening on ') && Date.now()<deadline) await delay(100);
     const endpoint=stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/)?.[1];
-    assert.ok(endpoint,'Chromium did not start its isolated debug endpoint');
+    if (!endpoint) await writeFile(path.join(artifacts,'browser-startup.log'),stderr);
+    assert.ok(endpoint,'Chromium did not start its isolated debug endpoint; private startup log retained');
     const debug = new URL(endpoint);
     const targets=await (await fetch('http://'+debug.host+'/json/list')).json();
     ws=new WebSocket(targets.find(t=>t.type==='page').webSocketDebuggerUrl);
@@ -58,10 +63,19 @@ if (!appURL || !binary) {
     ws.addEventListener('message',event=>{
       const data=JSON.parse(event.data);
       if(data.id){const p=pending.get(data.id);pending.delete(data.id);if(data.error)p?.reject(new Error(data.error.message));else p?.resolve(data.result);}
-      if(data.method==='Fetch.requestPaused') void intercept(data.params).catch(error=>faults.push(error.message));
+      if(data.method==='Network.loadingFailed' && data.params.canceled) canceled.add(data.params.requestId);
+      if(data.method==='Page.frameNavigated') loaders.set(data.params.frame.id,data.params.frame.loaderId);
+      if(data.method==='Page.lifecycleEvent' && data.params.name==='DOMContentLoaded')domReady.add(data.params.loaderId);
+      if(data.method==='Fetch.requestPaused') {
+        const previousLoader=loaders.get(data.params.frameId);
+        void intercept(data.params).catch(async error=>{
+          if(!await confirmedCancellation(error,data.params.networkId,canceled,{previousLoader,currentLoader:()=>loaders.get(data.params.frameId)}))faults.push(error.message);
+        });
+      }
       if(data.method==='Runtime.exceptionThrown') faults.push(data.params.exceptionDetails.text);
     });
     await cdp('Page.enable'); await cdp('Runtime.enable');
+    await cdp('Page.setLifecycleEventsEnabled',{enabled:true});
     await cdp('Fetch.enable',{patterns:[{urlPattern:'*'}]});
     await cdp('Network.enable');
     await cdp('Network.setCookie',{name:'tokoai_session',value:token,domain:'127.0.0.1',path:'/',httpOnly:true,sameSite:'Strict',secure:false});
@@ -124,9 +138,17 @@ if (!appURL || !binary) {
     else await cdp('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'});
   }
   async function evaluate(expression){const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw new Error(r.exceptionDetails.text);return r.result.value;}
-  async function wait(expression){const until=Date.now()+25000;while(Date.now()<until){if(faults.length)throw Error(faults.join('; '));if(await evaluate(expression))return;await delay(100);}throw Error('UI did not reach: '+expression);}
+  async function wait(expression){const until=Date.now()+25000;while(Date.now()<until){if(faults.length)throw Error(faults.join('; '));if(await evaluate(`document.readyState!=='loading' && document.body!==null && (${expression})`))return;await delay(100);}throw Error('UI did not reach: '+expression);}
   const viewport=(width,height)=>cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<600});
-  const navigate=route=>cdp('Page.navigate',{url:origin.origin+route});
+  const navigate=async route=>{
+    const result=await cdp('Page.navigate',{url:origin.origin+route});
+    assert.ok(!result.errorText,'Fixture document navigation failed');
+    if(result.loaderId){
+      const deadline=Date.now()+25000;
+      while(!domReady.has(result.loaderId) && Date.now()<deadline)await delay(25);
+      assert.ok(domReady.has(result.loaderId),'Fixture document did not reach DOMContentLoaded');
+    }
+  };
   const click=text=>evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()===${JSON.stringify(text)}).click()`);
   async function input(label,value){await evaluate(`(()=>{const el=Array.from(document.querySelectorAll('label')).find(l=>l.textContent.includes(${JSON.stringify(label)})).querySelector('input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,${JSON.stringify(value)});el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));})()`);}
   async function screenshot(name){await delay(350);const r=await cdp('Page.captureScreenshot',{format:'png'});await writeFile(path.join(artifacts,name+'.png'),Buffer.from(r.data,'base64'));}

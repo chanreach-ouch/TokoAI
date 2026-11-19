@@ -1,0 +1,766 @@
+{
+  "observed_utc": "2026-11-13T09:19:20.064617+00:00",
+  "initial_free_bytes": 45817262080,
+  "final_free_bytes": 42329427968,
+  "initial_containers": 83,
+  "final_containers": 112,
+  "original_volumes_unchanged": true,
+  "original_network_unchanged": true,
+  "new_containers": [
+    {
+      "id": "025dbf026087e0cc4d9a7bba7a44edf4d034e231d62eee670768730ab6da86ce",
+      "name": "/tokoai-b6-redis-de4ded4378294fd6a45dd5d4a3940f96-after",
+      "image_id": "sha256:029f88e1a2d44f5c5f9c4e14688dfbd21483267a5444116ccc430a93dfbbb4c1",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/input",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "1c6c548f029e9593f4ed2d67c48190954dcd48195add2b102fb12400afbbb6e1",
+      "name": "/tokoai-b6-redis-fcb8f8c8795c4c39be88cf2098058df4-before",
+      "image_id": "sha256:029f88e1a2d44f5c5f9c4e14688dfbd21483267a5444116ccc430a93dfbbb4c1",
+      "running": false,
+      "exit_code": 1,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/input",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "2d67dc050132c3f86f08a285235fb2412ee6670cb48a5c3d628cc305e495f5ee",
+      "name": "/tokoai-b6-redis-396812ad3c5349e68da62199628f69c8-redis",
+      "image_id": "sha256:35b3979c49e47dd206645bf8416fad4f93dd7527f925a6426a2594cf16bf6e63",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "tokoai-b6-redis-396812ad3c5349e68da62199628f69c8-data",
+          "destination": "/data",
+          "writable": true
+        },
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/run/redis.conf",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "31153137e2e5869fddd1376fe9793b3854b297c2826e061a1d1ceb27da75e4a5",
+      "name": "/tokoai-b6-redis-c362371923eb4787a391d1e3ec10f836-redis",
+      "image_id": "sha256:35b3979c49e47dd206645bf8416fad4f93dd7527f925a6426a2594cf16bf6e63",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "tokoai-b6-redis-c362371923eb4787a391d1e3ec10f836-data",
+          "destination": "/data",
+          "writable": true
+        },
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/run/redis.conf",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "366b1485dfeaf8ed46f62d39c320f5b5fb3072a38c5e7da8a1a013bfa94e51a6",
+      "name": "/tokoai-b6-integration-769f7c320f994d6ca28eaee1e5f7f670-postgres-0",
+      "image_id": "sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/run/secrets/pg-password",
+          "writable": false
+        },
+        {
+          "type": "volume",
+          "name": "tokoai-b6-integration-769f7c320f994d6ca28eaee1e5f7f670-pg",
+          "destination": "/var/lib/postgresql/data",
+          "writable": true
+        }
+      ]
+    },
+    {
+      "id": "370ae529ea5209c2a82f0512a47154a2a983368d7c166c7471c85beb62ddf513",
+      "name": "/tokoai-b6-integration-4dc4470b5f1f4aebaea0491292f4d247-runner-1",
+      "image_id": "sha256:3f5a7890973ad07b0034c3f10202a9ba35549f351dacbb62c7439341819d146a",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/input",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "70d90ad7b0339a811bd7467ca277a5cc941be6e3b256d87b117f294d84042d4a",
+      "name": "/tokoai-b6-integration-4dc4470b5f1f4aebaea0491292f4d247-redis-0",
+      "image_id": "sha256:35b3979c49e47dd206645bf8416fad4f93dd7527f925a6426a2594cf16bf6e63",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "tokoai-b6-integration-4dc4470b5f1f4aebaea0491292f4d247-redis",
+          "destination": "/data",
+          "writable": true
+        },
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/run/redis.conf",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "79692a05f75df5734db73114a068281ff09dc415e7c9b3646c0b5e63ca1b0607",
+      "name": "/tokoai-b6-redis-fcb8f8c8795c4c39be88cf2098058df4-redis",
+      "image_id": "sha256:7b1753b4c5ad8458906c272a8132b8c15f5557b000379eb115fb239706a384b7",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "tokoai-b6-redis-fcb8f8c8795c4c39be88cf2098058df4-data",
+          "destination": "/data",
+          "writable": true
+        },
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/run/redis.conf",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "7aad589519d5a57f01f12059b709f9e4d067ac59c676c74ad2768df5232ba9f2",
+      "name": "/tokoai-b6-redis-0ef8d9858dd64220a7e3a9ed885aae06-redis",
+      "image_id": "sha256:7b1753b4c5ad8458906c272a8132b8c15f5557b000379eb115fb239706a384b7",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "tokoai-b6-redis-0ef8d9858dd64220a7e3a9ed885aae06-data",
+          "destination": "/data",
+          "writable": true
+        },
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/run/redis.conf",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "82f32926c4fdcb5c2945f72337fafd7389254638d2d26b705cc1b9fe4542f723",
+      "name": "/tokoai-b6-redis-2535058bb5cf4d849be19241b7d4fe20-redis",
+      "image_id": "sha256:35b3979c49e47dd206645bf8416fad4f93dd7527f925a6426a2594cf16bf6e63",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "tokoai-b6-redis-2535058bb5cf4d849be19241b7d4fe20-data",
+          "destination": "/data",
+          "writable": true
+        },
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/run/redis.conf",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "8aa151f1a4d90779f70f54d0359dec696f223ff9cb38ec0b9eb300d66b35b443",
+      "name": "/tokoai-b6-integration-4dc4470b5f1f4aebaea0491292f4d247-runner-0",
+      "image_id": "sha256:029f88e1a2d44f5c5f9c4e14688dfbd21483267a5444116ccc430a93dfbbb4c1",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/input",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "8c6a86ef7cb9b8476569196d3794f7a99088772e98481ed2bb98cdc7f92c4bf4",
+      "name": "/tokoai-b6-redis-2535058bb5cf4d849be19241b7d4fe20-before",
+      "image_id": "sha256:029f88e1a2d44f5c5f9c4e14688dfbd21483267a5444116ccc430a93dfbbb4c1",
+      "running": false,
+      "exit_code": 1,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/input",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "8fd173f548d973eb6fec5f12147704064abde21199e68aa4318f39f9d4d424b7",
+      "name": "/tokoai-b6-redis-df12c4b7a48a44efb3e058f8e0dfc279-after",
+      "image_id": "sha256:029f88e1a2d44f5c5f9c4e14688dfbd21483267a5444116ccc430a93dfbbb4c1",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/input",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "966beb81aaeff921eab06f2d76076826dcfd96381de8754723102a296a0fe604",
+      "name": "/tokoai-b6-integration-769f7c320f994d6ca28eaee1e5f7f670-runner-1",
+      "image_id": "sha256:3f5a7890973ad07b0034c3f10202a9ba35549f351dacbb62c7439341819d146a",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/input",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "9d77c915070b3e1ad7f6cc1eeb7b5bcd3162e6d0cb30a983f11898d00ede37a5",
+      "name": "/tokoai-b6-redis-5f1ef6013a124ab9a619723c8269319c-after",
+      "image_id": "sha256:029f88e1a2d44f5c5f9c4e14688dfbd21483267a5444116ccc430a93dfbbb4c1",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/input",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "a55b0c61d83b88efbcb02ea959bf34f81a55e92e13f812da23bfc31976cec0fa",
+      "name": "/tokoai-b6-redis-5f1ef6013a124ab9a619723c8269319c-before",
+      "image_id": "sha256:029f88e1a2d44f5c5f9c4e14688dfbd21483267a5444116ccc430a93dfbbb4c1",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/input",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "ad4183e192de6035e85ff28a292df93bab469bf73dab5bc52bfbb5c7b13478d8",
+      "name": "/tokoai-b6-integration-769f7c320f994d6ca28eaee1e5f7f670-redis-0",
+      "image_id": "sha256:35b3979c49e47dd206645bf8416fad4f93dd7527f925a6426a2594cf16bf6e63",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "tokoai-b6-integration-769f7c320f994d6ca28eaee1e5f7f670-redis",
+          "destination": "/data",
+          "writable": true
+        },
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/run/redis.conf",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "c661b90fd57e2c8e96c445c58195cd4380d7010c3cb9cadea37db41bb6a69f08",
+      "name": "/tokoai-b6-redis-de4ded4378294fd6a45dd5d4a3940f96-module-inspect-a2644fad4e2444978e87dc761d726ef5",
+      "image_id": "sha256:029f88e1a2d44f5c5f9c4e14688dfbd21483267a5444116ccc430a93dfbbb4c1",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/input",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "c8aac3483f736d9fc9c6c1f0efa293cb5641eb1605b6ee72c68835e644064470",
+      "name": "/tokoai-b6-integration-769f7c320f994d6ca28eaee1e5f7f670-runner-0",
+      "image_id": "sha256:029f88e1a2d44f5c5f9c4e14688dfbd21483267a5444116ccc430a93dfbbb4c1",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/input",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "c95bc597d84dcc4423f6cae8f9d211483ca30c6fa40390591a79804e2637590f",
+      "name": "/tokoai-b6-redis-de4ded4378294fd6a45dd5d4a3940f96-redis",
+      "image_id": "sha256:35b3979c49e47dd206645bf8416fad4f93dd7527f925a6426a2594cf16bf6e63",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "tokoai-b6-redis-de4ded4378294fd6a45dd5d4a3940f96-data",
+          "destination": "/data",
+          "writable": true
+        },
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/run/redis.conf",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "d1832ad1f691738b3d8687a3ebbac76500e087dd8ddf644f24e6f17ae14434fe",
+      "name": "/tokoai-b6-redis-5f1ef6013a124ab9a619723c8269319c-redis",
+      "image_id": "sha256:35b3979c49e47dd206645bf8416fad4f93dd7527f925a6426a2594cf16bf6e63",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "tokoai-b6-redis-5f1ef6013a124ab9a619723c8269319c-data",
+          "destination": "/data",
+          "writable": true
+        },
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/run/redis.conf",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "d1e192b96a578d11fe071ea2494142a90bf5173541319a239690c6cfbfee8dfa",
+      "name": "/tokoai-b6-redis-0ef8d9858dd64220a7e3a9ed885aae06-after",
+      "image_id": "sha256:029f88e1a2d44f5c5f9c4e14688dfbd21483267a5444116ccc430a93dfbbb4c1",
+      "running": false,
+      "exit_code": 1,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/input",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "d2a962bf8a1e0efa90f6595f90a2a9bb155bdba7deeae2c951b53226e0b655fe",
+      "name": "/tokoai-b6-redis-c362371923eb4787a391d1e3ec10f836-before",
+      "image_id": "sha256:029f88e1a2d44f5c5f9c4e14688dfbd21483267a5444116ccc430a93dfbbb4c1",
+      "running": false,
+      "exit_code": 1,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/input",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "d7f706ee41065b1db5aa6ad6e989245c79e4d18529ca5f5739c0a206fe9cbb7e",
+      "name": "/tokoai-b6-redis-df12c4b7a48a44efb3e058f8e0dfc279-before",
+      "image_id": "sha256:029f88e1a2d44f5c5f9c4e14688dfbd21483267a5444116ccc430a93dfbbb4c1",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/input",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "d95a72ad6ed44f95af31b8b97c97d431dc45b8f458d48c836b92647be6fac22a",
+      "name": "/tokoai-b6-redis-0ef8d9858dd64220a7e3a9ed885aae06-before",
+      "image_id": "sha256:029f88e1a2d44f5c5f9c4e14688dfbd21483267a5444116ccc430a93dfbbb4c1",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/input",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "e0ec309089913fb4342d6b0cc57026b3213faab39695f3be87b8928f91cc80b6",
+      "name": "/tokoai-b6-redis-df12c4b7a48a44efb3e058f8e0dfc279-redis",
+      "image_id": "sha256:35b3979c49e47dd206645bf8416fad4f93dd7527f925a6426a2594cf16bf6e63",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "tokoai-b6-redis-df12c4b7a48a44efb3e058f8e0dfc279-data",
+          "destination": "/data",
+          "writable": true
+        },
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/run/redis.conf",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "f04b74a43dbe118e6cfc1c33d1f1d006a7715481be8122290002f5824d897cf4",
+      "name": "/tokoai-b6-redis-396812ad3c5349e68da62199628f69c8-before",
+      "image_id": "sha256:029f88e1a2d44f5c5f9c4e14688dfbd21483267a5444116ccc430a93dfbbb4c1",
+      "running": false,
+      "exit_code": 1,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/input",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "fb18755289406f8d68f306efca794ae4a870b96b37aa97b1bf6cbd9b811cd724",
+      "name": "/tokoai-b6-redis-de4ded4378294fd6a45dd5d4a3940f96-before",
+      "image_id": "sha256:029f88e1a2d44f5c5f9c4e14688dfbd21483267a5444116ccc430a93dfbbb4c1",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/input",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "ffbb095b5fbf60c70ddfc67a2746f90ce430407109fa2f08dab6d163d6104601",
+      "name": "/tokoai-b6-integration-4dc4470b5f1f4aebaea0491292f4d247-postgres-0",
+      "image_id": "sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b",
+      "running": false,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/run/secrets/pg-password",
+          "writable": false
+        },
+        {
+          "type": "volume",
+          "name": "tokoai-b6-integration-4dc4470b5f1f4aebaea0491292f4d247-pg",
+          "destination": "/var/lib/postgresql/data",
+          "writable": true
+        }
+      ]
+    }
+  ],
+  "images": {
+    "count": 63,
+    "missing": [
+      "sha256:93168cfe9a847626f9711982ec270ddf977be8935c95fa4754d94c7ad1d10a1f",
+      "sha256:f1f890f45ae9c8daf6068e9d460c35e850c2daf371115c49159c678c1000447c"
+    ]
+  },
+  "volumes": {
+    "count": 68,
+    "missing": []
+  },
+  "networks": {
+    "count": 26,
+    "missing": []
+  },
+  "prior_container_records_unchanged": false,
+  "originals": [
+    {
+      "id": "302cc1ecc1bd43fc942d8f6cef8fee17c0ff1bdefe3b9a7d91f22f299252be54",
+      "name": "/tokoai_worker",
+      "running": false,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": []
+    },
+    {
+      "id": "3e601f38083339943df3b084bcb84f8e3bed9fb508446151d883a0b02cc4e857",
+      "name": "/tokoai_db",
+      "running": true,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "tokoai_postgres_data",
+          "destination": "/var/lib/postgresql/data",
+          "writable": true
+        }
+      ]
+    },
+    {
+      "id": "c54a059520113d69bdda781645ce2fd09b13c66315d2478122cc31f4e53a8871",
+      "name": "/tokoai_frontend",
+      "running": false,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": []
+    },
+    {
+      "id": "e3dbd5d7f858ed498609293776d461eb2a40dd930d200ee9b49411f226862b8b",
+      "name": "/tokoai_backend",
+      "running": false,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": []
+    },
+    {
+      "id": "fa8c5109f95eaeaf4aff0c2b60c897143a696078b2cb81e7a32f1105eda45e95",
+      "name": "/tokoai_redis",
+      "running": true,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "tokoai_redis_data",
+          "destination": "/data",
+          "writable": true
+        }
+      ]
+    }
+  ],
+  "application_run": {
+    "run": "4dc4470b5f1f4aebaea0491292f4d247",
+    "prefix": "tokoai-b6-integration-4dc4470b5f1f4aebaea0491292f4d247",
+    "volumes": [
+      "tokoai-b6-integration-4dc4470b5f1f4aebaea0491292f4d247-pg",
+      "tokoai-b6-integration-4dc4470b5f1f4aebaea0491292f4d247-redis"
+    ],
+    "candidate_image": "sha256:029f88e1a2d44f5c5f9c4e14688dfbd21483267a5444116ccc430a93dfbbb4c1",
+    "client_image": "sha256:3f5a7890973ad07b0034c3f10202a9ba35549f351dacbb62c7439341819d146a",
+    "redis_image": "redis:8.4.8-alpine@sha256:35b3979c49e47dd206645bf8416fad4f93dd7527f925a6426a2594cf16bf6e63",
+    "test_selection": "redis",
+    "runners": [
+      "8aa151f1a4d90779f70f54d0359dec696f223ff9cb38ec0b9eb300d66b35b443",
+      "370ae529ea5209c2a82f0512a47154a2a983368d7c166c7471c85beb62ddf513"
+    ],
+    "network": "3e1ea121a15fb80a709631c464b55ad6e9f62bbf9f197a29e5fd53f29fe075c6",
+    "postgres": "ffbb095b5fbf60c70ddfc67a2746f90ce430407109fa2f08dab6d163d6104601",
+    "redis": "70d90ad7b0339a811bd7467ca277a5cc941be6e3b256d87b117f294d84042d4a",
+    "complete": true
+  },
+  "fixed_replay": {
+    "run": "df12c4b7a48a44efb3e058f8e0dfc279",
+    "prefix": "tokoai-b6-redis-df12c4b7a48a44efb3e058f8e0dfc279",
+    "volumes": [
+      "tokoai-b6-redis-df12c4b7a48a44efb3e058f8e0dfc279-data"
+    ],
+    "image": "redis:8.4.8-alpine@sha256:35b3979c49e47dd206645bf8416fad4f93dd7527f925a6426a2594cf16bf6e63",
+    "case": "fixed",
+    "runners": [
+      "d7f706ee41065b1db5aa6ad6e989245c79e4d18529ca5f5739c0a206fe9cbb7e",
+      "8fd173f548d973eb6fec5f12147704064abde21199e68aa4318f39f9d4d424b7"
+    ],
+    "redis": "e0ec309089913fb4342d6b0cc57026b3213faab39695f3be87b8928f91cc80b6"
+  },
+  "concurrent_unrelated_new_containers": [
+    {
+      "id": "3a37b13da95bb281f376fb6655a3f37621023553b0e98cc49eaa6e6c6db40bbb",
+      "name": "/docera-web",
+      "image_id": "sha256:923dd76692f99ef79ece63b5cb5d0ac62b71e12548af8366ffc46f3dfbfdf5ba",
+      "running": true,
+      "exit_code": 0,
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "unless-stopped"
+      },
+      "mounts": []
+    }
+  ],
+  "unrelated_prior_container_missing": "1d9c3454dc825ab3b81a5758e1c3f4d25b6c4c84eaec91f6f729c5a21fd59961",
+  "unrelated_changes_attribution": "Not targeted by task; external actor unverified; global preservation unavailable."
+}

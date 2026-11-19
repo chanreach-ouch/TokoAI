@@ -8,12 +8,15 @@
     "start": "next start",
     "lint": "eslint src --max-warnings 0",
     "typecheck": "tsc --noEmit --incremental false",
-    "test": "node --test tests/product-image.test.cjs tests/manual-reply.test.cjs tests/fulfillment.test.cjs tests/lint-policy.test.cjs tests/merchant-report.test.cjs",
+    "test": "node --test tests/product-image.test.cjs tests/manual-reply.test.cjs tests/fulfillment.test.cjs tests/lint-policy.test.cjs tests/merchant-report.test.cjs tests/browser-interception.test.cjs",
     "test:browser": "node --test tests/browser-smoke.cjs",
     "audit:security": "npm audit --audit-level=low"
   },
   "packageManager": "npm@11.19.1",
-  "engines": { "node": ">=24.22.2 <25", "npm": ">=10 <12" },
+  "engines": {
+    "node": ">=24.22.3 <25",
+    "npm": "11.19.1"
+  },
   "overrides": {
     "@typescript-eslint/typescript-estree": {
       "minimatch": "11.0.5"

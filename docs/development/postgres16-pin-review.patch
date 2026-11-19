@@ -1,0 +1,37 @@
+# HOLD / REJECTED FOR ADOPTION: 4 CRITICAL and 140 HIGH, no suppressions.
+# Candidate pin review only. NOT part of the approved/unapplied adoption set.
+# Functional126+2 checks pass; source changes below were NOT applied.
+diff --git a/scripts/ci/pins.json b/scripts/ci/pins.json
+--- a/scripts/ci/pins.json
++++ b/scripts/ci/pins.json
+@@ -1,6 +1,6 @@
+ {
+   "python": "python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
+-  "postgres": "pgvector/pgvector@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b",
++  "postgres": "pgvector/pgvector@sha256:018b4a92e634c3a5715f613dd43497e3d8028ae051be7ba6fd127bcffb0e7957",
+   "redis": "redis:8.4.8-alpine@sha256:35b3979c49e47dd206645bf8416fad4f93dd7527f925a6426a2594cf16bf6e63",
+   "uv": "ghcr.io/astral-sh/uv@sha256:9f130421e930bfbdc563c00740466603f8723158e90297d07957c2294640262b",
+   "actionlint": {
+diff --git a/Dockerfile.ci b/Dockerfile.ci
+--- a/Dockerfile.ci
++++ b/Dockerfile.ci
+@@ -1,6 +1,6 @@
+ # Built only from scripts/ci/synthetic.py's explicit source allowlist.
+ ARG BACKEND_IMAGE=scratch
+-FROM pgvector/pgvector@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b AS pgtools
++FROM pgvector/pgvector@sha256:018b4a92e634c3a5715f613dd43497e3d8028ae051be7ba6fd127bcffb0e7957 AS pgtools
+ FROM ${BACKEND_IMAGE} AS synthetic
+ USER root
+ RUN apt-get update && apt-get install -y --no-install-recommends git liblz4-1 libzstd1 \
+diff --git a/docker-compose.yml b/docker-compose.yml
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -27,7 +27,7 @@
+ 
+ services:
+   postgres:
+-    image: pgvector/pgvector:pg16
++    image: pgvector/pgvector@sha256:018b4a92e634c3a5715f613dd43497e3d8028ae051be7ba6fd127bcffb0e7957
+     environment:
+       POSTGRES_USER: ${POSTGRES_USER:-postgres}
+       POSTGRES_DB: ${POSTGRES_DB:-tokoai}

@@ -63,7 +63,7 @@ services:
     healthcheck:
       test: [CMD, python, -m, app.ops.probe]
       interval: 10s
-      timeout: 10s
+      timeout: 15s
       retries: 12
       start_period: 20s
     stop_grace_period: 45s
@@ -73,7 +73,7 @@ services:
     healthcheck:
       test: [CMD, python, -m, app.ops.probe, worker]
       interval: 10s
-      timeout: 5s
+      timeout: 15s
       retries: 6
       start_period: 20s
     stop_grace_period: 330s

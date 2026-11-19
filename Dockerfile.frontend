@@ -1,9 +1,9 @@
-FROM node:24.22.2-alpine AS deps
+FROM node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS deps
 WORKDIR /app
-COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci --include=dev --include=optional --no-audit --no-fund
+COPY frontend/package.json frontend/package-lock.json frontend/.npmrc ./
+RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts --include=dev --include=optional --no-audit --no-fund
 
-FROM node:24.22.2-alpine AS builder
+FROM node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS builder
 WORKDIR /app
 ARG NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
@@ -14,7 +14,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Next 16 does not run lint during build. Keep each validation gate explicit.
 RUN npm run typecheck && npm run lint && npm test && npm run audit:security && npm run build
 
-FROM node:24.22.2-alpine AS runner
+FROM node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -22,7 +22,11 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
-RUN mkdir -p /app/.next/cache && chown -R node:node /app
+# Standalone runtime needs Node, not npm installer dependencies.
+RUN apk add --no-cache --upgrade zlib \
+ && rm -rf /usr/local/lib/node_modules/npm /opt/yarn-* \
+ && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/yarn /usr/local/bin/yarnpkg \
+ && mkdir -p /app/.next/cache && chown -R node:node /app
 USER node
 
 EXPOSE 3000

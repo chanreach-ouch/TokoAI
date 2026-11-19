@@ -1,0 +1,23 @@
+# Batch 6 credential and publication plan — unapplied, 2026-11-16
+
+No real credentials were printed, checked with providers, generated as replacements or rotated. No Git refs, index, commits, history, remotes or upstreams were changed. The local heuristic audit covers18 reachable/reflog commits,704 blobs/7,332,518 bytes and241 tracked paths; no oversized blob was skipped. It found no tracked sensitive environment/key/store/dump path or provider-token/JWT/private-key-shaped match. This is not a full DLP scan or evidence that historical credentials were never used.
+
+Current review hits comprise example/test credential URIs and historical secret/default categories. The later final-execution source fix removes the Gemini mock default and rejects blank configuration before SDK construction/ambient credential discovery;38 host/9 Alpine delta tests pass. No current default value is exported. The compiled image still needs rebuilding/scanning, and historical real credential rotation/session invalidation remain unexecuted. Source remediation, `.gitignore` and mock values do not establish revocation. See the authoritative finalization report for current findings; no full historical audit was repeated.
+
+| Category | Required approved remediation | Acceptance evidence |
+|---|---|---|
+|Persistent PostgreSQL roles|Inventory exact environments/roles after protected recovery; least privilege and new independently stored password; retire reused password|Old authentication denied, new minimal access verified privately, grants reviewed|
+|Merchant/admin accounts|Exact-account reset using supported reconciled schema; no recreate/seed/default account|Old password denied; reviewed current role/membership and reset evidence|
+|JWT/browser sessions|New signing key plus authoritative session/version invalidation; retire all exposed signing material|Old Bearer/cookie rejected; fresh login, logout/revocation and CSRF tests pass|
+|TikTok/webhook/provider tokens|Owner console inventory, actual-use review and coordinated revoke/replace callback verification|Provider-side revocation evidence plus approved sandbox signature tests; no provider enablement implied|
+|Gemini/other API keys|Owner console scope/usage review, remove literal defaults, revoke any reused/exposed material|Revocation and independent configured secret evidence; no live model calls in this task|
+|Redis app/health/operator|Separate reviewed hashed command allowlists, default reset/off, no reused credential|Anonymous/default/admin commands denied; correct app/health access and AOF replay pass|
+|Metrics/backup/CI|Independent metrics token, protected archive keys and minimal CI access; inventory repository/environment/org stores|Merchant JWT denied to metrics; key recovery/off-site restore and hosted policy verified|
+
+Order: protected original-data preservation/restore and exact schema assessment; approved account/service rotation; session invalidation; sandbox/provider coordination where authorized; then publication review. The original-data procedure contains role/ACL/media preservation and excludes blind password-hash export. Old archives remain protected evidence; they must not silently restore retired login/JWT/provider secrets into a new deployment.
+
+The exposure assessment and [Git remediation runbook](../project-context/GIT_SECURITY_REMEDIATION.md) remain authoritative historical inputs. Inspect every remote, fork, PR ref, release artifact, cache, collaborator clone and secret store under separately approved read scope. Revocation comes before deciding whether coordinated history removal is useful. A new branch still carries ancestors.
+
+If history rewriting is approved, prepare an independent protected clone and a private exact replacement/path manifest; pin the tool and preserve collaborator/incident evidence first. Rehearse and scan all rewritten refs locally. Obtain separate remote rewrite/push approval, coordinate collaborator re-clones and review unreachable objects/caches. Never run history filtering against this dirty workspace or publish the current branch merely to obtain CI.
+
+Before any ordinary commit/push, review the exact complete proposed file set against the initial uncommitted work, confirm no private `.venv` evidence/environment/archive/customer artifact enters Git, inspect current and historical scan findings, verify required rotations and approve destination/refs/permissions. Push and hosted Actions execution are unexecuted. [GitHub's primary guidance](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository) explains why removing history alone does not revoke credentials.

@@ -1,0 +1,116 @@
+"""One-shot initialization and full tests on an empty, exclusive synthetic server."""
+import ast
+import asyncio
+import json
+import os
+from pathlib import Path
+import secrets
+import socket
+import subprocess
+import sys
+import uuid
+import xml.etree.ElementTree as ET
+
+import asyncpg
+import redis.asyncio as redis
+from sqlalchemy.engine import make_url
+import sitecustomize
+
+RESULTS = Path("/app/.venv")
+
+
+def command(args, name):
+    run = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    (RESULTS / name).write_bytes(run.stdout)
+    if run.returncode:
+        raise RuntimeError(f"Synthetic {name} failed; private output retained")
+
+
+async def initialize():
+    assert os.environ["APP_ENV"] == "test" and sitecustomize.INSTALLED
+    assert os.environ["TOKOAI_KEEP_TEST_SCHEMAS"] == "1"
+    assert not Path(".env").exists()
+    try:
+        socket.getaddrinfo("provider.invalid", 443)
+    except PermissionError:
+        pass
+    else:
+        raise RuntimeError("Egress guard did not fail closed")
+    url = make_url(os.environ["DATABASE_URL"])
+    assert url.host == "postgres" and url.database == "tokoai_payment_test"
+    assert url.username == "fixture_admin" and url.password
+    c = await asyncpg.connect(host=url.host, user=url.username, password=url.password, database=url.database)
+    try:
+        assert await c.fetchval("SELECT host(inet_server_addr())") == os.environ["TOKOAI_CI_PG_IP"]
+        assert await c.fetchval("SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname NOT LIKE 'pg_toast%' AND c.relkind IN ('r','p','v','m','f','S')") == 0
+    finally:
+        await c.close()
+    command([sys.executable, "-m", "app.ops.bootstrap_test"], "migration.log")
+    from app.models import Base
+    c = await asyncpg.connect(host=url.host, user=url.username, password=url.password, database=url.database)
+    try:
+        assert await c.fetchval("SELECT version_num FROM alembic_version") == "20261109_0006"
+        assert await c.fetchval("SELECT count(*) FROM pg_tables WHERE schemaname='public'") == len(Base.metadata.tables) + 1 == 19
+        for name in Base.metadata.tables:
+            assert await c.fetchval('SELECT count(*) FROM public."' + name + '"') == 0
+    finally:
+        await c.close()
+    # Preserve migrated public separately: migration tests need an empty public schema.
+    c = await asyncpg.connect(host=url.host, user=url.username, password=url.password, database="postgres")
+    try:
+        assert await c.fetchval("SELECT count(*) FROM pg_stat_activity WHERE datname='tokoai_payment_test'") == 0
+        assert await c.fetchval("SELECT count(*) FROM pg_database WHERE datname='tokoai_fixture_test'") == 0
+        await c.execute("ALTER DATABASE tokoai_payment_test RENAME TO tokoai_fixture_test")
+        await c.execute("CREATE DATABASE tokoai_payment_test OWNER fixture_admin TEMPLATE template0")
+    finally:
+        await c.close()
+    os.environ["DATABASE_URL"] = url.set(database="tokoai_fixture_test").render_as_string(hide_password=False)
+    from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
+    from app.models import Seller, Shop
+    from app.core.auth import get_password_hash
+    engine = create_async_engine(os.environ["DATABASE_URL"])
+    try:
+        async with async_sessionmaker(engine).begin() as session:
+            for _ in range(2):
+                owner = Seller(email=uuid.uuid4().hex + "@example.invalid", hashed_password=get_password_hash(secrets.token_urlsafe(24)), role="OWNER", ai_enabled=False)
+                session.add(owner)
+                await session.flush()
+                session.add(Shop(owner_id=owner.id, name="Synthetic CI only", tiktok_page_id="test-" + uuid.uuid4().hex))
+    finally:
+        await engine.dispose()
+    client = redis.from_url(os.environ["TOKOAI_TEST_REDIS_URL"])
+    try:
+        assert await client.ping() and await client.dbsize() == 0
+    finally:
+        await client.aclose()
+    return {"head": "20261109_0006", "tables": 18, "synthetic_owners": 2, "synthetic_shops": 2, "ai_paused": True, "initial_regression_public_empty": True, "external_python_network_denied": True}
+
+
+def main():
+    RESULTS.mkdir(exist_ok=True)
+    summary = asyncio.run(initialize())
+    command([sys.executable, "-m", "pip", "check"], "pip-check.log")
+    sources = [*Path("app").rglob("*.py"), *Path("alembic").rglob("*.py"), *Path("tests").rglob("*.py"), *Path("scripts/ci").rglob("*.py")]
+    for path in sources:
+        ast.parse(path.read_bytes(), filename=str(path))
+    summary["syntax_files"] = len(sources)
+    assert subprocess.check_output(["pg_dump", "--version"], text=True).split()[2].startswith("16.")
+    run = subprocess.run([sys.executable, "-m", "pytest", "tests/", "-v", "-p", "no:cacheprovider", "--junitxml=/app/.venv/pytest.xml"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    (RESULTS / "pytest-private.log").write_bytes(run.stdout)
+    tree = ET.parse(RESULTS / "pytest.xml")
+    suites = list(tree.getroot().iter("testsuite"))
+    summary.update({key: sum(int(suite.get(key, "0")) for suite in suites) for key in ("tests", "failures", "errors", "skipped")})
+    summary["pytest_exit_code"] = run.returncode
+    (RESULTS / "summary.json").write_text(json.dumps(summary, indent=2))
+    print(json.dumps(summary))  # Strict aggregate fields only; never test tracebacks/tokens.
+    return 1 if run.returncode or summary["skipped"] else 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as error:
+        import traceback
+        (RESULTS / "runner-error-private.log").write_text(traceback.format_exc())
+        print("Synthetic runner failed: " + type(error).__name__ + "; private results retained", file=sys.stderr)
+        raise SystemExit(1) from None

@@ -1,5 +1,75 @@
 # Codebase map
 
+## Final execution delta — 2026-11-16
+
+- `scripts/ci/integration.py`: explicit known PG image selection, retained-state/image identity guards and concurrency/capacity checks; `--test-selection postgres` reuses cached app/client images.
+- `scripts/ci/integration_inside.py`: actual version/vector/HNSW/rebuild checks, affected126-case group and strict bounded ARQ health/counter checks; no production worker change.
+- `app/config.py`, `app/agent/rag.py`, `tests/test_model_credentials.py`: explicit model-key startup boundary, no default/ambient fallback; no SDK/model call in missing-key tests.
+- Current evidence, rejected pin review and required replacement build are in the existing authoritative finalization report; no second progress report created.
+
+## Batch 6 one-shot acceptance package — 2026-11-16
+
+- `scripts/ops/batch6_acceptance.py`: offline27-mandatory-gate evidence validator; partial default exits1, validate-only is not release approval.
+- `scripts/ops/adoption_review.py`: isolated allowlisted source-copy proposal review, no workspace patch application or Docker start.
+- `docs/development/ci-alpine-adoption.patch`: coordinated musl/glibc/native/test-limit CI proposal; paired with existing Redis/Alpine patches and hashed adoption manifest.
+- `ops/tls/nginx.conf.template`, `ops/prometheus.proposed.yml`, `ops/alerts.test.yml`: unapplied host-local ingress/scrape and executable synthetic rule fixtures.
+- `tests/test_batch6_acceptance.py`, `test_adoption_proposals.py`, `test_infrastructure_templates.py`: false-completion, source/target and template boundaries. CI context now includes reviewed ops/proposal inputs.
+- Final package/current evidence and release/network/credential procedures are linked from [CURRENT_STATE.md](CURRENT_STATE.md). No application/schema/frontend/provider behavior changed.
+
+## Redis reliability entry points — 2026-11-13
+
+- `scripts/ci/redis_policy.py`: reviewed baseline/fixed digests and least-privilege synthetic ACL generation.
+- `scripts/ci/redis_replay.py` / `redis_replay_inside.py`: owned fresh raw/MULTI/AOF/ARQ baseline/fixed and security checks; mandatory canonical synthetic CI gate.
+- `scripts/ci/integration.py` / `integration_inside.py`: reviewed unchanged Alpine candidate, fresh migrated synthetic infra, explicit full/Redis test selection, worker/restart/backup/restore phases.
+- `tests/test_redis_policy.py` / `test_ci_security.py`: principal/default/commands/image identity/core startup regressions.
+- [Redis report](../development/batch6-redis-remediation.md), [sanitized resource identities](../development/batch6-redis-resources.json), [unapplied production proposal](../development/redis-production-adoption.patch). Production adoption and legacy recovery remain separately gated.
+
+## Migrated candidate integration - 2026-11-13
+
+- `scripts/ci/integration.py`: cached-image/source/ownership/storage validation, fresh private PG/Redis, existing bootstrap, paired Alpine/client tests, normal shutdown and retained failure gate; atomic private resume state.
+- `scripts/ci/integration_inside.py`: guarded migration initialization, complete test groups, actual WorkerSettings/HTTP checks, synthetic service checkout, full catalog/aggregate/negative restored-tenant verification. CHECK comparisons reparse through PostgreSQL in temporary rolled-back tables.
+- `scripts/ci/dependency_integrity.py`: installed active requirement/version/marker verification without adding pip to runtime.
+- `scripts/ci/runtime_probe.py`: scalar plus transactional zset restart gate, exposing B6-REDIS-REPLAY instead of trusting PING/SET only.
+- `Dockerfile.ci`, `synthetic.py`: required public Node/Docker/alert test inputs; no private configuration. Production Dockerfiles/pins unchanged in this session.
+- `tests/test_integration_evaluation.py`, `test_dependency_integrity.py`: negative scope/budget/image/archive/resume/dependency checks; existing CI/backup module fixtures updated without relaxing assertions.
+- [Integration/adoption report](../development/batch6-integration-adoption.md) and [resource inventory](../development/batch6-integration-resources.json): exact checks/IDs and unresolved Redis/production gates.
+
+## Batch6 finalization tooling - 2026-11-13
+
+- `scripts/ci/candidate_build.py`, `candidate_scan.py`: unique owned candidate builds, incremental30GiB storage forecasts/live build buffer, exact-ID full vulnerability/secret scans and retained evidence.
+- `scripts/ci/candidates/`: evaluated Bookworm/Trixie/Alpine backend and frozen frontend runtime recipes; not automatic production replacements.
+- `scripts/ci/frontend_artifact.py`, `frontend_probe.py`: strict retained-artifact contracts and actual non-root private frontend startup.
+- `scripts/ci/infra_only.py`: fresh no-port PG/Redis/native/mock ARQ/tests/empty restore/persistence checks; no migrations or old resources.
+- `scripts/ci/native_probe.py`: actual server native/codecs/vector compatibility, bounded strict musl loader/glibc ldd; explicitly unavailable optional GUI.
+- `app/ops/backup.py`: explicit DSN/TLS/libpq inheritance, manifest safety and bounded client processes; no original backup approval.
+- `tests/test_backup_config.py`, `test_candidate_budget.py`, `test_frontend_artifact.py`, `test_frontend_probe.py`, `test_infra_only.py`, `test_monitoring_policy.py` plus existing CI/native/scan tests cover these boundaries.
+- [Final report](../development/batch6-finalization.md), [public findings](../development/batch6-image-findings.json): exact files/images/checks and remaining gates. Clean candidate images do not promote Python production recipes.
+
+## Overnight runtime/scan policy hardening - 2026-11-13
+
+- `scripts/ci/runtime_policy.py`: private saved-state validation, current role/ID/mount verification, stale bookkeeping rejection shared by runtime and scan entry points.
+- `scripts/ci/runtime.py`:30GiB full-build/12GiB non-stop budgets, refreshed/rechecked shutdown ownership; stop remains available.
+- `scripts/ci/image_scan.py`: bounded checksum-verified archive reuse, unique private evidence, export capacity budget, report inventory validation and unchanged severity/secret gate.
+- `scripts/ci/native_probe.py`: explicit Linux/native/codec pre-adoption checks; not production startup or a verified candidate-runtime result.
+- `tests/test_runtime_policy.py`, `test_image_scan_safety.py`, `test_native_probe.py`, existing readiness/CI tests: offline negative/retention/identity regressions.
+- Frontend .nvmrc/package/root lock, Dockerfile.frontend and pins.json: verified24.22.3 source targets; runtime verification pending. Report: [overnight-progress.md](../development/overnight-progress.md).
+
+## Batch 7B runtime and image verification - 2026-11-11
+
+- `scripts/ci/runtime.py`, `runtime_probe.py`: private fresh full-stack startup/API/recovery/shutdown rehearsal; `scripts/compose_rehearsal.sh` is the shared hosted entry.
+- `scripts/ci/image_scan.py`, `pins.json`: verified scanner/downloads, exact local image archives, private raw evidence, required HIGH/CRITICAL/secret failure.
+- `app/core/runtime_config.py`: API/worker non-test fixture-control rejection; `app/ops/bootstrap_test.py`: explicit synthetic/empty-target bootstrap.
+- `tests/test_runtime_guards.py`, `test_ci_security.py`: runtime/test/bootstrap and CI/image/port policy regressions.
+- [BATCH_7B_REPORT.md](BATCH_7B_REPORT.md), [BATCH_7B_REVIEW_MANIFEST.md](BATCH_7B_REVIEW_MANIFEST.md), [BATCH_7B_IMAGE_FINDINGS.json](BATCH_7B_IMAGE_FINDINGS.json): exact local results, proposed Git inputs and public package findings; no hosted result/deployment.
+
+## Batch 7A locking and CI entry points - 2026-11-11
+
+- pyproject.toml/uv.lock -> three requirements*.txt hashed exports; scripts/ci/locks.py verifies freshness and npm SRI/root contracts; scripts/ci/audit.py audits every platform's locked distributions. Use patched uv0.13.4/Python3.12, keep SQLAlchemy2.0.
+- scripts/ci/synthetic.py -> curated source build/Dockerfile.backend/Dockerfile.ci -> NEW private PG16/Redis resources -> scripts/ci/inside.py empty bootstrap/fixtures/full tests; sitecustomize.py denies external Python network. No legacy/env/queue reuse.
+- .github/workflows/ci.yml -> Node24/full-SHA Actions, contents-read, guarded backend, Windows/Linux frontend, policy/audit and private Compose rehearsal. scripts/ci/workflow_policy.py/actionlint.py/compose_policy.py enforce the supported scope; compose.ci.yml adds internal/restart=no behavior.
+- scripts/ci/frontend.mjs/node-network.cjs -> pinned/sanitized frontend type/lint/unit/build and standalone fixture browser. frontend/tests/browser-interception* handles only proven request/document disposal; browser-smoke.cjs waits for document readiness.
+- Read BATCH_7A_REPORT.md for exact files/local results versus unverified hosted/full-Compose evidence. No product API/model/migration change.
+
 ## Batch 6 entry points - 2026-11-10
 
 - app/core/browser_session.py, core/auth.py, api/v1/auth.py, frontend/src/lib/api.ts and context/AuthContext.tsx: HttpOnly browser sessions, CSRF, legacy exchange, authoritative revocation, opaque view/cross-tab/stale-response guards. Login/register use browser-login.

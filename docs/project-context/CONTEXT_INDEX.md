@@ -1,5 +1,95 @@
 # Project context index
 
+## Batch 6 one-shot acceptance package — 2026-11-16
+
+[Finalization package](../development/batch6-one-shot-finalization.md), [machine gates](../development/batch6-acceptance.json) and [current sanitized evidence](../development/batch6-verification.json) supersede earlier resume points. Batch6 is **PARTIAL:11 PASS/1 FAIL/15 BLOCKED mandatory gates**; roadmap Batch7 remains unstarted. Baseline feature/v7-development/2e3cf1741342ecc17ffe83466f8a15e8f7ef93ab unchanged; existing dirty work preserved.
+
+Today all five original containers are stopped/restart=no, unlike November13's running-data observation. All112 pre-existing container metadata records, original images/volumes/network and prior volumes/networks preserved. Two older unrelated Docera image IDs became unavailable while replacement Docera images appeared; whole-host image preservation is unverified and no repair/deletion was attempted. Five new inactive parser containers/two tool images/one guard-rejected anonymous volume retained;117 containers/65 images/69 volumes/26 networks. No original data access, credentials/network change, app migration, commit/push/deploy or cleanup. Free40.69→36.94GiB; next10GiB full build would violate30GiB projected reserve.
+
+Current165 focused tests pass/no skips; Nginx syntax and Prometheus config/rules/three fixture groups pass in nonroot/read-only/networknone containers; current/proposed Compose isolation and missing-limit rejection pass. Offline locks/scoped Ruff/pip/workflow/actionlint and100-package Python/full npm audits pass/zero. Existing509 Alpine/519 unique/93 Redis/157 host and28 frontend/nine browser evidence is retained, not rerun;75 application/migration files/requirements/recipe still match the cached Alpine image. New paired musl/glibc/native CI patch is prepared, not built/adopted/hosted.
+
+PG16.15 fixture/client pin remains a FAIL despite newly advertised16.16 image metadata; extension/index/scan/migration/restore validation is pending. Redis MEDIUM/license/capacity/permissions/7→8 compatibility, production runtime adoption, original encrypted roles/media/restore and rotations, effective containment, real TLS/receivers/off-site/PITR/load/hosted CI/rollout remain open. Read the concrete release/recovery/network/credential procedures before action; all proposals are unapplied. Actual controls and provider-disabled/manual-business safeguards remain unchanged.
+
+## Latest: Redis replay remediation verified; production adoption pending — 2026-11-13
+
+[Redis remediation report](../development/batch6-redis-remediation.md) and [sanitized identities](../development/batch6-redis-resources.json) supersede the earlier Redis replay blocker. Official8.4.8 passes raw transaction/ARQ restart, restricted ACL and application worker/restore checks;7.4.12 baseline fails.93 targeted app/2 client/157 overlapping host checks pass; scanner0 HIGH/CRITICAL/secrets,1 MEDIUM zlib. CI pin/gate hardened; production proposal unapplied. Batch6 PARTIAL, originals untouched, no Git/deployment/roadmap Batch7. Read this follow-up before the historical blocked entries below.
+
+## Latest: Batch6 migrated integration; Redis transaction replay failed (2026-11-13)
+
+Read [batch6-integration-adoption.md](../development/batch6-integration-adoption.md) and [resource identities](../development/batch6-integration-resources.json). Fresh head0006/18-table migrations,509 Alpine/two glibc client tests, healthy worker and full-schema restore pass.87 overlapping host checks pass. Redis pending-job/native transaction replay loses writes after restart; source gate strengthened, ACL unchanged, adoption blocked. All originals/prior resources preserved; no image build/pull/promotion/installation/Git write or roadmap Batch7. This supersedes earlier pending-migration/restore gaps without closing release readiness.
+
+## Latest: Batch6 finalization remains partial (2026-11-13)
+
+Read [batch6-finalization.md](../development/batch6-finalization.md) for exact files, acceptance gates and preservation evidence; [batch6-image-findings.json](../development/batch6-image-findings.json) for unsuppressed package findings. Patched Node/runtime/frontend gates verified; clean Alpine backend/frontend candidate images and181 exact-image/202 overlapping host tests pass. Production Python adoption, migrated full-stack/18-table restore and operational/legacy recovery gates remain open. No migrations, candidate promotion, Git writes or roadmap Batch7. The following older dated entries retain their historical scope.
+
+## Latest: overnight safe source hardening; runtime acceptance pending (2026-11-13)
+
+Read [overnight-progress.md](../development/overnight-progress.md). Docker now responds, but originals PG/Redis are running after owner recovery; never reuse them for tests. All41 IDs retained and this session's metadata unchanged. Runtime state/ownership/capacity, scanner evidence/inventory and native-probe guards now have focused regressions. Official24.22.3 source/digest pins updated; actual patched runtime/build/scan prohibited tonight.217 backend/security plus101 overlapping final targeted checks pass; frontend28/type/lint pass on older retained runtime only; npm audit zero. Interrupted7C is outstanding roadmap Batch6 infrastructure; real messaging remains contract-blocked. No original data access, builds, resource/credential changes, commits/pushes or deployment.
+
+## Latest: Batch 7C-S2 storage passes; Docker verification blocked (2026-11-12)
+
+Read [BATCH_7C_S2_READINESS.md](BATCH_7C_S2_READINESS.md). Owner removed a game; C: has about64.7GiB free, above the30GiB full-build requirement. Docker Desktop was manually started, but bounded elevated engine/inventory queries still time out. Named host evidence roots exist; current original/synthetic/unrelated Docker preservation remains unverified. No starts/builds/cleanup/restarts or Git writes. Diagnose engine responsiveness read-only, then reverify all resource gates before resuming7C.
+
+## Latest: Batch 7C-S1 storage diagnosis; no cleanup or builds (2026-11-11)
+
+Read [BATCH_7C_STORAGE_DIAGNOSIS.md](BATCH_7C_STORAGE_DIAGNOSIS.md). Workspace9.99GiB/.venv8.95GiB allocated (partial); Docker data VHD66.41GiB; pagefile15.24GiB nominal. Owner cleanup increased C: free to about20GiB; exact affected resources unknown. Docker remains unresponsive, so current preservation/reclaimable space is unverified. Only about0.5GiB of conditional workspace-cache candidates; all protected evidence retained by this task. Recommend >=30GiB operational headroom and Docker/evidence verification before any separate7C resumption. No cleanup, restart, build, commit/push or deployment.
+
+## Latest: Batch 7B full-stack checks pass; image gate fails honestly (2026-11-11)
+
+Read [BATCH_7B_REPORT.md](BATCH_7B_REPORT.md), [BATCH_7B_REVIEW_MANIFEST.md](BATCH_7B_REVIEW_MANIFEST.md) and [BATCH_7B_IMAGE_FINDINGS.json](BATCH_7B_IMAGE_FINDINGS.json). Fresh private full-stack API/recovery, backend378/no skips, frontend28/nine Chromium, locks/audits/workflow checks pass. Backend/worker104 HIGH each and frontend one MEDIUM remain; required CI image gate fails. Node announced patch still unpublished at final check. Originals/Step2H/7A preserved; no Git writes, deployment, legacy access or7C. Hosted CI/provider/production readiness is unverified.
+
+## Latest: Batch 7A implemented; hosted CI remains unverified (2026-11-11)
+
+Read [BATCH_7A_REPORT.md](BATCH_7A_REPORT.md) and [CURRENT_STATE.md](CURRENT_STATE.md). Python 3.12 universal/hash-checked locks keep SQLAlchemy 2.0.54 and fix uv's HIGH advisory with 0.13.4. Actions use Node24/full SHA/least privilege, no secrets/uploads/caches/deployments, fresh private synthetic PG/Redis and egress-guarded test runners. Local 354 backend/no skips, 28 frontend units/nine browser flows, TS/lint/build, clean audits, lock/policy/actionlint and static Compose checks pass. Originals and Step 2H resources/evidence remain preserved; legacy backup/credential risks remain open. No Git operations/deployment/7B; hosted CI/full Compose/Alpine/OS and production/provider readiness are not claimed.
+
+## Latest: Step 2H fresh synthetic Docker environment verified (2026-11-11)
+
+Read [SECURITY_RECOVERY_STEP_2H.md](SECURITY_RECOVERY_STEP_2H.md) and [CURRENT_STATE.md](CURRENT_STATE.md). Fresh project `tokoai-syn-2h-ffc8fb8016a3` has private/no-host-port PG16/pgvector and Redis with independent credentials/new volumes, restart=no. Guarded empty-database migration reaches head 0006; synthetic owners/shops have AI paused. Separate application/regression databases avoid public-schema interference. Final 296 Linux/container backend passes, no skips; real Redis/ARQ mock-backed crash recovery and dependency/syntax checks pass. Originals/native/WSL preserved, all five legacy services still stopped, no original-volume access or legacy recovery change. No full application/frontend/provider deployment or Batch 7 work; original backup/security gates persist. Exact identities, private evidence, initial corrected fixture failures and operating limits are in the report.
+
+## Latest: Step 2G classifies legacy as potentially sensitive (2026-11-10)
+
+Read [SECURITY_RECOVERY_STEP_2G.md](SECURITY_RECOVERY_STEP_2G.md). Synthetic-only provenance is unverified despite demo scripts/tests; classify **Potentially sensitive or mixed data**, not disposable. No records/runtime/volume were inspected. Recommend approval for independent fresh synthetic PG16/Redis test setup, preserving legacy offline and its protected-backup/credential obligations. Legacy backup is required before original DB recovery changes, not before new fixture credentials/environment. No fresh setup, credential change, migration or Batch 7 work occurred; Step 2F is latest runtime preservation evidence.
+
+## Latest: Step 2F source sizing complete; helper removed (2026-11-10)
+
+Read [SECURITY_RECOVERY_STEP_2F.md](SECURITY_RECOVERY_STEP_2F.md). Approved source-RO metadata measurement reports about 64 MiB (66,957,312 allocated bytes), 1,338 files/27 directories, no symlinks/detected external filesystem dependencies/errors/metadata changes. Exactly one guarded non-root helper ran after operator confirmation and was removed; originals/native/WSL preserved, all five legacy containers still stopped/restart=no. No file contents/hashes/backup/clone or encryption action occurred. Step 2E planning reserve remains 32 GiB free because of its conservative floor. Next review exact encrypted working-media/private VHD/ext4 preparation, not another sizing approval or an original restart. Unread config dependencies and backup/storage/credential/Batch 7 gates remain.
+
+## Latest: Step 2E storage assessment complete; preparation not performed (2026-11-10)
+
+Read [SECURITY_RECOVERY_STEP_2E.md](SECURITY_RECOVERY_STEP_2E.md). Only unencrypted internal C: and system/recovery partitions are attached; no secure destination identified. Windows Home limits manual BitLocker provisioning. Recommend a dedicated Home-compatible encrypted external SSD with new ext4 VHDX and verified empty WSL/Docker integration, without host encryption or Docker relocation. Next approval is numeric metadata-only RO source sizing; no source access or storage setup occurred. Originals/native/WSL remain preserved; no backup exists and Step 2D conditions/Batch 7 gates remain.
+
+## Latest: Step 2D pre-copy gates failed; no backup exists (2026-11-10)
+
+Read [SECURITY_RECOVERY_STEP_2D.md](SECURITY_RECOVERY_STEP_2D.md). All original containers/volumes and PG image digest remain verified offline, but C:/Docker backing storage is reported unencrypted, no encrypted working destination is established, capacity adequacy is unproven and effective Docker access/exclusivity are incomplete. The user's mandatory stop prevented every source mount/copy/clone/archive/restore. No runtime/security setting changed. Resolve storage/access/control prerequisites; the same-target Step 2D scope is already conditionally approved, while host-wide changes need separate review. Original containment remains intact; credential recovery and Batch 7 remain gated.
+
+## Latest: Step 2C controlled data shutdown completed (2026-11-10)
+
+Read [SECURITY_RECOVERY_STEP_2C.md](SECURITY_RECOVERY_STEP_2C.md). Exact TokoAI PG/Redis are exited 0/restart=no after approved normal Redis final RDB save and PG fast-shutdown checkpoint. No forced termination. Volumes/original containers preserved; no active target volume users/endpoints. Legacy apps, 13 unrelated containers, native PostgreSQL/pgAgent and WSL unchanged. Redis host listeners are absent; native port 5432 remains. No backup/mount/network/credential/migration/deployment or Batch 7 action occurred. Next approval is offline protected copy/clone recovery and verified backup, not restart of the wildcard originals. Earlier running-state sections below are dated pre-shutdown evidence.
+
+## Latest: Step 2B data-service shutdown assessment only (2026-11-10)
+
+Read [SECURITY_RECOVERY_STEP_2B.md](SECURITY_RECOVERY_STEP_2B.md). Exact-container shutdown appears viable: no other active Docker consumer/PG transaction was observed and Redis RDB status was healthy, but both data containers still run/restart=always with one-second stop limits. No runtime, network, volume-access or backup action occurred. Next proposed approval is controlled restart=no/graceful shutdown and verification only. Prefer a later approved offline clone plus exact-image network=none recovery server for backup; never restart the wildcard originals or mount the original concurrently. Preservation checks pass; backup and Batch 7 remain gated.
+
+## Latest: Step 2A targeting conflict; no network protection applied (2026-11-10)
+
+Read [SECURITY_RECOVERY_STEP_2A.md](SECURITY_RECOVERY_STEP_2A.md) and [CURRENT_STATE.md](CURRENT_STATE.md). Elevated read-only firewall inspection now completes, but current native PostgreSQL ownership of both host 5432 listeners differs from the earlier Docker attribution. Shared WSL/HNS filtering remains insufficiently scoped. The explicit conflict stop prevented speculative rules; no runtime/data/network changes or backup occurred. Apps remain stopped/restart=no; data services/volumes/native services are preserved. Backup and Batch 7 remain blocked. Existing same-target backup approval is conditional, not exercised by Step 2A.
+
+## Latest: Step 2 exposure stop; no backup exists (2026-11-10)
+
+Read [SECURITY_RECOVERY_STEP_2.md](SECURITY_RECOVERY_STEP_2.md). Step 1 app containment remains intact, but wildcard PG/Redis bindings plus a broad Public-profile Docker inbound Allow rule on active Public Wi-Fi and the known database credential trigger the user's exposure stop. Effective firewall enumeration is partial due to AccessDenied; actual off-host/Internet reachability was not tested. No backup/storage/manifest/restore environment or network change was made. Administrator-assisted visibility and approval for narrowly scoped restrictions are next; preserve native PostgreSQL/unrelated projects. Backup/rehearsal remains conditionally authorized for the same targets after the gate is cleared. Batch 7 stays stopped.
+
+## Latest: local application containment completed; recovery still gated (2026-11-10)
+
+Read [SECURITY_RECOVERY_PLAN.md](SECURITY_RECOVERY_PLAN.md) and [CURRENT_STATE.md](CURRENT_STATE.md). The user approved only exact-target local containment: legacy backend/worker/frontend are stopped (exit 0) with Docker restart=no. PG/Redis/volumes, 13 unrelated containers and native Windows services are unchanged. No credential/data/migration/deployment/provider or Git mutation beyond those approved runtime controls occurred. DB credentials/network exposure, schema/session gaps and external uncertainty remain. Backup/rotation/recovery/deployment and Batch 7 require separate approval. Earlier exposure assessments below are dated pre-containment evidence.
+
+## Latest: exposure confirmed; Batch 7 remains blocked (2026-11-10)
+
+Read [CREDENTIAL_EXPOSURE_ASSESSMENT.md](CREDENTIAL_EXPOSURE_ASSESSMENT.md), [CURRENT_STATE.md](CURRENT_STATE.md) and the earlier [remediation procedures](GIT_SECURITY_REMEDIATION.md). The local legacy Docker stack is running with persistent volumes and a confirmed active historical DB password/superuser application role. Its images lack current signing/session guards and contain the old simulator; the working-tree fix is intact but not deployed. Catalog metadata shows no Alembic version or session/automation version columns. Public GitHub history exposure is verified; remote/staging/production use and account state remain unknown. Owner-approved containment/rotation/schema review is required before Batch 7. No runtime/data/credential/Git change was made; 62 isolated tests pass.
+
+## Latest: Git security remediation; stop before Batch 7 (2026-11-10)
+
+Read [GIT_SECURITY_REMEDIATION.md](GIT_SECURITY_REMEDIATION.md) and [CURRENT_STATE.md](CURRENT_STATE.md). Branch feature/v7-development preserves checkpoint 2e3cf17. The unsafe simulator fallback is removed in working-tree code with test-only configuration, safe async transport and security regressions. Historical admin/JWT/webhook/default credentials remain exposed in unchanged history; real usage/rotation is unverified, so manual rotation remains required. No real accounts or provider state were changed. Stop after the remediation report; no Batch 7 work, commit/push/merge/deployment/history rewrite without explicit approval.
+
 ## Latest: Batch 6 available work implemented; external release gates remain (2026-11-10)
 
 Read [CURRENT_STATE.md](CURRENT_STATE.md), [BATCH_6_REPORT.md](BATCH_6_REPORT.md), [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md) and [PROVIDER_READINESS.md](PROVIDER_READINESS.md) first. Browser HttpOnly/CSRF sessions, targeted Python CVE fixes, readiness/safe logs/metrics/alerts, guarded backup restore and hardened Compose configuration are implemented. Native architecture and batches 1-5 safeguards remain.

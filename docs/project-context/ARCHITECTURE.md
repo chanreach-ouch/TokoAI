@@ -1,5 +1,35 @@
 # Architecture
 
+## Redis8 CI compatibility decision — 2026-11-13
+
+[Redis remediation report](../development/batch6-redis-remediation.md) and [sanitized identities](../development/batch6-redis-resources.json) supersede the earlier Redis replay blocker. Use verified official8.4.8 only in fresh synthetic/CI fixtures to fix AOF-loading EXEC ACL replay loss. PostgreSQL remains business/durable-event authority; Redis/ARQ notify/process only within current tenant/policy/session guards. Default account stays off/permissionless, hashed named account has explicit commands. Direct redis-server avoids optional module autoload; official built-in VectorSets is reported and denied, pgvector remains retrieval storage. Production adoption is an unapplied proposal pending owner/license/data/capacity/backup approval. No changed business services/schema/provider contracts.
+
+## Migrated Alpine evaluation and Redis replay boundary - 2026-11-13
+
+[Integration report](../development/batch6-integration-adoption.md) verifies existing Alpine candidate against fresh head0006/18-table PostgreSQL and Redis,509 application tests, healthy application workers and full synthetic restore. PG client executables remain outside the minimal musl application: two existing client tests use a reviewed cached glibc runner; full custom dump/restore uses the pinned PG16 service. No duplicate business pipeline, schema/architecture change or production image promotion.
+
+Redis transaction replay fails with restricted-default ACL even though individual writes recover. PostgreSQL events/turns/outbox remain completion authority; Redis notifications/markers cannot authorize repeats. Shared runtime recovery now tests scalar plus transaction/zset persistence. Candidate adoption remains blocked until a verified upstream-safe Redis remedy; no permissive ACL change. Runtime readiness200 verifies current connectivity/schema/media/heartbeat, not durable replay or production acceptance.
+
+## Batch6 candidate evaluation boundary - 2026-11-13
+
+Native FastAPI/Python3.12/SQLAlchemy2.0/PostgreSQL/Redis/ARQ/GenAI and all tenant/session/payment/inventory/outbox/automation safeguards remain unchanged. [Finalization](../development/batch6-finalization.md) evaluates supported Alpine3.24 binary-wheel Python runtime, with clean scans/native checks/181 regressions, without adopting it into production Dockerfiles or Debian-specific CI tooling. Frontend source gains the validated official zlib patch; candidate artifacts are test-only, not deployment approvals.
+
+Fresh `infra_only.py` reuses the existing synthetic ownership/private-directory/stop controls. It intentionally leaves the database empty: readiness and application-worker startup fail closed until reviewed migrations. A pure synthetic ARQ job verifies Redis connectivity independently. Empty-database backup/restore and persistence do not certify the18-table transactional/message-ledger schema. No original records, queues, mounts or network are used. Healthy migrated full-stack recovery and production operations remain separate gates; roadmap Batch7 has not started.
+
+## Overnight tooling boundary - 2026-11-13
+
+Native application/database/messaging architecture and business safeguards are unchanged. Runtime and image-scanning tools now share private-state/current-container ownership checks; state-file IDs never independently authorize a signal or image export. Full-runtime build capacity is30GiB. Scans retain unique private evidence and fail closed on invalid inventories while preserving the existing HIGH/CRITICAL/secret policy. Source targets Node24.22.3's verified official image; no patched image was built or certified. Python base/native compatibility and provider enablement remain separately gated. See [overnight-progress.md](../development/overnight-progress.md).
+
+## Batch 7B runtime validation boundary - 2026-11-11
+
+The native Gemini/FastAPI/SQLAlchemy2.0/PG16-pgvector/Redis-ARQ/Next architecture and head0006/18 model tables are unchanged. A separate shared synthetic Compose harness now verifies complete startup, real API authorization/business controls and graceful persistence recovery on internal/no-host-port resources. Test controls are rejected outside test mode; reviewed migrations remain explicit and never run at application startup. Runtime application images are non-root/read-only with no-new-privileges; optional installer tooling is removed. CI adds an unsuppressed local-image gate, currently failing on backend OS/SBOM findings. This is disposable local evidence, not hosted CI or production/provider deployment. See [BATCH_7B_REPORT.md](BATCH_7B_REPORT.md).
+
+## Batch 7A reproducible validation boundary - 2026-11-11
+
+Native Gemini/FastAPI/async SQLAlchemy/PostgreSQL/pgvector/Redis/ARQ/Next behavior and head0006/18 tables are unchanged. pyproject/uv.lock + hash-checked pip exports pin Python3.12 dependencies and SQLAlchemy2.0.54; npm lock/SRI/pinned runtime remain authoritative. Digest-pinned backend builds copy a locked /opt/venv into the same runtime path, preserving non-root operation and worker/probe commands. No build/startup runs migrations.
+
+The CI-only orchestrator owns fresh Internal=true/no-data-port PostgreSQL16/Redis namespaces, separate migrated-app/regression DBs, synthetic fixture credentials and egress-guarded mocked workers/tests. Real durable/payment/inventory/tenant/session/automation guards remain the application authority. Node24/full-SHA/least-privilege workflows have no production secrets/deployments/uploads/caches. Private Compose overlay preserves the existing startup/recovery job with no external service access. Local verification is distinct from hosted/production readiness; see [BATCH_7A_REPORT.md](BATCH_7A_REPORT.md). Original and Step2H retained data/evidence are outside this boundary and remain untouched.
+
 ## Batch 6 runtime and operations - 2026-11-10
 
 Native Gemini/FastAPI/SQLAlchemy/PostgreSQL/pgvector/Redis/ARQ/Next architecture is preserved. Browser transport now uses HttpOnly Strict host-only cookies plus exact-Origin/session-bound CSRF; Bearer clients/current DB authorization still work. Frontend token context is an opaque view fence, not a credential. Production requires same-site HTTPS topology and Secure __Host cookies. See [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md).

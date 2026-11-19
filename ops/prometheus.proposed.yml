@@ -1,0 +1,26 @@
+# UNAPPLIED: host-local Prometheus; never expose 9090/9093/9100 publicly.
+# Backend remains loopback-only. Operator must install and test both collectors,
+# an authenticated receiver and independent alert routing before acceptance.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+rule_files: [/etc/tokoai/alerts.yml]
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: [127.0.0.1:9093]
+scrape_configs:
+  - job_name: tokoai
+    metrics_path: /internal/metrics
+    scrape_timeout: 14s
+    authorization:
+      type: Bearer
+      credentials_file: /etc/tokoai/secrets/ops_metrics_token
+    static_configs:
+      - targets: [127.0.0.1:8000]
+  - job_name: tokoai-operational
+    # Separate host-local node_exporter textfile collector. No database/key/
+    # customer names in labels. Emit actual observation times and atomic files.
+    scrape_timeout: 5s
+    static_configs:
+      - targets: [127.0.0.1:9100]

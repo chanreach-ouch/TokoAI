@@ -31,6 +31,8 @@ async def lifespan(app):
     from app.core.observability import configure_logging
     configure_logging()
     get_signing_key()
+    from app.core.runtime_config import validate_test_controls
+    validate_test_controls(settings.APP_ENV)
     from app.core.browser_session import validate_session_config
     validate_session_config()
     try:

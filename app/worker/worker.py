@@ -16,6 +16,8 @@ async def startup(ctx):
     configure_logging()
     from app.core.auth import get_signing_key
     get_signing_key()
+    from app.core.runtime_config import validate_test_controls
+    validate_test_controls(settings.APP_ENV)
     async with asyncio.timeout(5):
         if not await database_ready():
             raise RuntimeError("Worker schema is not ready; reviewed migrations are required")

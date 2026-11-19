@@ -1,0 +1,23 @@
+diff --git a/docker-compose.yml b/docker-compose.yml
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -43,8 +43,17 @@
+     stop_grace_period: 60s
+     logging: *logging
+   redis:
+-    image: redis:7.4.12-alpine
+-    command: [redis-server, /etc/redis/redis.conf]
++    image: "${TOKOAI_REDIS_IMAGE:?Set reviewed Redis image reference}"
++    build:
++      context: .
++      dockerfile: docs/development/Dockerfile.redis-zlib.proposed
++    user: "999:1000"
++    entrypoint: [redis-server]
++    command: [/etc/redis/redis.conf, --maxmemory, "${REDIS_MAXMEMORY_BYTES:?Set reviewed Redis maxmemory bytes}"]
++    read_only: true
++    cap_drop: [ALL]
++    security_opt: [no-new-privileges:true]
++    mem_limit: "${REDIS_CONTAINER_MEMORY:?Set reviewed Redis container memory}"
+     configs:
+       - {source: redis_config, target: /etc/redis/redis.conf}
+     secrets: [redis_acl, redis_health_password]

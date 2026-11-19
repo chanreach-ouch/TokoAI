@@ -1,5 +1,7 @@
 # Safe API and infrastructure testing
 
+The pre-Batch-7 [Git security remediation](project-context/GIT_SECURITY_REMEDIATION.md) removes the root simulator's secret fallback and import-time HTTP request. Its CLI is explicit-test-only; routine checks use fixture transports, not a running webhook. Review required manual credential rotation and the stop instruction before any further batch work.
+
 Updated for Batch 6, 2026-11-10. The old unsigned sample-message/provider logging tutorial is retired: it does not match the durable provider-disabled application. Never send live webhooks or use customer/payment data for routine validation. [Operations runbook](project-context/OPERATIONS_RUNBOOK.md) and [development guidelines](project-context/DEVELOPMENT_GUIDELINES.md) contain the supported setup and secrets instructions.
 
 Run `.venv/Scripts/python.exe -m pytest tests/ -v` with fake model/JWT test settings and unreachable application DB/Redis defaults. Opt into integration only with `TOKOAI_TEST_POSTGRES_URL` naming the dedicated loopback `tokoai_payment_test`, `TOKOAI_KEEP_TEST_SCHEMAS=1`, and `TOKOAI_TEST_REDIS_URL` naming disposable loopback DB 15. Backup tests require matching PostgreSQL client tools. Each test uses retained random schemas/known UUID Redis keys; never flush Redis or reset an application database.

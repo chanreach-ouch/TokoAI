@@ -1,123 +1,101 @@
-name: TokoAI CI
+name: TokoAI synthetic CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [main, feature/v7-development]
   pull_request:
-    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: synthetic-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
+  policy-and-locks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # verified v6 / Node 24
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # verified v6 / Node 24
+        with:
+          python-version: '3.12'
+      - name: Install isolated hash-locked tooling
+        run: |
+          python -m venv "$RUNNER_TEMP/ci-tools"
+          "$RUNNER_TEMP/ci-tools/bin/python" -m pip install --only-binary=:all: --require-hashes -r requirements-tools.txt
+          echo "$RUNNER_TEMP/ci-tools/bin" >> "$GITHUB_PATH"
+      - name: Lock, workflow policy and actionlint
+        run: |
+          python scripts/ci/locks.py
+          python scripts/ci/workflow_policy.py
+          python scripts/ci/actionlint.py
+      - name: Audit all locked application and tooling packages
+        run: python scripts/ci/audit.py
+
   test-backend:
     runs-on: ubuntu-24.04
-    services:
-      auth-redis:
-        image: redis:7.4.12-alpine
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-      payment-postgres:
-        image: pgvector/pgvector:pg16
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: ci-payment-tests-only
-          POSTGRES_DB: tokoai_payment_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d tokoai_payment_test"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
+    timeout-minutes: 30
     steps:
-    - uses: actions/checkout@v4
-    
-    - name: Set up Python 3.12
-      uses: actions/setup-python@v5
-      with:
-        python-version: "3.12"
-        cache: 'pip'
-        
-    - name: Install dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y postgresql-client-16
-        python -m pip install pip==26.3
-        pip install -r requirements.txt
-        pip install pytest httpx
-        
-    - name: Run Pytest
-      env:
-        DATABASE_URL: "postgresql+asyncpg://postgres:postgres@localhost:5432/tokoai"
-        REDIS_URL: "redis://localhost:6379/0"
-        GEMINI_API_KEY: "mock_gemini_api_key"
-        JWT_SECRET_KEY: "ci-only-signing-key-not-for-deployment-0123456789"
-        TOKOAI_TEST_REDIS_URL: "redis://127.0.0.1:6379/15"
-        TOKOAI_KEEP_TEST_SCHEMAS: "1"
-        TOKOAI_PG_BIN: "/usr/lib/postgresql/16/bin"
-        TIKTOK_APP_SECRET: "dev_secret_key_123"
-        TIKTOK_ACCESS_TOKEN: "mock_tiktok_access_token"
-        BAKONG_MERCHANT_ID: "tokoai@dev"
-        BAKONG_ACCOUNT_NAME: "TOKOAI STORE"
-        TOKOAI_TEST_POSTGRES_URL: "postgresql+asyncpg://postgres:ci-payment-tests-only@127.0.0.1:5432/tokoai_payment_test"
-      run: |
-        # Set PYTHONPATH so absolute imports work
-        PYTHONPATH=. pytest tests/ -v
-
-    - name: Audit installed backend dependencies
-      run: |
-        python -m venv .audit-tools
-        .audit-tools/bin/python -m pip install pip-audit==2.10.1
-        .audit-tools/bin/pip-audit --strict --path "$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # verified v6 / Node 24
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # verified v6 / Node 24
+        with:
+          python-version: '3.12'
+      - name: Fresh private services, empty migrations, synthetic fixtures and all backend tests
+        # The shared harness creates Internal=true resources without host ports.
+        run: python scripts/ci/synthetic.py
 
   disposable-compose:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-python@v5
-      with:
-        python-version: '3.12'
-    - name: Fresh startup, health, graceful shutdown and persistence recovery
-      run: sh scripts/compose_rehearsal.sh
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # verified v6 / Node 24
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # verified v6 / Node 24
+        with:
+          python-version: '3.12'
+      - name: Fresh isolated Compose startup, readiness and persistence recovery
+        env:
+          APP_ENV: test
+          TOKOAI_SYNTHETIC_ONLY: '1'
+        run: sh scripts/compose_rehearsal.sh --scan
 
   build-frontend:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-24.04, windows-2025]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     steps:
-    - uses: actions/checkout@v4
-    
-    - name: Set up Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version-file: frontend/.nvmrc
-        cache: 'npm'
-        cache-dependency-path: frontend/package-lock.json
-        
-    - name: Install locked dependencies
-      working-directory: ./frontend
-      run: npm ci --include=dev --include=optional --no-audit --no-fund
-    - name: TypeScript
-      working-directory: ./frontend
-      run: npm run typecheck
-    - name: Lint
-      working-directory: ./frontend
-      run: npm run lint
-    - name: Frontend regressions
-      working-directory: ./frontend
-      run: npm test
-    - name: Production build
-      working-directory: ./frontend
-      env:
-        NEXT_TELEMETRY_DISABLED: 1
-      run: npm run build
-    - name: Full dependency security audit
-      working-directory: ./frontend
-      run: npm run audit:security
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # verified v6 / Node 24
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # verified v6 / Node 24
+        with:
+          node-version-file: frontend/.nvmrc
+          package-manager-cache: false
+      - name: Install npm lock without dependency lifecycle scripts
+        working-directory: frontend
+        run: npm ci --ignore-scripts --include=dev --include=optional --no-audit --no-fund
+      - name: Typecheck, lint, unit tests and production build with external Node network denied
+        run: node scripts/ci/frontend.mjs
+      - name: Full frontend dependency audit
+        working-directory: frontend
+        run: npm run audit:security
+      - name: Fixture-only browser checks
+        if: runner.os == 'Linux'
+        run: |
+          TOKOAI_BROWSER_BINARY="$(command -v google-chrome)" node scripts/ci/frontend.mjs --browser
 
+# No deployments, registry login, provider secrets, writable tokens, caches or uploads.

@@ -1,0 +1,31 @@
+# Disposable CI overlay only; never apply it to an existing project.
+services:
+  postgres:
+    restart: "no"
+  redis:
+    restart: "no"
+    user: "999:1000"
+    entrypoint: [redis-server]
+    command: [/etc/redis/redis.conf]
+    read_only: true
+    cap_drop: [ALL]
+  backend:
+    restart: "no"
+    ports: !reset []
+    environment:
+      TOKOAI_SYNTHETIC_ONLY: "1"
+    secrets: [TIKTOK_APP_SECRET]
+  worker:
+    restart: "no"
+    environment:
+      TOKOAI_SYNTHETIC_ONLY: "1"
+    secrets: [TIKTOK_APP_SECRET]
+  frontend:
+    restart: "no"
+    ports: !reset []
+networks:
+  default:
+    internal: true
+secrets:
+  TIKTOK_APP_SECRET:
+    file: "${TOKOAI_SECRETS_DIR}/TIKTOK_APP_SECRET"

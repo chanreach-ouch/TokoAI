@@ -20,6 +20,9 @@ from app.models.seller_persona import SellerPersonaProfile
 from app.config import settings
 from app.agent.prompts import get_system_prompt
 
+if not settings.GEMINI_API_KEY.strip():
+    # An empty key must not fall through to SDK ambient credentials/ADC.
+    raise RuntimeError("GEMINI_API_KEY must be explicitly configured")
 client = genai.Client(api_key=settings.GEMINI_API_KEY, http_options={"api_version": "v1beta"})
 
 async def load_image_part(image_url=None, image_bytes=None, mime_type="image/jpeg", owner_id=None):

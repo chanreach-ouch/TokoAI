@@ -1,5 +1,35 @@
 # Features and status
 
+## Batch 6 one-shot acceptance package — 2026-11-16
+
+[Finalization package](../development/batch6-one-shot-finalization.md), [machine gates](../development/batch6-acceptance.json) and [current sanitized evidence](../development/batch6-verification.json) supersede earlier resume points. Batch6 is **PARTIAL:11 PASS/1 FAIL/15 BLOCKED mandatory gates**; roadmap Batch7 remains unstarted. Baseline feature/v7-development/2e3cf1741342ecc17ffe83466f8a15e8f7ef93ab unchanged; existing dirty work preserved.
+
+Today all five original containers are stopped/restart=no, unlike November13's running-data observation. All112 pre-existing container metadata records, original images/volumes/network and prior volumes/networks preserved. Two older unrelated Docera image IDs became unavailable while replacement Docera images appeared; whole-host image preservation is unverified and no repair/deletion was attempted. Five new inactive parser containers/two tool images/one guard-rejected anonymous volume retained;117 containers/65 images/69 volumes/26 networks. No original data access, credentials/network change, app migration, commit/push/deploy or cleanup. Free40.69→36.94GiB; next10GiB full build would violate30GiB projected reserve.
+
+Current165 focused tests pass/no skips; Nginx syntax and Prometheus config/rules/three fixture groups pass in nonroot/read-only/networknone containers; current/proposed Compose isolation and missing-limit rejection pass. Offline locks/scoped Ruff/pip/workflow/actionlint and100-package Python/full npm audits pass/zero. Existing509 Alpine/519 unique/93 Redis/157 host and28 frontend/nine browser evidence is retained, not rerun;75 application/migration files/requirements/recipe still match the cached Alpine image. New paired musl/glibc/native CI patch is prepared, not built/adopted/hosted.
+
+PG16.15 fixture/client pin remains a FAIL despite newly advertised16.16 image metadata; extension/index/scan/migration/restore validation is pending. Redis MEDIUM/license/capacity/permissions/7→8 compatibility, production runtime adoption, original encrypted roles/media/restore and rotations, effective containment, real TLS/receivers/off-site/PITR/load/hosted CI/rollout remain open. Read the concrete release/recovery/network/credential procedures before action; all proposals are unapplied. Actual controls and provider-disabled/manual-business safeguards remain unchanged.
+
+## Infrastructure follow-up: Redis replay verified, release partial — 2026-11-13
+
+[Redis remediation report](../development/batch6-redis-remediation.md) and [sanitized identities](../development/batch6-redis-resources.json) supersede the earlier Redis replay blocker. CI-only official8.4.8, restricted ACL/core-only startup and mandatory raw/ARQ replay gate are implemented/tested. Application worker/readiness/18-table synthetic restore pass;93 app/2 client/157 overlapping host checks.0 HIGH/CRITICAL/secrets,1 MEDIUM zlib in Redis image. Production Redis/Python adoption, legacy recovery, hosted CI/TLS/alert delivery/off-site/PITR/load and provider contracts remain pending. No product behavior, original data or roadmap Batch7 changes.
+
+## Migrated integration verified; adoption blocked - 2026-11-13
+
+[Latest integration](../development/batch6-integration-adoption.md): fresh head0006/18-table migrations,509 Alpine/two glibc client tests and87 overlapping host checks pass; healthy worker/retries/failure/duplicate controls, full synthetic restore, negative tenant/one-shop checks and restored HTTP200 verified. Existing clean candidate scans and patched Node identity reverified without builds/installs/promotion.
+
+**Failed B6-REDIS-REPLAY:** native Redis transaction and pending ARQ records disappear after clean restart; individual SET recovery passes. Source CI recovery gate strengthened, restrictive ACL unchanged. Batch6 remains PARTIAL/adoption BLOCKED; legacy recovery/containment, TLS/monitoring/retention/PITR/hosted CI remain open. No product behavior/provider enablement, production Dockerfile replacement or roadmap Batch7.
+
+## Batch6 finalization status - 2026-11-13
+
+[Final report](../development/batch6-finalization.md): Node24.22.3 actual runtime, frontend type/lint/28 tests/build/nine Chromium flows and dependency audits verified. Exact isolated Alpine backend/frontend candidates have zero vulnerability/secret findings; native server/Pillow/vector paths and181 application regressions pass.202 overlapping host security/tooling checks pass. Fresh PG/Redis/mock ARQ/empty-schema fail-closed API+worker/empty restore/graceful persistence verified without migrations.
+
+**Partial:** Python production/CI adoption, healthy migrated stack/worker, complete PostgreSQL business tests/18-table restore, actual TLS/alerts/monitoring/off-site/PITR/hosted CI. Legacy wildcard data services/credential/encrypted-backup recovery remain open. No product feature/tenant/payment/provider behavior changed, no candidate promoted, no roadmap Batch7 or deployment.
+
+## Batch 7B validation status - 2026-11-11
+
+Implemented and locally verified: isolated full Docker application startup, current tenant/auth/order/payment/messaging safeguards and graceful PostgreSQL/Redis/private-media persistence recovery. Synthetic-only test bootstrap and production fixture-control rejection have regression coverage.378 backend/28 frontend/nine fixture Chromium checks pass; no product UI feature changed. Required image scanning is implemented but fails on remaining backend/worker HIGH findings; Node's announced security patch and actual hosted CI remain pending. Original legacy data/credentials are not recovered; providers and production operations remain unverified. See [BATCH_7B_REPORT.md](BATCH_7B_REPORT.md).
+
 ## Batch 6 status - 2026-11-10
 
 Implemented/tested: compatible cookie sessions with CSRF/current DB revocation, opaque private-view guards, legacy JWT removal, local-only logout recovery; targeted backend dependency CVE updates (installed audit now zero); safe logs, readiness, restricted aggregate metrics, alert rules and logical backup/disposable restore tooling. Actual PG/vector/Redis/ARQ crash and AOF restart tests pass. Windows and Linux native frontend gates plus nine fixture Chromium flows pass. No interface redesign or operational demo data was introduced.

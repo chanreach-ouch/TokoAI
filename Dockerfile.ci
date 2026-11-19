@@ -1,0 +1,27 @@
+# Built only from scripts/ci/synthetic.py's explicit source allowlist.
+ARG BACKEND_IMAGE=scratch
+FROM pgvector/pgvector@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b AS pgtools
+FROM ${BACKEND_IMAGE} AS synthetic
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends git liblz4-1 libzstd1 \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=pgtools /usr/lib/postgresql/16/bin/pg_dump /usr/local/bin/pg_dump
+COPY --from=pgtools /usr/lib/postgresql/16/bin/pg_restore /usr/local/bin/pg_restore
+COPY --chown=10001:10001 tests ./tests
+COPY --chown=10001:10001 scripts ./scripts
+COPY --chown=10001:10001 ops/alerts.yml ./ops/alerts.yml
+COPY --chown=10001:10001 ops/alerts.test.yml ./ops/alerts.test.yml
+COPY --chown=10001:10001 ops/prometheus.proposed.yml ./ops/prometheus.proposed.yml
+COPY --chown=10001:10001 ops/tls/nginx.conf.template ./ops/tls/nginx.conf.template
+COPY --chown=10001:10001 Dockerfile.backend Dockerfile.ci Dockerfile.frontend ./
+COPY --chown=10001:10001 Dockerfile ./Dockerfile
+COPY --chown=10001:10001 docker-compose.yml compose.ci.yml ./
+COPY --chown=10001:10001 docs/development/*-adoption.patch ./docs/development/
+COPY --chown=10001:10001 docs/development/Dockerfile.redis-zlib.proposed ./docs/development/Dockerfile.redis-zlib.proposed
+COPY --chown=10001:10001 frontend/.nvmrc frontend/package.json frontend/package-lock.json ./frontend/
+COPY --chown=10001:10001 .github/workflows/ci.yml ./.github/workflows/ci.yml
+COPY --chown=10001:10001 simulate_tiktok_chat.py recreate_db.py local_fix_db.py pytest.ini ./
+COPY --chown=10001:10001 scripts/ci/sitecustomize.py ./sitecustomize.py
+ENV TOKOAI_PG_BIN=/usr/local/bin
+USER 10001:10001
+CMD ["python", "scripts/ci/inside.py"]

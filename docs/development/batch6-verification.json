@@ -1,0 +1,1400 @@
+{
+  "schema_version": 1,
+  "evaluated_on": "2026-11-19",
+  "timezone": "Asia/Bangkok",
+  "commit_baseline": "2e3cf1741342ecc17ffe83466f8a15e8f7ef93ab",
+  "branch": "feature/v7-development",
+  "scope": "Current result is latest_execution; retained_prior_verification preserves dated earlier evidence without making it current",
+  "latest_execution": {
+    "evaluated_on": "2026-11-19",
+    "private_evidence_root": ".venv/tokoai-ci-nu6hgpmd",
+    "scope": "Fresh labeled isolated candidates and synthetic databases only; no production adoption",
+    "upstream_receipts": {
+      "path": ".venv/tokoai-ci-nu6hgpmd/upstream-assets.json",
+      "sha256": "0c1352b40a836ed0aa8103352f6a8c845b4a0d7e9ff9afb662784d5e6c8901ce"
+    },
+    "candidates": {
+      "postgres": {
+        "local_image_id": "sha256:ca09e8f9d64114c2eb0a454b6946849f85aacd7abba12849924a698c00fff597",
+        "tag": "tokoai-candidate-b6-da80db59ba39406591982f2186e1296c:postgres.alpine",
+        "recipe": "postgres.alpine",
+        "recipe_sha256": "731343d6846a2a58ddac9bd9e3938cce87573238a4e8aff75d7bccae83afa55a",
+        "build_receipt": ".venv/tokoai-ci-6d_b1n11/candidate-state.json",
+        "minimum_free_bytes": 56523128832,
+        "scan": {
+          "image": "sha256:ca09e8f9d64114c2eb0a454b6946849f85aacd7abba12849924a698c00fff597",
+          "scanner": "0.76.2",
+          "evidence": "C:\\Users\\Chanreach\\Documents\\TokoAI\\.venv\\tokoai-ci-6d_b1n11\\candidate-scan-rifiqkwo",
+          "scanner_image_id": "sha256:90f67665e8cd5b8e5ffa5a073027e29d70db2cf7d1812d0d0792c210d4049ea4",
+          "vulnerabilities": {},
+          "secret_findings": 0,
+          "blocked": false
+        },
+        "scan_summary_sha256": "0ff3d5a555d53190e40056f138fadb1301dac509c4cbc4729e370c014aa0fe4a"
+      },
+      "redis": {
+        "local_image_id": "sha256:cadcd1bab92fad78c8303b8301bdce1452c73ae1f0af9cd9794c253d85957b10",
+        "tag": "tokoai-candidate-b6-5d944a60d6ac47b99aaad3c5784f0db4:redis.zlib",
+        "recipe": "redis.zlib",
+        "recipe_sha256": "d9d7320dc5e545da1251e39005b6e11b1a2d361d03a31b044434b52c8e488c90",
+        "build_receipt": ".venv/tokoai-ci-d_6ttu47/candidate-state.json",
+        "minimum_free_bytes": 53830127616,
+        "scan": {
+          "image": "sha256:cadcd1bab92fad78c8303b8301bdce1452c73ae1f0af9cd9794c253d85957b10",
+          "scanner": "0.76.2",
+          "evidence": "C:\\Users\\Chanreach\\Documents\\TokoAI\\.venv\\tokoai-ci-d_6ttu47\\candidate-scan-wvpyurd_",
+          "scanner_image_id": "sha256:604d42422bbe0be37ba9c5677cd7d79309e8a12dd02aa9e3b20c34c7ba4e9da4",
+          "vulnerabilities": {},
+          "secret_findings": 0,
+          "blocked": false
+        },
+        "scan_summary_sha256": "898e90c4cce8dda8027edb28c84ab5674251ad08c0549212e4b92c6b7e29389e"
+      },
+      "backend": {
+        "local_image_id": "sha256:3bb3fa47cd1adb17138e06b7fce6789653773975dfa150379d16c90de89fa009",
+        "tag": "tokoai-candidate-b6-f7bf7d5f5cc840ab962fed12a5a83c69:backend.alpine",
+        "recipe": "backend.alpine",
+        "recipe_sha256": "d348e31603ae8426409a2d028dacc38f4d368e4d0415f4a41c03249ed8654f04",
+        "build_receipt": ".venv/tokoai-ci-741ojau8/candidate-state.json",
+        "minimum_free_bytes": 53058113536,
+        "scan": {
+          "image": "sha256:3bb3fa47cd1adb17138e06b7fce6789653773975dfa150379d16c90de89fa009",
+          "scanner": "0.76.2",
+          "evidence": "C:\\Users\\Chanreach\\Documents\\TokoAI\\.venv\\tokoai-ci-741ojau8\\candidate-scan-1goekdym",
+          "scanner_image_id": "sha256:9786f16d53ec7e60c150b61eaca905308f3386a929d7427997a24df0e6de40bd",
+          "vulnerabilities": {},
+          "secret_findings": 0,
+          "blocked": false
+        },
+        "scan_summary_sha256": "bbce0d41ce9333a2b990e04111ca47fd12f245cc1820510118a216672b9e1c33"
+      }
+    },
+    "ci_build": {
+      "run": "3ba8a7c7f17c4ed486851f1a032c705c",
+      "root": "C:\\Users\\Chanreach\\Documents\\TokoAI\\.venv\\tokoai-ci-nu6hgpmd",
+      "backend": "sha256:3bb3fa47cd1adb17138e06b7fce6789653773975dfa150379d16c90de89fa009",
+      "postgres": "sha256:ca09e8f9d64114c2eb0a454b6946849f85aacd7abba12849924a698c00fff597",
+      "free_before": 51501105152,
+      "production_adopted": false,
+      "images": {
+        "tests": "sha256:d6caf66cc13bc7d668e05a29145212ea215d6f7467dd67f5cb3a0586cd5a3517",
+        "clients": "sha256:3bb26645d1f7c1b26f53b39b6b34c822b0e22b21a5701baa6dcc18aa581a15f5"
+      },
+      "git_package_transport": "Offline public APK files; image apk signature checks with existing official keys; no untrusted flags",
+      "proposed_dockerfile_sha256": "8a24e6ac0b434bf288d37017281c81aa98bb2d20c56ac81e0f9b48d0d56e3efd",
+      "executed_dockerfile_sha256": "7fcb23108d0f7177ecef774f1d9998ddd4d116ddc58c607f4d181ffbbaca3412",
+      "apk_receipts_sha256": "2f23b11a48d473abd3383b975a92e65662f2df102d6376d89a4755ca75c16dbc",
+      "tests": {
+        "exit": 0,
+        "minimum_free": 51467993088
+      },
+      "clients": {
+        "exit": 0,
+        "minimum_free": 51424403456
+      },
+      "post_build_apk_source_hashes_verified": 12
+    },
+    "ci_client_scan": {
+      "image": "sha256:3bb26645d1f7c1b26f53b39b6b34c822b0e22b21a5701baa6dcc18aa581a15f5",
+      "scanner": "0.76.2",
+      "scanner_image_id": "sha256:15f564e9f2c217049aeee81c9ea3058c4e1d6d3cdc072d7c71cc1fb0aa48ad41",
+      "vulnerabilities": {},
+      "secret_findings": 0,
+      "blocked": false
+    },
+    "focused_pytest": {
+      "exit": 0,
+      "counts": {
+        "tests": 126,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selection": [
+        "service_candidates",
+        "integration_evaluation",
+        "redis_policy",
+        "image_scan_safety",
+        "adoption_proposals",
+        "ci_security"
+      ]
+    },
+    "scoped_ruff": "PASS using existing standalone Python Ruff; project venv has no Ruff",
+    "combined_integration_root": ".venv/tokoai-ci-3nn91tyr",
+    "combined_integration_phases": {
+      "initialize": {
+        "path": ".venv/tokoai-ci-3nn91tyr/initialize-9fdf2d8ace454f9ab6c48a55b0773c8e/initialize-summary.json",
+        "sha256": "f7ac074f1d2c2faca6f1b5233e8ad2b9e7388935f6025f6f258ca20bf53bb061",
+        "result": {
+          "head": "20261109_0006",
+          "tables": 18,
+          "synthetic_owners": 2,
+          "synthetic_shops": 2,
+          "ai_paused": true,
+          "initial_regression_public_empty": true,
+          "external_python_network_denied": true,
+          "seconds": 61.313
+        }
+      },
+      "database-runtime": {
+        "path": ".venv/tokoai-ci-3nn91tyr/database-runtime-198616889c444229a44e32d4ce7ca2b4/database-runtime-summary.json",
+        "sha256": "9b5ec33e0069302f8cfaf55fa9cac74c0ef181cb3a0bb51f47e32477754a930d",
+        "result": {
+          "server_version": "16.16",
+          "extensions": {
+            "plpgsql": "1.0",
+            "vector": "0.8.7"
+          },
+          "migration_head": "20261109_0006",
+          "hnsw_index_used": true,
+          "tenant_filter_applied": true,
+          "vector_ranking_correct": true,
+          "hnsw_plan_forced_for_small_fixture": true,
+          "fresh_synthetic_reindex_passed": true,
+          "synthetic_vectors_rolled_back": true,
+          "composite_type_mismatch_setting": [
+            {
+              "name": "composite_type_mismatch",
+              "setting": "error",
+              "source": "default"
+            }
+          ],
+          "seconds": 2.142
+        }
+      },
+      "alpine-tests": {
+        "path": ".venv/tokoai-ci-3nn91tyr/alpine-tests-423b4fb12b834c36aac904527bdcaf55/tests-summary.json",
+        "sha256": "d07957f749228d538d6e399a35b420813d0362bb22f21442518b8a535622a736",
+        "result": {
+          "tests": 655,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "exit_code": 0,
+          "selection": "full",
+          "seconds": 368.62
+        }
+      },
+      "worker-before": {
+        "path": ".venv/tokoai-ci-3nn91tyr/worker-before-27ad3d8344ee4d72a8f56e45096fe29c/worker-summary.json",
+        "sha256": "55a0a79a6893bfea3ba4ee5c30cf31b79bc592e46710878a2a00c16e9da6e570",
+        "result": {
+          "application_worker_startup": true,
+          "valid_tenant_lane_processed": true,
+          "harmless_job_completed": true,
+          "retry_verified": true,
+          "expected_failure_recorded": true,
+          "duplicate_rejected": true,
+          "readiness": {
+            "database": true,
+            "redis": true,
+            "media": true,
+            "worker": true
+          },
+          "http_readiness": 200,
+          "redis_restart_pending_job_recovered": false,
+          "seconds": 7.532
+        }
+      },
+      "worker-recovered": {
+        "path": ".venv/tokoai-ci-3nn91tyr/worker-recovered-346064005c664d188f6fece52a1bcb3d/worker-recovered-summary.json",
+        "sha256": "85fbd6e4872a918095e12cb697bdc4410d5f9e4af45f195df38f77fbbf733df0",
+        "result": {
+          "application_worker_startup": true,
+          "valid_tenant_lane_processed": true,
+          "harmless_job_completed": true,
+          "retry_verified": true,
+          "expected_failure_recorded": true,
+          "duplicate_rejected": true,
+          "readiness": {
+            "database": true,
+            "redis": true,
+            "media": true,
+            "worker": true
+          },
+          "http_readiness": 200,
+          "redis_restart_pending_job_recovered": true,
+          "seconds": 7.072
+        }
+      },
+      "fixture": {
+        "path": ".venv/tokoai-ci-3nn91tyr/fixture-2b541811a2534cf8903cd54fbe3aeb45/fixture-summary.json",
+        "sha256": "f4c816346fc9cd30a32e06afbe8ab47cf73361cda144b75f1a08b4d285aa5505",
+        "result": {
+          "head": "20261109_0006",
+          "table_counts": {
+            "cod_collections": 0,
+            "conversations": 1,
+            "customers": 1,
+            "delivery_attempts": 0,
+            "faqs": 0,
+            "fulfillment_actions": 0,
+            "inbound_events": 0,
+            "inbound_turns": 0,
+            "messages": 0,
+            "orders": 1,
+            "outbound_messages": 0,
+            "payment_transactions": 0,
+            "products": 1,
+            "seller_persona_profiles": 0,
+            "sellers": 2,
+            "shipments": 0,
+            "shops": 2,
+            "users": 1
+          },
+          "pending_cod": 1,
+          "remaining_stock": 4,
+          "tenant_links_valid": true,
+          "owners_paused": true,
+          "seconds": 3.144
+        }
+      },
+      "restore": {
+        "path": ".venv/tokoai-ci-3nn91tyr/restore-d300e00ef88e41cc9685f5a93be73d92/restore-summary.json",
+        "sha256": "ff238a1444c1f3c058cfe75c23e31460cfbace6ebd2d0c1861dd4e83b60b3d67",
+        "result": {
+          "schema_tables": 18,
+          "head": "20261109_0006",
+          "catalog_and_counts_match": true,
+          "tenant_links_valid": true,
+          "pending_cod_unsettled": true,
+          "restored_database_ready": true,
+          "negative_tenant_fk_and_one_shop_checks": true,
+          "restored_worker_and_http_readiness": 200,
+          "pitr_verified": false,
+          "seconds": 7.871
+        }
+      },
+      "client-tests": {
+        "path": ".venv/tokoai-ci-3nn91tyr/client-tests-ef646dd674774d97919779a073679c6e/client-tests-summary.json",
+        "sha256": "1512b317b770b298aa46e2f02794f73fef6f0d5967d046047690c6635c37f062",
+        "result": {
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "exit_code": 0,
+          "selection": "clients",
+          "client_versions": {
+            "pg_dump": "pg_dump (PostgreSQL) 16.16",
+            "pg_restore": "pg_restore (PostgreSQL) 16.16"
+          },
+          "seconds": 14.352
+        }
+      }
+    },
+    "redis_replay": {
+      "phase": "after",
+      "anonymous_denied": true,
+      "service_admin_commands_denied": true,
+      "default_auth_rejected": true,
+      "redis_version": "8.4.8",
+      "aof_enabled": true,
+      "default_off_no_permissions": true,
+      "loaded_modules": [
+        "vectorset"
+      ],
+      "external_modules_loaded": [],
+      "standalone_survived": true,
+      "transaction_survived": true,
+      "transaction_ttl": 3594,
+      "pending_job_survived": true,
+      "pending_executed_once": true,
+      "duplicate_rejected": true,
+      "retry_verified": true,
+      "blocked": false
+    },
+    "redis_replay_root": ".venv/tokoai-ci-fxy0smic",
+    "compiled_credential_tests": {
+      "image": "sha256:3bb3fa47cd1adb17138e06b7fce6789653773975dfa150379d16c90de89fa009",
+      "current_source_overlay": false,
+      "compiled_image_contains_current_source": true,
+      "exit": 0,
+      "counts": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "container": "4fa1ccce72143b03665129d84a15772565ac765b2cc28c59891636c1e8ac0148",
+      "source_sha256": {
+        "app/config.py": "c85147dfafce32b0ffe50847de4342c2ca94a9cface220479e84579a8ede10d4",
+        "app/agent/rag.py": "dc4b16018955c85d38587422cabaa0ecba7ef6e5f6e2b1de4f8f1533445c44fc",
+        "tests/test_model_credentials.py": "789953d9e60d97e52dedc1addc1cad464dc31cc1aae24801e63966b2c9a3e401"
+      }
+    },
+    "affected_export_safety_tests": {
+      "exit": 0,
+      "counts": {
+        "tests": 55,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selection": [
+        "integration_evaluation",
+        "service_candidates"
+      ]
+    },
+    "compose": {
+      "current": {
+        "render_exit": 0,
+        "isolation_policy_passed": true,
+        "services": [
+          "backend",
+          "frontend",
+          "postgres",
+          "redis",
+          "worker"
+        ],
+        "started": false
+      },
+      "proposed": {
+        "render_exit": 0,
+        "isolation_policy_passed": true,
+        "services": [
+          "backend",
+          "frontend",
+          "postgres",
+          "redis",
+          "worker"
+        ],
+        "started": false,
+        "missing_production_limits_refused": true
+      }
+    },
+    "adoption_manifest_sha256": "981d4e94b63266253daf61b956e8bb35d9da5d9103c9043cee476737f602bf6a",
+    "preservation": {
+      "observed_utc": "2026-11-18T19:15:18.693425+00:00",
+      "protected_original_records_unchanged": true,
+      "original_volumes_unchanged": true,
+      "original_network_unchanged": true,
+      "originals_stopped_restart_no": true,
+      "original_data_accessed": false,
+      "new_owned_containers": [
+        {
+          "id": "0b6f1e60a8f7804aadbe10380b744606642140887959200200e351636ca5fa3a",
+          "name": "/tokoai-b6-integration-3a8f603350c54a048c1f1973dde38b5a-runner-1",
+          "image": "sha256:3bb26645d1f7c1b26f53b39b6b34c822b0e22b21a5701baa6dcc18aa581a15f5",
+          "run": "3a8f603350c54a048c1f1973dde38b5a",
+          "running": false,
+          "restart": "no"
+        },
+        {
+          "id": "8aca7cdcb8d56e0ede4dbbdf297df1fd02bf088440e458fbdc104900c0b74c60",
+          "name": "/tokoai-b6-integration-3a8f603350c54a048c1f1973dde38b5a-runner-0",
+          "image": "sha256:d6caf66cc13bc7d668e05a29145212ea215d6f7467dd67f5cb3a0586cd5a3517",
+          "run": "3a8f603350c54a048c1f1973dde38b5a",
+          "running": false,
+          "restart": "no"
+        },
+        {
+          "id": "3759558a2ea0871c28a9963f1f8c22cb8384af5d675d4ce4e2f2fde4a4a6eeb6",
+          "name": "/tokoai-b6-integration-3a8f603350c54a048c1f1973dde38b5a-redis-0",
+          "image": "sha256:cadcd1bab92fad78c8303b8301bdce1452c73ae1f0af9cd9794c253d85957b10",
+          "run": "3a8f603350c54a048c1f1973dde38b5a",
+          "running": false,
+          "restart": "no"
+        },
+        {
+          "id": "8f07087b9e92d105283033153ecd5291e1a8be512ed0d3dca66636ef0761c3bf",
+          "name": "/tokoai-b6-integration-3a8f603350c54a048c1f1973dde38b5a-postgres-0",
+          "image": "sha256:ca09e8f9d64114c2eb0a454b6946849f85aacd7abba12849924a698c00fff597",
+          "run": "3a8f603350c54a048c1f1973dde38b5a",
+          "running": false,
+          "restart": "no"
+        },
+        {
+          "id": "4fa1ccce72143b03665129d84a15772565ac765b2cc28c59891636c1e8ac0148",
+          "name": "/tokoai-b6-credentials-05eb1692b0f24953b0f1d6419b5cafe3",
+          "image": "sha256:3bb3fa47cd1adb17138e06b7fce6789653773975dfa150379d16c90de89fa009",
+          "run": "05eb1692b0f24953b0f1d6419b5cafe3",
+          "running": false,
+          "restart": "no"
+        },
+        {
+          "id": "c08e2e05ff81ed4cb5a450300332d0818fcd7d06b132b5cde716dcf1954e6d3f",
+          "name": "/tokoai-b6-integration-69aa2fc5d6a34701b3fe3d1467e08efc-runner-0",
+          "image": "sha256:3bb3fa47cd1adb17138e06b7fce6789653773975dfa150379d16c90de89fa009",
+          "run": "69aa2fc5d6a34701b3fe3d1467e08efc",
+          "running": false,
+          "restart": "no"
+        },
+        {
+          "id": "e2b65ee9b40f07d680ea04202dea6471c5ec115a0b1e2081c8f67c6ebac81059",
+          "name": "/tokoai-b6-integration-69aa2fc5d6a34701b3fe3d1467e08efc-redis-0",
+          "image": "sha256:cadcd1bab92fad78c8303b8301bdce1452c73ae1f0af9cd9794c253d85957b10",
+          "run": "69aa2fc5d6a34701b3fe3d1467e08efc",
+          "running": false,
+          "restart": "no"
+        },
+        {
+          "id": "a1a5595996e154a81afa03c9f121d72cf8b6d030ef534787733761220d84fcdf",
+          "name": "/tokoai-b6-integration-69aa2fc5d6a34701b3fe3d1467e08efc-postgres-0",
+          "image": "sha256:ca09e8f9d64114c2eb0a454b6946849f85aacd7abba12849924a698c00fff597",
+          "run": "69aa2fc5d6a34701b3fe3d1467e08efc",
+          "running": false,
+          "restart": "no"
+        },
+        {
+          "id": "ab9ddb33743b209bd3cf1c444a3657455b35035b1a85bad626c8de7a5247a907",
+          "name": "/tokoai-b6-redis-3b7ae9da01514c4dbfd06e727e026b82-after",
+          "image": "sha256:3bb3fa47cd1adb17138e06b7fce6789653773975dfa150379d16c90de89fa009",
+          "run": "3b7ae9da01514c4dbfd06e727e026b82",
+          "running": false,
+          "restart": "no"
+        },
+        {
+          "id": "8517923e2bc85411f65437289c02a5988f33f9e502c0c50b20de91a63922c7a8",
+          "name": "/tokoai-b6-redis-3b7ae9da01514c4dbfd06e727e026b82-before",
+          "image": "sha256:3bb3fa47cd1adb17138e06b7fce6789653773975dfa150379d16c90de89fa009",
+          "run": "3b7ae9da01514c4dbfd06e727e026b82",
+          "running": false,
+          "restart": "no"
+        },
+        {
+          "id": "d3e42be4c10c9b5aa99d3666666820e94beca037acadb99b0a3c5e3c19d32c09",
+          "name": "/tokoai-b6-redis-3b7ae9da01514c4dbfd06e727e026b82-redis",
+          "image": "sha256:cadcd1bab92fad78c8303b8301bdce1452c73ae1f0af9cd9794c253d85957b10",
+          "run": "3b7ae9da01514c4dbfd06e727e026b82",
+          "running": false,
+          "restart": "no"
+        },
+        {
+          "id": "302cadab8ef69e0a2f9d0a3385db8279b93afb39673fb6c6497ecda985350d1f",
+          "name": "/tokoai-b6-pg-native-457788fa25ef4c35b39b25afc9b1e793",
+          "image": "sha256:ca09e8f9d64114c2eb0a454b6946849f85aacd7abba12849924a698c00fff597",
+          "run": "457788fa25ef4c35b39b25afc9b1e793",
+          "running": false,
+          "restart": "no"
+        },
+        {
+          "id": "e9a64d62ecb51e5d220bd18b8b91d5ab3aedd6a940b6710ab0c2acf3ac77fca9",
+          "name": "/tokoai-b6-pg-native-8fa1b27363684d66a12951adc2c21d8d",
+          "image": "sha256:ca09e8f9d64114c2eb0a454b6946849f85aacd7abba12849924a698c00fff597",
+          "run": "8fa1b27363684d66a12951adc2c21d8d",
+          "running": false,
+          "restart": "no"
+        }
+      ],
+      "free_before_bytes": 57448288256,
+      "free_after_bytes": 50424365056,
+      "reserve_bytes": 32212254720,
+      "head": "2e3cf1741342ecc17ffe83466f8a15e8f7ef93ab",
+      "branch": "feature/v7-development",
+      "dirty_entries": 149,
+      "source_changed_this_session": [
+        "Dockerfile.ci",
+        "docs/development/Dockerfile.redis-zlib.proposed",
+        "docs/development/batch6-acceptance.json",
+        "docs/development/batch6-adoption-manifest.json",
+        "docs/development/batch6-controlled-adoption.md",
+        "docs/development/batch6-one-shot-finalization.md",
+        "docs/development/batch6-overnight-report.md",
+        "docs/development/batch6-verification.json",
+        "docs/development/ci-alpine-adoption.patch",
+        "docs/development/postgres-production-adoption.patch",
+        "docs/development/redis-production-adoption.patch",
+        "docs/project-context/CURRENT_STATE.md",
+        "scripts/ci/candidate_build.py",
+        "scripts/ci/candidate_scan.py",
+        "scripts/ci/candidates/Dockerfile.postgres.alpine",
+        "scripts/ci/integration.py",
+        "scripts/ci/redis_replay.py",
+        "scripts/ci/synthetic.py",
+        "scripts/ops/adoption_review.py",
+        "tests/test_adoption_proposals.py",
+        "tests/test_ci_security.py",
+        "tests/test_integration_evaluation.py",
+        "tests/test_service_candidates.py"
+      ],
+      "no_existing_source_paths_removed": true,
+      "unrelated_resources_preservation_claimed": false
+    },
+    "disk_budgets_gib": {
+      "postgres": 12.25,
+      "backend": 8.25,
+      "redis": 4.25,
+      "paired_ci": 6,
+      "combined_integration": 5
+    },
+    "failed_attempts_retained": [
+      "Standalone ldd(vector.so) probe was invalid outside the PostgreSQL process; corrected executable probe and actual SQL provide the result.",
+      "Host global interpreter lacked ARQ and had unrelated dependency conflicts; corrected project-interpreter fixture run passes126.",
+      "First CI build used a raw image ID as FROM; BuildKit tried a registry lookup. Retry verifies local tags against exact IDs.",
+      "Online Git installation exceeded900seconds; only its exact orphaned buildx CLI was terminated, engine record confirmedError. Offline APK transport retains normal image signature verification; proposed online transport/hosted CI remains unverified.",
+      "Two synthetic preflight refusals came from omitted nonsecret Windows ProgramFiles plugin-discovery variables; no resources were allocated. Corrected wrapper passes.",
+      "First clean-data evaluation passed126 PG cases and worker recovery; archive export via Docker cp failed on tmpfs after actual dump/restore. Replaced with a64MiB-bounded, exclusive-create exec stream; seven focused safety cases pass and all failed resources remain retained.",
+      "A duplicate Git worktree guard removal was rejected by automatic review; original guards were restored and retained. No control relaxation was needed."
+    ],
+    "retained_not_rerun": [
+      "Unchanged frontend28 unit/nine fixture browser checks and type/lint/build",
+      "Unchanged Python/npm lock/audit and actionlint evidence"
+    ],
+    "deployment_authorized": false,
+    "deployment_performed": false,
+    "original_data_accessed": false,
+    "providers_enabled": false,
+    "roadmap_batch7_started": false,
+    "retained_new_volumes": [
+      "tokoai-b6-redis-3b7ae9da01514c4dbfd06e727e026b82-data",
+      "tokoai-b6-integration-69aa2fc5d6a34701b3fe3d1467e08efc-pg",
+      "tokoai-b6-integration-69aa2fc5d6a34701b3fe3d1467e08efc-redis",
+      "tokoai-b6-integration-3a8f603350c54a048c1f1973dde38b5a-pg",
+      "tokoai-b6-integration-3a8f603350c54a048c1f1973dde38b5a-redis"
+    ],
+    "retained_new_internal_networks": [
+      "d8ed582f0c16a3e93a8eb8d1c9d49847e7af9190f005450c7aa3b0f28cc3b94d",
+      "13794cc340c4384a0997e866d80c761b1a19647d77e6365834d921b6465fa42d"
+    ],
+    "all_new_own_test_containers_inactive": true,
+    "blocked_gate_review": {
+      "B6-04": {
+        "remaining_blocker": "Owner has not selected/approved applicable Redis8 SaaS licensing and bundled obligations.",
+        "required_approval": "Owner/license review",
+        "next_action": "Record deployment-specific license choice and notices/source obligations."
+      },
+      "B6-06": {
+        "remaining_blocker": "Production workload/capacity, target volume/secret permissions and independent-copy compatibility/rollback from originalRedis7.4.7 remain unverified; new8.4.8 synthetic replay does not establish these.",
+        "required_approval": "Approved synthetic capacity envelope; separate protected original recovery",
+        "next_action": "Measure aggregate capacity and test independent compatibility/rollback copies after recovery approval."
+      },
+      "B6-10": {
+        "remaining_blocker": "Clean candidate images and local paired CI are verified, but production adoption remains unapplied. Exact target runtime references, fresh-volume/secret permissions, capacity/licensing and rollback need approval and real verification.",
+        "required_approval": "Exact adoption/production approvals; sufficient isolated capacity",
+        "next_action": "Review the four hashed unapplied patches and exact candidate receipts; approve a named isolated target and operational prerequisites before any production adoption."
+      },
+      "B6-13": {
+        "remaining_blocker": "No verified encrypted working destination, approved source access or original-data backup/restore/media proof.",
+        "required_approval": "Exact maintenance/storage/key/RO clone/backup/restore/media approval",
+        "next_action": "Execute the protected recovery procedure only after its gates pass."
+      },
+      "B6-14": {
+        "remaining_blocker": "Originals are stopped, but effective approved deployment containment/connectivity and external reachability are unverified.",
+        "required_approval": "Exact topology/targeted network change and external-test approval",
+        "next_action": "Reattribute listeners and forwarding; apply only reviewed scoped containment; verify approved consumers."
+      },
+      "B6-15": {
+        "remaining_blocker": "Local Gemini default/implicit SDK fallback is fixed and tested, but exposed historical credentials/session material still require real environment/account/provider rotation. Remote use remains unverified.",
+        "required_approval": "Environment/account/provider-specific rotation approval",
+        "next_action": "After protected original recovery, approve exact real credential/account resets and session invalidation. Build the changed source before approved deployment; source removal is not rotation."
+      },
+      "B6-16": {
+        "remaining_blocker": "History exposure classification, rotations, all-ref/remote review and publication approval remain open.",
+        "required_approval": "Exact Git/history/publication approval",
+        "next_action": "Review protected independent clone/rotation evidence and exact proposed file/ref set; do not push this branch automatically."
+      },
+      "B6-17": {
+        "remaining_blocker": "No approved deployment DNS/certificate/renewal or actual secure browser session flow.",
+        "required_approval": "Domain/ingress/secret/certificate deployment approval",
+        "next_action": "Deploy reviewed TLS configuration on the approved target and verify HTTPS/cookies/CSRF/expiry/renewal."
+      },
+      "B6-18": {
+        "remaining_blocker": "Parser/fixture checks pass; real collectors, per-worker/DB coverage, receiver delivery and on-call acceptance remain unverified.",
+        "required_approval": "Monitoring topology/credential/receiver/on-call approval",
+        "next_action": "Provision private telemetry and exercise failure, notification and resolution with real receivers."
+      },
+      "B6-19": {
+        "remaining_blocker": "No approved/proven encrypted remote retention, immutable off-site copy or key recovery.",
+        "required_approval": "Exact protected storage/account/key/retention approval",
+        "next_action": "Verify encrypted transfer, independent key recovery, retention and isolated restore."
+      },
+      "B6-20": {
+        "remaining_blocker": "No commissioned WAL/PITR or timed original-data DR against approved RPO/RTO.",
+        "required_approval": "Recovery objectives/storage/WAL/DR approval",
+        "next_action": "Test WAL continuity and timed isolated recovery with business-effect reconciliation."
+      },
+      "B6-25": {
+        "remaining_blocker": "No authorized publication or actual hosted Actions result for the reviewed source.",
+        "required_approval": "Rotation/publication/commit/push/hosted-run approval",
+        "next_action": "Review exact source set and exposure first, then execute and inspect actual hosted gates."
+      },
+      "B6-26": {
+        "remaining_blocker": "No agreed merchant workload/SLO, production-like capacity or measured outage/drain/load evidence.",
+        "required_approval": "Workload/SLO/budget/isolated infrastructure approval",
+        "next_action": "Agree merchant workload/SLO and an isolated capacity target, then execute the bounded measured aggregate load/outage/drain plan."
+      },
+      "B6-27": {
+        "remaining_blocker": "No approved real deployment or environment-specific rollback rehearsal.",
+        "required_approval": "Exact environment/image/config/migration/deployment approval",
+        "next_action": "Complete all prerequisite evidence and submit the concrete rollout/rollback package for owner review."
+      }
+    }
+  },
+  "retained_prior_verification": {
+    "schema_version": 1,
+    "evaluated_on": "2026-11-16",
+    "timezone": "Asia/Bangkok",
+    "commit_baseline": "2e3cf1741342ecc17ffe83466f8a15e8f7ef93ab",
+    "branch": "feature/v7-development",
+    "scope": "Source/adoption preparation and synthetic-only verification; no production acceptance",
+    "focused_pytest": {
+      "tests": 165,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "retained_application_evidence_rerun": false,
+    "tool_checks": {
+      "syntax_files": 7,
+      "ruff": 0,
+      "pip-check": 0,
+      "locks": 0,
+      "workflow": 0,
+      "actionlint": 0,
+      "python-audit": 0,
+      "npm-audit": 0,
+      "proposal-copy": 0
+    },
+    "python_audit": {
+      "distributions": 100,
+      "vulnerabilities": 0
+    },
+    "npm_audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "compose": {
+      "current": {
+        "render_exit": 0,
+        "isolation_policy_passed": true,
+        "services": [
+          "backend",
+          "frontend",
+          "postgres",
+          "redis",
+          "worker"
+        ],
+        "started": false
+      },
+      "proposed": {
+        "render_exit": 0,
+        "isolation_policy_passed": true,
+        "services": [
+          "backend",
+          "frontend",
+          "postgres",
+          "redis",
+          "worker"
+        ],
+        "started": false,
+        "missing_production_limits_refused": true
+      }
+    },
+    "config_parsers": {
+      "nginx": {
+        "cli_exit": 0,
+        "container_exit": 0,
+        "running": false
+      },
+      "prom-config": {
+        "cli_exit": 0,
+        "container_exit": 0,
+        "running": false
+      },
+      "prom-rules": {
+        "cli_exit": 0,
+        "container_exit": 0,
+        "running": false
+      },
+      "prom-tests": {
+        "cli_exit": 0,
+        "container_exit": 0,
+        "running": false
+      }
+    },
+    "config_parser_images": {
+      "nginx": {
+        "source_tag": "library/nginx:stable-alpine",
+        "image": "library/nginx@sha256:bb8f722b4be005fcd7827816a136ab779fd40185d85b5171be915cc7fc0575c7",
+        "local_id": "sha256:bb8f722b4be005fcd7827816a136ab779fd40185d85b5171be915cc7fc0575c7",
+        "size": 92675015
+      },
+      "promtool": {
+        "source_tag": "prom/prometheus:v3.16.0",
+        "image": "prom/prometheus@sha256:89c1a644817e9ad70fa2af76c84898e327c1de7063735f962e8313b1e28672c3",
+        "local_id": "sha256:89c1a644817e9ad70fa2af76c84898e327c1de7063735f962e8313b1e28672c3",
+        "size": 389354260
+      }
+    },
+    "candidate_provenance": {
+      "image": "sha256:029f88e1a2d44f5c5f9c4e14688dfbd21483267a5444116ccc430a93dfbbb4c1",
+      "candidate_source_files_match": 75,
+      "hash_locked_requirements_match": true,
+      "recipe_hash_matches": true,
+      "unchanged_retained_scan_summaries": [
+        {
+          "scanner_image_id": "sha256:87f8738e56fd869e11d5c77cb819df42d4979e77ae648918a4733f892a100dd9",
+          "vulnerabilities": {},
+          "secret_findings": 0,
+          "blocked": false
+        }
+      ],
+      "new_image_scan_executed": false,
+      "current_application_source_matches": false,
+      "changed_since_retained_match": [
+        "app/config.py",
+        "app/agent/rag.py"
+      ],
+      "previous_75_file_match_is_historical": true,
+      "new_compiled_image_required": true
+    },
+    "public_upstream_metadata": {
+      "latest_node24": {
+        "version": "v24.22.3",
+        "date": "2026-11-10",
+        "files": [
+          "aix-ppc64",
+          "headers",
+          "linux-arm64",
+          "linux-ppc64le",
+          "linux-s390x",
+          "linux-x64",
+          "linux-x64-musl",
+          "osx-arm64-tar",
+          "osx-x64-pkg",
+          "osx-x64-tar",
+          "src",
+          "win-arm64-7z",
+          "win-arm64-zip",
+          "win-x64-7z",
+          "win-x64-exe",
+          "win-x64-msi",
+          "win-x64-zip"
+        ],
+        "npm": "11.19.1",
+        "zlib": "1.3.2.1-motley",
+        "openssl": "3.5.9",
+        "modules": "137",
+        "lts": "Krypton",
+        "security": true
+      },
+      "redis": {
+        "tag": "8.4.8-alpine",
+        "amd64_manifest_digest": "sha256:35b3979c49e47dd206645bf8416fad4f93dd7527f925a6426a2594cf16bf6e63",
+        "image_config_id": "sha256:ec27e105190350223ea9a9658e2c00956ce3f1c9c78577315e363e7a6d55a798",
+        "version_metadata": [
+          "REDIS_VERSION=8.4.8"
+        ]
+      },
+      "postgres": {
+        "tag": "pg16",
+        "amd64_manifest_digest": "sha256:018b4a92e634c3a5715f613dd43497e3d8028ae051be7ba6fd127bcffb0e7957",
+        "image_config_id": "sha256:b0108689bf51bd54d3129130967d4adf7ba58b395a9ff6653aa598b5fe7d7ba3",
+        "version_metadata": [
+          "PG_MAJOR=16",
+          "PG_VERSION=16.16-1.pgdg12+1"
+        ]
+      }
+    },
+    "docker": {
+      "before_observed_utc": "2026-11-16T07:37:32.223379+00:00",
+      "after_observed_utc": "2026-11-16T08:49:08.353198+00:00",
+      "counts_before": {
+        "containers": 112,
+        "images": 63,
+        "all_volumes": 68,
+        "all_networks": 26
+      },
+      "counts_after": {
+        "containers": 117,
+        "images": 65,
+        "all_volumes": 69,
+        "all_networks": 26
+      },
+      "all_112_prior_container_records_unchanged": true,
+      "all_prior_resources_retained": false,
+      "originals_stopped_restart_no": true,
+      "original_volume_metadata_unchanged": true,
+      "original_network_metadata_unchanged": true,
+      "new_containers_inactive": 5,
+      "new_retained_anonymous_volumes": 1,
+      "new_networks": 0,
+      "all_protected_original_images_retained": true,
+      "all_prior_volumes_networks_retained": true,
+      "unrelated_image_drift": {
+        "unlisted_images": [
+          {
+            "id": "sha256:60a7e225c192e2d7663977d06603bbb39ae0a2ff7917307e5b8d6a8ab3a839ea",
+            "inspect_exit": 1,
+            "referenced_by": [
+              "/docera-web"
+            ]
+          },
+          {
+            "id": "sha256:b0ea466a0e56067f231c5cb9404345530b5387ebb59a8eb56b3185650546ade0",
+            "inspect_exit": 1,
+            "referenced_by": [
+              "/docera-api"
+            ]
+          }
+        ],
+        "all_image_list_exit": 0
+      },
+      "latest_snapshot": {
+        "observed_utc": "2026-11-16T10:03:22.539410+00:00",
+        "original_metadata_unchanged": true,
+        "original_volume_metadata_unchanged": true,
+        "originals_stopped_restart_no": true,
+        "current_counts": {
+          "containers": 124,
+          "images": 66,
+          "volumes": 71,
+          "networks": 27
+        },
+        "all_initial_container_ids_retained": false,
+        "all_initial_volume_names_retained": true,
+        "all_initial_network_ids_retained": true,
+        "owned_containers": [
+          {
+            "id": "3e3c79c12b1e9bc8ee7f1b232caae8ee38cebc89b37a75235fa3f5b0b3ccab65",
+            "role": "/tokoai-b6-integration-7bde831f62034e1e9885e99f66e496d4-postgres-0",
+            "running": false,
+            "exit": 0,
+            "restart": "no"
+          },
+          {
+            "id": "d75d17f5dd2f51ecc45537b5c041d0cb4d4d0fda65590c0997634667bcfb74b2",
+            "role": "/tokoai-b6-integration-7bde831f62034e1e9885e99f66e496d4-redis-0",
+            "running": false,
+            "exit": 0,
+            "restart": "no"
+          },
+          {
+            "id": "d948ba4e60e53db4bfa986538e24f4d266ee98ebabf1002fe78e441d01c4b049",
+            "role": "/tokoai-b6-integration-7bde831f62034e1e9885e99f66e496d4-runner-0",
+            "running": false,
+            "exit": 0,
+            "restart": "no"
+          },
+          {
+            "id": "dd243c303c19ec52da2a62540ae10ac06e70634aa434f39845b2bb51fa9467e4",
+            "role": "/tokoai-b6-integration-7bde831f62034e1e9885e99f66e496d4-runner-1",
+            "running": false,
+            "exit": 0,
+            "restart": "no"
+          },
+          {
+            "id": "6dc0d9b0d50d0f136e02b5a9a563a0b838e9904a22512ce119efc040996fc093",
+            "role": "/tokoai-b6-integration-7bde831f62034e1e9885e99f66e496d4-runner-2",
+            "running": false,
+            "exit": 0,
+            "restart": "no"
+          },
+          {
+            "id": "3b1bf6a29b01a1490d45da1faa536ede72ed42e7532124588176c500d2fe6eaa",
+            "role": "/tokoai-b6-integration-7bde831f62034e1e9885e99f66e496d4-runner-3",
+            "running": false,
+            "exit": 0,
+            "restart": "no"
+          },
+          {
+            "id": "2b8de65835a4d9298f0b0ab00450e24f97af5d792927af04936007ae8d6844d5",
+            "role": "credential-delta",
+            "running": false,
+            "exit": 0,
+            "restart": "no"
+          }
+        ],
+        "owned_integration_complete": true,
+        "free_bytes": 33377640448,
+        "docera_individual_inspection_or_mutation": false
+      }
+    },
+    "disk": {
+      "free_before_bytes": 39415410688,
+      "free_after_bytes": 33377640448,
+      "reserve_bytes": 32212254720,
+      "config_validator_incremental_forecast_bytes": 3221225472,
+      "next_full_build_incremental_forecast_bytes": 10737418240,
+      "next_full_build_reserve_satisfied": false,
+      "targeted_pg_forecast_bytes": 6442450944
+    },
+    "original_data_accessed": false,
+    "providers_enabled": false,
+    "deployment_authorized": false,
+    "deployment_performed": false,
+    "application_migration_performed": false,
+    "private_evidence_root": ".venv/tokoai-ci-6t08j9ve",
+    "limitations": [
+      "No new application/Redis/PG image scan; cached scans remain dated November 13.",
+      "No full backend/frontend/browser rerun; unchanged exact artifacts retain their historical scope.",
+      "New paired CI recipe has source/mock/Compose proof, not a newly built/hosted result.",
+      "No actual HTTPS, alert receiver, off-site backup, PITR, original recovery or production load test.",
+      "Concurrent unrelated Docera image replacement means whole-host image preservation cannot be claimed; no task deletion/build/repair was performed.",
+      "PG16.16/pgvector0.8.7 is functionally verified but its exact Debian image FAILS the unchanged HIGH/CRITICAL image policy.",
+      "Current model-key guard was validated on the cached Alpine runtime with source overlaid; its compiled payload remains old and needs a new build/scan.",
+      "Redis8.4.8 official patch-series metadata is unchanged; zlib recipe remains unbuilt. Licensing/capacity/old-data compatibility are not approved.",
+      "Global container IDs changed concurrently; only protected TokoAI metadata and owned resources are asserted. No unrelated repair/inspection performed.",
+      "No original backup, real TLS/receiver/off-site/PITR/load/deployment or hosted CI acceptance."
+    ],
+    "git_security": {
+      "scope": "current tracked/nonignored files and all local reachable/ref-log blobs; heuristic, not active-credential attestation",
+      "commits": 18,
+      "tracked_paths": 241,
+      "current_files": 349,
+      "blobs": 704,
+      "blob_bytes": 7332518,
+      "oversized_unscanned_paths": [],
+      "tracked_sensitive_paths": [],
+      "current_review_findings": [
+        {
+          "path": "tests/test_adoption_proposals.py",
+          "categories": [
+            "credential_uri"
+          ],
+          "tracked": false
+        },
+        {
+          "path": "tests/test_backup_config.py",
+          "categories": [
+            "credential_uri"
+          ],
+          "tracked": false
+        },
+        {
+          "path": "tests/test_integration_evaluation.py",
+          "categories": [
+            "credential_uri"
+          ],
+          "tracked": false
+        },
+        {
+          "path": ".agents/rules/02-backend-and-data.md",
+          "categories": [
+            "credential_uri"
+          ],
+          "tracked": true
+        },
+        {
+          "path": ".env.example",
+          "categories": [
+            "credential_uri"
+          ],
+          "tracked": true
+        },
+        {
+          "path": "app/config.py",
+          "categories": [
+            "literal_secret_assignment"
+          ],
+          "tracked": true
+        },
+        {
+          "path": "docs/project-context/DEVELOPMENT_GUIDELINES.md",
+          "categories": [
+            "credential_uri"
+          ],
+          "tracked": true
+        }
+      ],
+      "history_category_counts": {
+        "credential_uri": 16,
+        "literal_secret_assignment": 2,
+        "literal_secret_fallback": 12,
+        "literal_password_hash_input": 6
+      }
+    },
+    "final_proposal_checks": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "final_source_checks": {
+      "python_syntax_files": 7,
+      "scoped_ruff": "PASS",
+      "documentation_links": "PASS",
+      "whitespace": "PASS",
+      "patch_hashes": "PASS"
+    },
+    "latest_execution": {
+      "evaluated_on": "2026-11-16",
+      "commit_baseline": "2e3cf1741342ecc17ffe83466f8a15e8f7ef93ab",
+      "branch": "feature/v7-development",
+      "private_evidence_root": ".venv/tokoai-ci-0pk68bl8",
+      "postgres": {
+        "candidate": {
+          "image": "pgvector/pgvector@sha256:018b4a92e634c3a5715f613dd43497e3d8028ae051be7ba6fd127bcffb0e7957",
+          "image_config_id": "sha256:b0108689bf51bd54d3129130967d4adf7ba58b395a9ff6653aa598b5fe7d7ba3",
+          "version_metadata": [
+            "PG_MAJOR=16",
+            "PG_VERSION=16.16-1.pgdg12+1"
+          ],
+          "compressed_layer_bytes": 162447151,
+          "local_id": "sha256:018b4a92e634c3a5715f613dd43497e3d8028ae051be7ba6fd127bcffb0e7957",
+          "local_size": 646711452,
+          "free_before": 39383965696,
+          "free_after": 39383330816,
+          "forecast_incremental_bytes": 6442450944,
+          "reserve_bytes": 32212254720,
+          "original_data_used": false,
+          "new_build_performed": false
+        },
+        "runtime": {
+          "server_version": "16.16 (Debian 16.16-1.pgdg12+1)",
+          "extensions": {
+            "plpgsql": "1.0",
+            "vector": "0.8.7"
+          },
+          "migration_head": "20261109_0006",
+          "hnsw_index_used": true,
+          "tenant_filter_applied": true,
+          "vector_ranking_correct": true,
+          "hnsw_plan_forced_for_small_fixture": true,
+          "fresh_synthetic_reindex_passed": true,
+          "synthetic_vectors_rolled_back": true,
+          "composite_type_mismatch_setting": [
+            {
+              "name": "composite_type_mismatch",
+              "setting": "error",
+              "source": "default"
+            }
+          ],
+          "seconds": 1.36
+        },
+        "affected_database_tests": {
+          "tests": 126,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "exit_code": 0,
+          "selection": "postgres-integration"
+        },
+        "glibc_client_tests": {
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "exit_code": 0,
+          "selection": "clients"
+        },
+        "worker": {
+          "application_worker_startup": true,
+          "valid_tenant_lane_processed": true,
+          "harmless_job_completed": true,
+          "retry_verified": true,
+          "expected_failure_recorded": true,
+          "duplicate_rejected": true,
+          "readiness": {
+            "database": true,
+            "redis": true,
+            "media": true,
+            "worker": true
+          },
+          "http_readiness": 200,
+          "redis_restart_pending_job_recovered": false,
+          "seconds": 4.799
+        },
+        "restart_recovery": {
+          "application_worker_startup": true,
+          "valid_tenant_lane_processed": true,
+          "harmless_job_completed": true,
+          "retry_verified": true,
+          "expected_failure_recorded": true,
+          "duplicate_rejected": true,
+          "readiness": {
+            "database": true,
+            "redis": true,
+            "media": true,
+            "worker": true
+          },
+          "http_readiness": 200,
+          "redis_restart_pending_job_recovered": true,
+          "seconds": 4.653
+        },
+        "full_schema_restore": {
+          "schema_tables": 18,
+          "head": "20261109_0006",
+          "catalog_and_counts_match": true,
+          "tenant_links_valid": true,
+          "pending_cod_unsettled": true,
+          "restored_database_ready": true,
+          "negative_tenant_fk_and_one_shop_checks": true,
+          "restored_worker_and_http_readiness": 200,
+          "pitr_verified": false,
+          "seconds": 5.115
+        },
+        "backup_manifest": {
+          "format": "postgres-custom",
+          "sha256": "be8cb5d917126fda6b4912f95674f3b7b0ab4529acf433a6288ec92f87338cb5",
+          "file": "integration-7bde831f62034e1e9885e99f66e496d4.dump",
+          "synthetic_only": true,
+          "backup_restore_seconds": 1.609
+        },
+        "archive_server_and_dumper_versions": [
+          "16.16 (Debian 16.16-1.pgdg12+1)",
+          "16.16 (Debian 16.16-1.pgdg12+1)"
+        ],
+        "image_scan": {
+          "image": "pgvector/pgvector@sha256:018b4a92e634c3a5715f613dd43497e3d8028ae051be7ba6fd127bcffb0e7957",
+          "scanner": "0.76.2",
+          "forecast_incremental_bytes": 4514648376,
+          "free_before": 38975164416,
+          "free_after": 35881107456,
+          "scanner_image_id": "sha256:b0108689bf51bd54d3129130967d4adf7ba58b395a9ff6653aa598b5fe7d7ba3",
+          "vulnerabilities": {
+            "LOW": 192,
+            "HIGH": 140,
+            "MEDIUM": 234,
+            "UNKNOWN": 11,
+            "CRITICAL": 4
+          },
+          "secret_findings": 0,
+          "blocked": true
+        },
+        "critical_findings": [
+          {
+            "VulnerabilityID": "CVE-2025-7458",
+            "PkgName": "libsqlite3-0",
+            "InstalledVersion": "3.40.1-2+deb12u2",
+            "FixedVersion": null,
+            "Status": "affected",
+            "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2025-7458"
+          },
+          {
+            "VulnerabilityID": "CVE-2026-6653",
+            "PkgName": "libxml2",
+            "InstalledVersion": "2.9.14+dfsg-1.3~deb12u6",
+            "FixedVersion": null,
+            "Status": "fix_deferred",
+            "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-6653"
+          },
+          {
+            "VulnerabilityID": "CVE-2023-45853",
+            "PkgName": "zlib1g",
+            "InstalledVersion": "1:1.2.13.dfsg-1",
+            "FixedVersion": null,
+            "Status": "will_not_fix",
+            "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-45853"
+          },
+          {
+            "VulnerabilityID": "CVE-2025-68121",
+            "PkgName": "stdlib",
+            "InstalledVersion": "v1.24.6",
+            "FixedVersion": "1.24.13, 1.25.7, 1.26.0-rc.3",
+            "Status": "fixed",
+            "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2025-68121"
+          }
+        ],
+        "adopted": false,
+        "rejected_for_adoption": true,
+        "canonical_pin_unchanged": "16.15"
+      },
+      "source_changes": {
+        "model_credential_fallback_removed": true,
+        "sdk_ambient_credential_fallback_refused": true,
+        "startup_requires_explicit_gemini_key": true,
+        "postgres_identity_resume_guards": true,
+        "affected_pg_selection_added": true,
+        "worker_fixture_uses_production_heartbeat_and_bounded_observable_counters": true,
+        "production_worker_code_changed": false
+      },
+      "current_focused_host_tests": {
+        "exit": 0,
+        "counts": {
+          "tests": 38,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "selection": [
+          "model_credentials",
+          "checkout_agent",
+          "integration_evaluation"
+        ]
+      },
+      "current_alpine_source_delta_tests": {
+        "image": "sha256:029f88e1a2d44f5c5f9c4e14688dfbd21483267a5444116ccc430a93dfbbb4c1",
+        "current_source_overlay": true,
+        "compiled_image_contains_current_source": false,
+        "exit": 0,
+        "counts": {
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "container": "2b8de65835a4d9298f0b0ab00450e24f97af5d792927af04936007ae8d6844d5",
+        "source_sha256": {
+          "app/config.py": "c85147dfafce32b0ffe50847de4342c2ca94a9cface220479e84579a8ede10d4",
+          "app/agent/rag.py": "dc4b16018955c85d38587422cabaa0ecba7ef6e5f6e2b1de4f8f1533445c44fc",
+          "tests/test_model_credentials.py": "789953d9e60d97e52dedc1addc1cad464dc31cc1aae24801e63966b2c9a3e401"
+        }
+      },
+      "current_proposal_tests": {
+        "exit": 0,
+        "counts": {
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "selection": [
+          "adoption_proposals"
+        ]
+      },
+      "failed_attempts": {
+        "worker_checks": 2,
+        "worker_retries_after_initial_failure": 2,
+        "final_worker_pass": true,
+        "absent_optional_unit_test_selection_commands": 2,
+        "absent_selection_commands_counted_as_pass": false,
+        "initial_scoped_lint_duplicate_key_corrected": true,
+        "failed_evidence_retained": true
+      },
+      "resources": {
+        "observed_utc": "2026-11-16T10:03:22.539410+00:00",
+        "original_metadata_unchanged": true,
+        "original_volume_metadata_unchanged": true,
+        "originals_stopped_restart_no": true,
+        "current_counts": {
+          "containers": 124,
+          "images": 66,
+          "volumes": 71,
+          "networks": 27
+        },
+        "all_initial_container_ids_retained": false,
+        "all_initial_volume_names_retained": true,
+        "all_initial_network_ids_retained": true,
+        "owned_containers": [
+          {
+            "id": "3e3c79c12b1e9bc8ee7f1b232caae8ee38cebc89b37a75235fa3f5b0b3ccab65",
+            "role": "/tokoai-b6-integration-7bde831f62034e1e9885e99f66e496d4-postgres-0",
+            "running": false,
+            "exit": 0,
+            "restart": "no"
+          },
+          {
+            "id": "d75d17f5dd2f51ecc45537b5c041d0cb4d4d0fda65590c0997634667bcfb74b2",
+            "role": "/tokoai-b6-integration-7bde831f62034e1e9885e99f66e496d4-redis-0",
+            "running": false,
+            "exit": 0,
+            "restart": "no"
+          },
+          {
+            "id": "d948ba4e60e53db4bfa986538e24f4d266ee98ebabf1002fe78e441d01c4b049",
+            "role": "/tokoai-b6-integration-7bde831f62034e1e9885e99f66e496d4-runner-0",
+            "running": false,
+            "exit": 0,
+            "restart": "no"
+          },
+          {
+            "id": "dd243c303c19ec52da2a62540ae10ac06e70634aa434f39845b2bb51fa9467e4",
+            "role": "/tokoai-b6-integration-7bde831f62034e1e9885e99f66e496d4-runner-1",
+            "running": false,
+            "exit": 0,
+            "restart": "no"
+          },
+          {
+            "id": "6dc0d9b0d50d0f136e02b5a9a563a0b838e9904a22512ce119efc040996fc093",
+            "role": "/tokoai-b6-integration-7bde831f62034e1e9885e99f66e496d4-runner-2",
+            "running": false,
+            "exit": 0,
+            "restart": "no"
+          },
+          {
+            "id": "3b1bf6a29b01a1490d45da1faa536ede72ed42e7532124588176c500d2fe6eaa",
+            "role": "/tokoai-b6-integration-7bde831f62034e1e9885e99f66e496d4-runner-3",
+            "running": false,
+            "exit": 0,
+            "restart": "no"
+          },
+          {
+            "id": "2b8de65835a4d9298f0b0ab00450e24f97af5d792927af04936007ae8d6844d5",
+            "role": "credential-delta",
+            "running": false,
+            "exit": 0,
+            "restart": "no"
+          }
+        ],
+        "owned_integration_complete": true,
+        "free_bytes": 33377640448,
+        "docera_individual_inspection_or_mutation": false
+      },
+      "initial_free_bytes": 39415410688,
+      "final_free_bytes": 33377640448,
+      "original_data_accessed": false,
+      "original_services_started": false,
+      "docera_individual_inspection_or_operation": false,
+      "secrets_rotated": false,
+      "host_network_changed": false,
+      "git_commit_push_or_rewrite": false,
+      "providers_enabled": false,
+      "production_adopted_or_deployed": false,
+      "not_rerun": [
+        "509 full backend cases",
+        "frontend type/lint/build/browser",
+        "unchanged Python/npm audits",
+        "unchanged application/frontend/Redis image scans",
+        "full historical Git audit"
+      ],
+      "remaining_approval_gates_reviewed": [
+        "B6-04",
+        "B6-06",
+        "B6-13",
+        "B6-14",
+        "B6-15",
+        "B6-16",
+        "B6-17",
+        "B6-18",
+        "B6-19",
+        "B6-20",
+        "B6-25",
+        "B6-26",
+        "B6-27"
+      ],
+      "limits": [
+        "PG16.16/pgvector0.8.7 is functionally verified but its exact Debian image FAILS the unchanged HIGH/CRITICAL image policy.",
+        "Current model-key guard was validated on the cached Alpine runtime with source overlaid; its compiled payload remains old and needs a new build/scan.",
+        "Redis8.4.8 official patch-series metadata is unchanged; zlib recipe remains unbuilt. Licensing/capacity/old-data compatibility are not approved.",
+        "Global container IDs changed concurrently; only protected TokoAI metadata and owned resources are asserted. No unrelated repair/inspection performed.",
+        "No original backup, real TLS/receiver/off-site/PITR/load/deployment or hosted CI acceptance."
+      ],
+      "final_source_checks": {
+        "syntax_files": 6,
+        "scoped-ruff": {
+          "exit": 0,
+          "expected": 0
+        },
+        "rag-critical-lint": {
+          "exit": 0,
+          "expected": 0
+        },
+        "whitespace": {
+          "exit": 0,
+          "expected": 0
+        },
+        "redis-production-adoption.patch": {
+          "exit": 0,
+          "expected": 0
+        },
+        "alpine-production-adoption.patch": {
+          "exit": 0,
+          "expected": 0
+        },
+        "ci-alpine-adoption.patch": {
+          "exit": 0,
+          "expected": 0
+        },
+        "postgres16-pin-review.patch": {
+          "exit": 0,
+          "expected": 0
+        },
+        "document_links_missing": 0,
+        "changed_file_token_key_shape_matches": 0,
+        "unchanged_dependency_workflow_evidence_reused": true
+      }
+    },
+    "previous_focused_pytest_retained_not_rerun": {
+      "tests": 165,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  }
+}

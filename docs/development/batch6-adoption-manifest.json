@@ -1,0 +1,106 @@
+{
+  "evaluated_on": "2026-11-19",
+  "commit_baseline": "2e3cf1741342ecc17ffe83466f8a15e8f7ef93ab",
+  "applied_to_workspace": false,
+  "review_only": true,
+  "patches": [
+    {
+      "path": "docs/development/postgres-production-adoption.patch",
+      "sha256": "2e12f424cfadfec7c7c1e094629b8cb4ef9bc5d7b989da82c85d2b152c931305",
+      "already_applied_in_source": false,
+      "files": [
+        {
+          "path": "docker-compose.yml",
+          "baseline_sha256": "49a87ffe110ea63c573827a4c9047fe15f089076fef52f0d47d1823e56d7d14e",
+          "baseline_lf_sha256": "95d95a68eb7a095336210fcadf7106378a97c28e47f15ee2241e367f4fbb78ae",
+          "proposed_lf_sha256": "48a0ac00e5d15f2f12ae20385fc653d2ceb6e8e32cf5c490796d6878b29dacd2"
+        }
+      ]
+    },
+    {
+      "path": "docs/development/redis-production-adoption.patch",
+      "sha256": "c426598d45dcd61b789f2dd100f576a301184643558148cdda74e660f9fd6cf2",
+      "already_applied_in_source": false,
+      "files": [
+        {
+          "path": "docker-compose.yml",
+          "baseline_sha256": "49a87ffe110ea63c573827a4c9047fe15f089076fef52f0d47d1823e56d7d14e",
+          "baseline_lf_sha256": "95d95a68eb7a095336210fcadf7106378a97c28e47f15ee2241e367f4fbb78ae",
+          "proposed_lf_sha256": "48a0ac00e5d15f2f12ae20385fc653d2ceb6e8e32cf5c490796d6878b29dacd2"
+        }
+      ]
+    },
+    {
+      "path": "docs/development/alpine-production-adoption.patch",
+      "sha256": "47a024dd176b279a2bfe2e0083215fd9fb475cb1dd8ed990e56ca55e63f4bdc5",
+      "already_applied_in_source": false,
+      "files": [
+        {
+          "path": "Dockerfile",
+          "baseline_sha256": "26c9e23235a4143423399cfa24a7650e2f09daf9efad71bd2c486ee05ef7fa05",
+          "baseline_lf_sha256": "ca8aad74ea839d40734c23341b61c70ed36401aefcc555a7eec40af6a85d543f",
+          "proposed_lf_sha256": "801103bac4c031adcd914a39f2caba611df3efcf421e560332f82f094e3c43e1"
+        },
+        {
+          "path": "Dockerfile.backend",
+          "baseline_sha256": "26c9e23235a4143423399cfa24a7650e2f09daf9efad71bd2c486ee05ef7fa05",
+          "baseline_lf_sha256": "ca8aad74ea839d40734c23341b61c70ed36401aefcc555a7eec40af6a85d543f",
+          "proposed_lf_sha256": "801103bac4c031adcd914a39f2caba611df3efcf421e560332f82f094e3c43e1"
+        }
+      ]
+    },
+    {
+      "path": "docs/development/ci-alpine-adoption.patch",
+      "sha256": "bb280e9d0cfe691588cacfe6ef97818f39dbac59feb36d300a6db95e9a841c21",
+      "already_applied_in_source": false,
+      "files": [
+        {
+          "path": "scripts/ci/pins.json",
+          "baseline_sha256": "61166c75245b56c96689480da46f11f0d671fd15bf9cacea7bcff1f6268f5830",
+          "baseline_lf_sha256": "fa6e59b6a0fd96e223a4288f2855dd752c2fbbed80ea443db54788003f913da9",
+          "proposed_lf_sha256": "b909275be9f2f2f1420aa3b04d29c1d190889560210bac4190ac2f2daff8155e"
+        },
+        {
+          "path": "Dockerfile.ci",
+          "baseline_sha256": "be4447b443b7050dd7dad67717899dc887f0edd801092756e7396d225470ede9",
+          "baseline_lf_sha256": "be4447b443b7050dd7dad67717899dc887f0edd801092756e7396d225470ede9",
+          "proposed_lf_sha256": "b866602a2658d6c2c9254c4a34f282effc058a32af5f5a1abf31303f2d88c434"
+        },
+        {
+          "path": "scripts/ci/inside.py",
+          "baseline_sha256": "9748f20750537c7ed51156251b59d999e90bf7b2771c2fe27ea21403420f666a",
+          "baseline_lf_sha256": "9748f20750537c7ed51156251b59d999e90bf7b2771c2fe27ea21403420f666a",
+          "proposed_lf_sha256": "7cc63f81101991bec9bf96b562d8c503a2256b91f68be46d4d2a1d81cf01a2d1"
+        },
+        {
+          "path": "scripts/ci/synthetic.py",
+          "baseline_sha256": "9b8b7aad51e5322b463de36b93033f1dde1ff588182a6cbd4d624f111a5b0489",
+          "baseline_lf_sha256": "b7686c7099726d800208b1fce97d79ac52f09665dcbdf86ae3653ec92c30a729",
+          "proposed_lf_sha256": "528013006cc1ae73e69d4c156a926f6f8d323c311ee1da536fc21738e3120849"
+        },
+        {
+          "path": "scripts/ci/runtime.py",
+          "baseline_sha256": "12f44271c699d7bef219b7805ef886f503e5818fe6912b6509e2b74c4c338bee",
+          "baseline_lf_sha256": "2a4207d69ab1f557f9b9f828db2f11f8a78da7bef131fecae0e6c3b68e4eb87a",
+          "proposed_lf_sha256": "cca958262bc91e029617c33c79436e810aa3c7ea8cbdfd84ba6bd993a2e2b67a"
+        }
+      ]
+    }
+  ],
+  "hash_scope": "Proposed file hashes describe the final source-only tree after all four patches; canonical production files remain unapplied.",
+  "rejected_postgres_pin_review": {
+    "path": "docs/development/postgres16-pin-review.patch",
+    "sha256": "eadf1bc2bcd027bccd08c6f94421c0221e465b4e1f26730e121be52560e51f69",
+    "applied": false,
+    "accepted": false,
+    "included_in_adoption_set": false,
+    "reason": "The older Debian16.16 image remains rejected with4 CRITICAL/140 HIGH; the new Alpine source-build proposal is a separate candidate and has distinct provenance and clean scans."
+  },
+  "local_paired_ci_proof": {
+    "path": ".venv/tokoai-ci-nu6hgpmd/ci-build-offline-state.json",
+    "proposed_online_git_transport_executed": false,
+    "executed_transport": "Signed offline public Git APK input substitution, default image signature enforcement; native client packages use the proposed normal installer",
+    "hosted_ci_verified": false,
+    "production_adopted": false
+  }
+}

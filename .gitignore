@@ -2,6 +2,32 @@
 __pycache__/
 *.pyc
 .env
+# Private local configuration is never a build/CI input. Keep the reviewed template.
+.env.*
+!.env.example
+.envrc
+.pgpass
+.pypirc
+# Key stores, database archives and virtual disks belong outside source control.
+*.key
+*.pem
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.dump
+*.pgdump
+*.backup
+*.sql.gz
+*.sql.xz
+*.sqlite*
+*.db
+pgpass.conf
+**/.docker/config.json
+*.rdb
+*.aof
+*.vhdx
 var/media/
 var/backups/
 var/secrets/

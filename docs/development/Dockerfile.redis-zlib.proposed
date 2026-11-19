@@ -1,0 +1,9 @@
+# Evaluation proposal. Never applied to original services or published.
+# Official Redis8.4.8 amd64, official Alpine3.22 signed package, exact version.
+FROM redis:8.4.8-alpine@sha256:35b3979c49e47dd206645bf8416fad4f93dd7527f925a6426a2594cf16bf6e63 AS runtime
+RUN apk upgrade --no-cache \
+    && apk add --no-cache --upgrade 'zlib=1.4-r0' \
+    && apk info -e 'zlib=1.4-r0'
+USER 999:1000
+ENTRYPOINT ["redis-server"]
+CMD ["/etc/redis/redis.conf"]

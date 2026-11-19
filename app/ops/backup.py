@@ -33,11 +33,18 @@ def pg_environment(dsn):
     url = make_url(dsn)
     if url.drivername not in {"postgresql", "postgresql+asyncpg"}:
         raise ValueError("A PostgreSQL URL is required")
-    env = dict(os.environ)
-    for name in ("PGHOSTADDR", "PGSERVICE", "PGSERVICEFILE", "PGOPTIONS"):
-        env.pop(name, None)
+    if not url.host or not url.database or not url.username:
+        raise ValueError("Backup target requires an explicit host, database and user")
+    allowed = {"sslmode", "ssl", "sslrootcert", "sslcert", "sslkey"}
+    if set(url.query) - allowed:
+        raise ValueError("Unsupported or ambiguous PostgreSQL connection option")
+    if "sslmode" in url.query and "ssl" in url.query and url.query["sslmode"] != url.query["ssl"]:
+        raise ValueError("Conflicting PostgreSQL TLS modes")
+    # Inherited libpq service/passfile/TLS settings must not select a different
+    # target or silently reuse a prior environment's connection configuration.
+    env = {key: value for key, value in os.environ.items() if not key.upper().startswith("PG")}
     env.update(
-        PGHOST=url.host or "127.0.0.1",
+        PGHOST=url.host,
         PGPORT=str(url.port or 5432),
         PGDATABASE=url.database or "",
         PGUSER=url.username or "",
@@ -71,7 +78,9 @@ def checksum(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-async def run_tool(name, args, dsn, output=None):
+async def run_tool(name, args, dsn, output=None, timeout=3600):
+    if not 0 < timeout <= 86400:
+        raise ValueError("Backup tool timeout must be positive and at most one day")
     child = await asyncio.create_subprocess_exec(
         tool(name),
         *args,
@@ -80,7 +89,8 @@ async def run_tool(name, args, dsn, output=None):
         stderr=asyncio.subprocess.PIPE,
     )
     try:
-        _, _ = await child.communicate()
+        async with asyncio.timeout(timeout):
+            _, _ = await child.communicate()
     except BaseException:
         if child.returncode is None:
             child.kill()
@@ -93,10 +103,14 @@ async def run_tool(name, args, dsn, output=None):
 
 
 async def backup(dsn, destination, schemas=()):
+    pg_environment(dsn)  # Validate the exact target before creating any files.
     destination = Path(destination)
     if any(not re.fullmatch(r"[a-z_][a-z0-9_]{0,62}", schema) for schema in schemas):
         raise ValueError("Schema names must be exact identifiers, never patterns")
     destination.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path = destination.with_suffix(destination.suffix + ".json")
+    if manifest_path.exists() or manifest_path.is_symlink():
+        raise FileExistsError("Backup manifest already exists; choose a new destination")
     args = ["--format=custom", "--no-owner", "--no-acl"]
     for schema in schemas:
         args.extend(["--schema", schema])
@@ -112,7 +126,6 @@ async def backup(dsn, destination, schemas=()):
         "schemas": list(schemas),
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
-    manifest_path = destination.with_suffix(destination.suffix + ".json")
     fd = os.open(manifest_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as output:
         json.dump(manifest, output, indent=2)
@@ -120,6 +133,7 @@ async def backup(dsn, destination, schemas=()):
 
 
 async def restore_disposable(dsn, source):
+    pg_environment(dsn)
     url = make_url(dsn)
     if (
         url.host not in {"127.0.0.1", "localhost"}
@@ -132,6 +146,8 @@ async def restore_disposable(dsn, source):
     manifest = json.loads(
         source.with_suffix(source.suffix + ".json").read_text(encoding="utf-8")
     )
+    if manifest.get("format") != "postgres-custom":
+        raise ValueError("Unsupported backup format")
     with source.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
     if manifest.get("sha256") != digest or manifest.get("file") != source.name:

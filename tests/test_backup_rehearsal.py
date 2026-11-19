@@ -203,8 +203,8 @@ async def test_real_backup_restores_receipts_tenant_constraints_and_uncertain_de
 @pytest.mark.asyncio
 async def test_restore_refuses_real_or_non_loopback_database_before_io():
     for dsn in [
-        "postgresql://localhost/tokoai",
-        "postgresql://remote.invalid/tokoai_payment_test",
+        "postgresql://fixture@localhost/tokoai",
+        "postgresql://fixture@remote.invalid/tokoai_payment_test",
     ]:
         with pytest.raises(ValueError, match="dedicated loopback"):
             await restore_disposable(dsn, "missing.pgdump")

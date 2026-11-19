@@ -1,0 +1,208 @@
+diff --git a/scripts/ci/pins.json b/scripts/ci/pins.json
+--- a/scripts/ci/pins.json
++++ b/scripts/ci/pins.json
+@@ -1,5 +1,5 @@
+ {
+-  "python": "python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
++  "python": "python:3.12-alpine3.24@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89",
+   "postgres": "pgvector/pgvector@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b",
+   "redis": "redis:8.4.8-alpine@sha256:35b3979c49e47dd206645bf8416fad4f93dd7527f925a6426a2594cf16bf6e63",
+   "uv": "ghcr.io/astral-sh/uv@sha256:9f130421e930bfbdc563c00740466603f8723158e90297d07957c2294640262b",
+diff --git a/Dockerfile.ci b/Dockerfile.ci
+--- a/Dockerfile.ci
++++ b/Dockerfile.ci
+@@ -1,12 +1,11 @@
+ # Built only from scripts/ci/synthetic.py's explicit source allowlist.
+ ARG BACKEND_IMAGE=scratch
+-FROM pgvector/pgvector@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b AS pgtools
++ARG PG_IMAGE=scratch
++FROM ${PG_IMAGE} AS pgtools
+ FROM ${BACKEND_IMAGE} AS synthetic
+ USER root
+-RUN apt-get update && apt-get install -y --no-install-recommends git liblz4-1 libzstd1 \
+-    && rm -rf /var/lib/apt/lists/*
+-COPY --from=pgtools /usr/lib/postgresql/16/bin/pg_dump /usr/local/bin/pg_dump
+-COPY --from=pgtools /usr/lib/postgresql/16/bin/pg_restore /usr/local/bin/pg_restore
++RUN apk add --no-cache git
++USER 10001:10001
+ COPY --chown=10001:10001 tests ./tests
+ COPY --chown=10001:10001 scripts ./scripts
+ COPY --chown=10001:10001 ops/alerts.yml ./ops/alerts.yml
+@@ -22,6 +21,19 @@
+ COPY --chown=10001:10001 .github/workflows/ci.yml ./.github/workflows/ci.yml
+ COPY --chown=10001:10001 simulate_tiktok_chat.py recreate_db.py local_fix_db.py pytest.ini ./
+ COPY --chown=10001:10001 scripts/ci/sitecustomize.py ./sitecustomize.py
++USER 10001:10001
++CMD ["python", "scripts/ci/inside.py"]
++
++# Test-only native client stage; never copied into production.
++FROM synthetic AS pgclients
++USER root
++COPY --from=pgtools /usr/local/bin/pg_dump /usr/local/bin/pg_dump
++COPY --from=pgtools /usr/local/bin/pg_restore /usr/local/bin/pg_restore
++COPY --from=pgtools /usr/local/lib/libpq.so.5* /usr/local/lib/
++RUN apk add --no-cache 'so:libzstd.so.1' 'so:liblz4.so.1' 'so:libssl.so.3' 'so:libcrypto.so.3' 'so:libgssapi_krb5.so.2' 'so:libldap.so.2' \
++    && pg_dump --version && pg_restore --version
+ ENV TOKOAI_PG_BIN=/usr/local/bin
+ USER 10001:10001
+-CMD ["python", "scripts/ci/inside.py"]
++CMD ["python", "scripts/ci/inside.py", "--clients"]
++
++FROM synthetic AS tests
+diff --git a/scripts/ci/inside.py b/scripts/ci/inside.py
+--- a/scripts/ci/inside.py
++++ b/scripts/ci/inside.py
+@@ -86,16 +86,48 @@
+     return {"head": "20261109_0006", "tables": 18, "synthetic_owners": 2, "synthetic_shops": 2, "ai_paused": True, "initial_regression_public_empty": True, "external_python_network_denied": True}
+ 
+ 
++async def validate_client_target():
++    # No initialization/seed/migration in this second runner. The first runner
++    # already owns this fresh server; tests use only new retained test schemas.
++    if (os.environ.get("APP_ENV") != "test" or not sitecustomize.INSTALLED
++            or os.environ.get("TOKOAI_SYNTHETIC_ONLY") != "1"
++            or os.environ.get("TOKOAI_KEEP_TEST_SCHEMAS") != "1"
++            or Path(".env").exists()):
++        raise RuntimeError("Client runner requires isolated synthetic scope")
++    url = make_url(os.environ["TOKOAI_TEST_POSTGRES_URL"])
++    if (url.host != "127.0.0.1" or url.database != "tokoai_payment_test"
++            or url.username != "fixture_admin" or not url.password):
++        raise RuntimeError("Client runner target is not the fresh regression server")
++    c = await asyncpg.connect(url.set(drivername="postgresql").render_as_string(hide_password=False))
++    try:
++        if (await c.fetchval("SELECT host(inet_server_addr())") != os.environ["TOKOAI_CI_PG_IP"]
++                or await c.fetchval("SELECT count(*) FROM pg_tables WHERE schemaname='public'") != 0):
++            raise RuntimeError("Client runner identity or empty-public check failed")
++    finally:
++        await c.close()
++    return {"head": "20261109_0006", "initialization_by_client_runner": False}
++
++
+ def main():
+     RESULTS.mkdir(exist_ok=True)
+-    summary = asyncio.run(initialize())
+-    command([sys.executable, "-m", "pip", "check"], "pip-check.log")
++    if sys.argv[1:] not in ([], ["--clients"]):
++        raise RuntimeError("Unsupported synthetic runner arguments")
++    clients = sys.argv[1:] == ["--clients"]
++    summary = asyncio.run(validate_client_target() if clients else initialize())
++    from dependency_integrity import check
++    summary["runtime_dependencies"] = check()
++    if not clients:
++        from native_probe import main as native_check
++        summary["native"] = native_check()
+     sources = [*Path("app").rglob("*.py"), *Path("alembic").rglob("*.py"), *Path("tests").rglob("*.py"), *Path("scripts/ci").rglob("*.py")]
+     for path in sources:
+         ast.parse(path.read_bytes(), filename=str(path))
+     summary["syntax_files"] = len(sources)
+-    assert subprocess.check_output(["pg_dump", "--version"], text=True).split()[2].startswith("16.")
+-    run = subprocess.run([sys.executable, "-m", "pytest", "tests/", "-v", "-p", "no:cacheprovider", "--junitxml=/app/.venv/pytest.xml"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
++    if clients:
++        for tool in ("pg_dump", "pg_restore"):
++            assert subprocess.check_output([tool, "--version"], text=True).split()[2].startswith("16.")
++    selection = ["tests/test_backup_rehearsal.py"] if clients else ["tests/", "--ignore=tests/test_backup_rehearsal.py"]
++    run = subprocess.run([sys.executable, "-m", "pytest", *selection, "-v", "-p", "no:cacheprovider", "--junitxml=/app/.venv/pytest.xml"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+     (RESULTS / "pytest-private.log").write_bytes(run.stdout)
+     tree = ET.parse(RESULTS / "pytest.xml")
+     suites = list(tree.getroot().iter("testsuite"))
+diff --git a/scripts/ci/synthetic.py b/scripts/ci/synthetic.py
+--- a/scripts/ci/synthetic.py
++++ b/scripts/ci/synthetic.py
+@@ -164,9 +164,15 @@
+     try:
+         assert prefix + "-private" not in docker.call("network", "ls", "--format", "{{.Name}}").decode().splitlines()
+         build_context = context(root)
+-        for image in (PINS["postgres"], PINS["redis"]):
+-            docker.call("image", "inspect", image) if subprocess.run([*docker.argv, "image", "inspect", image], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0 else docker.call("pull", image, timeout=300)
+-        for name, recipe, extra in (("backend", "Dockerfile.backend", []), ("tests", "Dockerfile.ci", ["--build-arg", "BACKEND_IMAGE=" + prefix + "-backend:test"])):
++        # Build fresh private data images from the reviewed immutable recipes.
++        for role, recipe in (("postgres", "scripts/ci/candidates/Dockerfile.postgres.alpine"), ("redis", "docs/development/Dockerfile.redis-zlib.proposed")):
++            with (root / ("build-" + role + ".log")).open("wb") as log:
++                built = subprocess.run([*docker.argv, "build", "--label", LABEL + "=" + run_id,
++                    "--label", "io.tokoai.synthetic.only=true", "--label", "io.tokoai.source.recipe.sha256=" + hashlib.sha256((build_context / recipe).read_bytes()).hexdigest(),
++                    "-t", prefix + "-" + role + ":test", "-f", str(build_context / recipe), str(build_context)], stdout=log, stderr=subprocess.STDOUT)
++            if built.returncode:
++                raise RuntimeError("Synthetic data image build failed; private evidence retained")
++        for name, recipe, extra in (("backend", "Dockerfile.backend", []), ("tests", "Dockerfile.ci", ["--target", "tests", "--build-arg", "BACKEND_IMAGE=" + prefix + "-backend:test", "--build-arg", "PG_IMAGE=" + prefix + "-postgres:test"]), ("clients", "Dockerfile.ci", ["--target", "pgclients", "--build-arg", "BACKEND_IMAGE=" + prefix + "-backend:test", "--build-arg", "PG_IMAGE=" + prefix + "-postgres:test"])):
+             with (root / ("build-" + name + ".log")).open("wb") as log:
+                 run = subprocess.run([*docker.argv, "build", "--label", LABEL + "=" + run_id, "-t", prefix + "-" + name + ":test", "-f", str(build_context / recipe), *extra, str(build_context)], stdout=log, stderr=subprocess.STDOUT)
+             if run.returncode:
+@@ -174,7 +180,7 @@
+         # Mandatory persistence regression, using our built client image rather
+         # than a workstation-only tag or a second dependency installation.
+         backend_id = json.loads(docker.call("image", "inspect", prefix + "-backend:test"))[0]["Id"]
+-        replay_args = [sys.executable, str(ROOT / "scripts/ci/redis_replay.py"), "--case", "fixed", "--backend-image", backend_id]
++        replay_args = [sys.executable, str(ROOT / "scripts/ci/redis_replay.py"), "--case", "fixed", "--backend-image", backend_id, "--redis-image", json.loads(docker.call("image", "inspect", prefix + "-redis:test"))[0]["Id"]]
+         if args.context:
+             replay_args += ["--context", args.context]
+         with (root / "redis-replay-private.log").open("wb") as log:
+@@ -195,9 +201,9 @@
+             if os.name != "nt":
+                 (root / name).chmod(0o444)
+         safe = ["--restart=no", "--security-opt=no-new-privileges:true", "--log-driver=none", *labels]
+-        state["postgres"] = docker.call("create", "--name", prefix + "-postgres", *safe, "--network", prefix + "-private", "--network-alias", "postgres", "--memory=512m", "--pids-limit=128", "--mount", "type=volume,src=" + state["volumes"][0] + ",dst=/var/lib/postgresql/data", "--mount", "type=bind,src=" + str(root / "pg-password") + ",dst=/run/secrets/pg-password,readonly", "-e", "POSTGRES_USER=fixture_admin", "-e", "POSTGRES_DB=tokoai_payment_test", "-e", "POSTGRES_PASSWORD_FILE=/run/secrets/pg-password", "-e", "POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 --auth-local=scram-sha-256", PINS["postgres"], "postgres", "-c", "max_wal_size=256MB", "-c", "min_wal_size=64MB", "-c", "shared_buffers=64MB").decode().strip()
+-        save()
+-        state["redis"] = docker.call("create", "--name", prefix + "-redis", *safe, "--network", "container:" + state["postgres"], "--user=999:1000", "--entrypoint=redis-server", "--read-only", "--cap-drop=ALL", "--memory=128m", "--mount", "type=volume,src=" + state["volumes"][1] + ",dst=/data", "--mount", "type=bind,src=" + str(root / "redis.conf") + ",dst=/run/redis.conf,readonly", PINS["redis"], "/run/redis.conf").decode().strip()
++        state["postgres"] = docker.call("create", "--name", prefix + "-postgres", *safe, "--user=70:70", "--read-only", "--cap-drop=ALL", "--tmpfs", "/var/run/postgresql:rw,nosuid,nodev,uid=70,gid=70,mode=0770,size=16777216", "--tmpfs", "/tmp:rw,nosuid,nodev,uid=70,gid=70,mode=0700,size=268435456", "--network", prefix + "-private", "--network-alias", "postgres", "--memory=512m", "--pids-limit=128", "--mount", "type=volume,src=" + state["volumes"][0] + ",dst=/var/lib/postgresql/data", "--mount", "type=bind,src=" + str(root / "pg-password") + ",dst=/run/secrets/pg-password,readonly", "-e", "POSTGRES_USER=fixture_admin", "-e", "POSTGRES_DB=tokoai_payment_test", "-e", "POSTGRES_PASSWORD_FILE=/run/secrets/pg-password", "-e", "POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 --auth-local=scram-sha-256", prefix + "-postgres:test", "postgres", "-c", "max_wal_size=256MB", "-c", "min_wal_size=64MB", "-c", "shared_buffers=64MB").decode().strip()
++        save()
++        state["redis"] = docker.call("create", "--name", prefix + "-redis", *safe, "--network", "container:" + state["postgres"], "--user=999:1000", "--entrypoint=redis-server", "--read-only", "--cap-drop=ALL", "--memory=128m", "--mount", "type=volume,src=" + state["volumes"][1] + ",dst=/data", "--mount", "type=bind,src=" + str(root / "redis.conf") + ",dst=/run/redis.conf,readonly", prefix + "-redis:test", "/run/redis.conf").decode().strip()
+         save()
+         for role in ("postgres", "redis"):
+             owned(docker, state, state[role])
+@@ -227,7 +233,25 @@
+             print(json.dumps({k: summary[k] for k in ("head", "tests", "failures", "errors", "skipped", "pytest_exit_code")}))
+         state["exit_code"] = run.returncode
+         save()
+-        return run.returncode
++        if run.returncode:
++            return run.returncode
++        # A stopped first runner cannot leave a stale signal target while the
++        # isolated glibc client runner tests the same newly created server.
++        if owned(docker, state, state["runner"])["State"]["Running"]:
++            raise RuntimeError("Application test runner did not exit")
++        client_results = root / "client-results"
++        client_results.mkdir()
++        if os.name != "nt":
++            client_results.chmod(0o777)
++        state["application_runner"] = state["runner"]
++        state["runner"] = docker.call("create", "--name", prefix + "-client-runner", *safe, "--network", "container:" + state["postgres"], "--read-only", "--cap-drop=ALL", "--memory=1g", "--pids-limit=128", "--tmpfs", "/tmp:rw,nosuid,nodev,mode=1777,size=268435456", "--mount", "type=bind,src=" + str(client_results) + ",dst=/app/.venv", "--env-file", str(env_path), prefix + "-clients:test").decode().strip()
++        save()
++        owned(docker, state, state["runner"])
++        client_run = subprocess.run([*docker.argv, "start", "--attach", state["runner"]], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
++        (root / "client-runner-private.log").write_bytes(client_run.stdout)
++        state["exit_code"] = client_run.returncode
++        save()
++        return client_run.returncode
+     finally:
+         stop(docker, state)
+         save()
+diff --git a/scripts/ci/runtime.py b/scripts/ci/runtime.py
+--- a/scripts/ci/runtime.py
++++ b/scripts/ci/runtime.py
+@@ -59,7 +59,7 @@
+         prepared = subprocess.run([sys.executable, str(ROOT / "scripts/prepare_infra_test.py")], cwd=root, env=env, capture_output=True, check=True)
+         state["secrets"] = str((root / prepared.stdout.decode().strip()).resolve())
+         # Pin test data images; bind no application/data host ports.
+-        (target / "runtime-pins.yml").write_text("services:\n  postgres:\n    image: " + PINS["postgres"] + "\n  redis:\n    image: " + PINS["redis"] + "\n")
++        (target / "runtime-pins.yml").write_text("services:\n  postgres:\n    image: " + state["project"] + "-postgres\n  redis:\n    image: " + state["project"] + "-redis\n")
+         print("Private rehearsal state: " + str(path), flush=True)
+     def save():
+         if args.phase != "stop":
+@@ -67,7 +67,7 @@
+ 
+     save()
+     target = root / "context"
+-    environment = {**os.environ, "APP_ENV": "test", "TOKOAI_SYNTHETIC_ONLY": "1", "TOKOAI_SECRETS_DIR": state["secrets"], "POSTGRES_USER": "postgres", "POSTGRES_DB": "tokoai_payment_test", "FRONTEND_URL": "http://localhost:3000", "NEXT_PUBLIC_API_URL": "http://localhost:8000/api/v1", "SESSION_COOKIE_SECURE": "false"}
++    environment = {**os.environ, "APP_ENV": "test", "TOKOAI_SYNTHETIC_ONLY": "1", "TOKOAI_SECRETS_DIR": state["secrets"], "POSTGRES_USER": "postgres", "POSTGRES_DB": "tokoai_payment_test", "FRONTEND_URL": "http://localhost:3000", "NEXT_PUBLIC_API_URL": "http://localhost:8000/api/v1", "SESSION_COOKIE_SECURE": "false", "REDIS_MAXMEMORY_BYTES": "67108864", "REDIS_CONTAINER_MEMORY": "128m", "TOKOAI_POSTGRES_IMAGE": state["project"] + "-postgres", "TOKOAI_REDIS_IMAGE": state["project"] + "-redis"}
+     base = [*docker.argv, "compose", "--project-name", state["project"], "--env-file", str(Path(state["secrets"]) / "compose.env"), "-f", "docker-compose.yml", "-f", "compose.ci.yml", "-f", "runtime-pins.yml"]
+ 
+     def compose(*argv, timeout=120, log=None):
+@@ -117,7 +117,7 @@
+             require_capacity(phase)
+             if phase == "build":
+                 # Network acquisition belongs only to the explicit build phase.
+-                compose("pull", "postgres", "redis", timeout=300, log="data-pull-private.log")
++                compose("build", "postgres", "redis", timeout=1800, log="data-build-private.log")
+                 require_capacity("build")
+                 compose("build", timeout=1800, log="build-private.log")
+             elif phase == "start":
