@@ -1,7 +1,7 @@
 "use client";
 import { useState } from 'react';
 import Link from 'next/link';
-import { Button, Card } from '@/components/ui/design-system';
+import { Button, Card, MetricStrip } from '@/components/ui/design-system';
 import { MerchantState } from '@/components/MerchantState';
 import { useMerchantQuery } from '@/lib/merchant-query';
 import { MerchantSummary, Receipt, receiptLabel, usd } from '@/lib/merchant-report';
@@ -14,12 +14,10 @@ export default function PaymentsPage() {
   const data = report.summary;
   return <div className="space-y-6 max-w-6xl pb-12">
     <div className="flex flex-wrap justify-between gap-4 border-b border-slate-200 pb-4"><div><h1 className="text-2xl font-extrabold text-slate-900">Payments &amp; COD receipts</h1><p className="mt-1 text-sm text-slate-600">Actual owner-attested funds. Bank verification and automatic collection are disabled.</p></div><Button variant="secondary" onClick={query.refresh}>Refresh ledger</Button></div>
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {[
+    <MetricStrip items={[
         ['Owner-attested funds · all time', usd(data.total_sales_usd)], ['Owner-attested bank receipts', data.owner_attested_bank_receipts],
         ['Owner-attested COD collections', data.owner_attested_cod_receipts], ['Bank-verified receipts', data.bank_verified_receipts],
-      ].map(([label,value]) => <Card key={label} className="p-5 bg-white rounded-2xl border border-slate-200"><p className="text-sm text-slate-600">{label}</p><p className="mt-2 text-2xl font-bold tabular-nums">{value}</p></Card>)}
-    </div>
+      ].map(([label,value]) => ({label: String(label), value}))}/>
     <Card className="p-6 bg-white rounded-2xl border border-slate-200 space-y-2 text-sm leading-relaxed">
       <p>{data.pending_orders} unpaid pending / confirmed orders. {data.cod_uncollected_orders} COD orders awaiting funds. {data.legacy_orders} legacy orders require reconciliation.</p>
       <p className="text-slate-600">A QR payload, uploaded receipt, saved merchant ID, dispatch or delivery is not payment verification. Only the owner can attest full USD funds after checking the actual account or receiving COD funds.</p>

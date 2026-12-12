@@ -1,0 +1,791 @@
+{
+  "schema_version": 1,
+  "batch": 9,
+  "date": "2026-11-20",
+  "recorded_at_utc": "2026-11-20T15:09:47.773308+00:00",
+  "status": "PARTIAL",
+  "simulated_only": true,
+  "acceptance": {
+    "PASS": 17,
+    "FAIL": 0,
+    "BLOCKED": 1,
+    "NOT_TESTED": 0
+  },
+  "evidence_root": ".venv/tokoai-ci-iwknaqoa",
+  "baseline": {
+    "branch": "feature/batch-7-development",
+    "commit": "a455ad320f92ce308dc96528205e36f16a7d6eea",
+    "git_operations": 0
+  },
+  "database": {
+    "head": "20261119_0007",
+    "model_tables": 22,
+    "public_rows": {
+      "sellers": 13,
+      "shops": 8,
+      "products": 22,
+      "orders": 20,
+      "inbound_events": 36,
+      "inbound_turns": 36,
+      "outbound_messages": 44,
+      "message_attachments": 5
+    },
+    "retained_test_schemas": 134,
+    "postgres": "16.16",
+    "vector": "0.8.7",
+    "versions": {
+      "google-genai": "2.24.0",
+      "SQLAlchemy": "2.0.54",
+      "fastapi": "0.141.1",
+      "arq": "0.28.0",
+      "redis": "5.3.1"
+    },
+    "server_metadata_only": true
+  },
+  "fixture": {
+    "path": "scripts/pilot/fixtures/v1.json",
+    "sha256": "71830dc1bdd8aaa0205285c1cae7044ec7220e87ba1599f39b874b72b2b96439",
+    "version": "tokoai-simulated-pilot-v1",
+    "seed": 20261120
+  },
+  "pilot": {
+    "simulated_only": true,
+    "run": "af4003859b4849f3a2aa3f836dbef409",
+    "dataset_version": "tokoai-simulated-pilot-v1",
+    "dataset_sha256": "71830dc1bdd8aaa0205285c1cae7044ec7220e87ba1599f39b874b72b2b96439",
+    "seed": 20261120,
+    "merchants": 5,
+    "checks": {
+      "PASS": 356
+    },
+    "quality_checks": {
+      "PASS": 90
+    },
+    "independent_quality_cases": 90,
+    "cross_tenant_leaks": 0,
+    "latency": {
+      "api": {
+        "samples": 230,
+        "median_ms": 17.893,
+        "p95_ms": 199.702,
+        "maximum_ms": 358.781
+      },
+      "retrieval_and_render": {
+        "samples": 90,
+        "median_ms": 6.105,
+        "p95_ms": 10.663,
+        "maximum_ms": 23.569
+      },
+      "lane_processing_without_debounce": {
+        "samples": 45,
+        "median_ms": 166.166,
+        "p95_ms": 484.152,
+        "maximum_ms": 643.812
+      },
+      "checkout_end_to_end_without_debounce": {
+        "samples": 10,
+        "median_ms": 217.237,
+        "p95_ms": 242.17,
+        "maximum_ms": 369.773
+      },
+      "three_checkout_contention_batch": {
+        "samples": 5,
+        "median_ms": 466.048,
+        "p95_ms": 492.397,
+        "maximum_ms": 651.372
+      },
+      "concurrent_read_api": {
+        "samples": 20,
+        "median_ms": 50.701,
+        "p95_ms": 185.434,
+        "maximum_ms": 191.915
+      }
+    },
+    "external_mocks": {
+      "mock_embedding_requests": 15,
+      "mock_provider_requests": 15,
+      "mock_generation_requests": 25
+    },
+    "live_gemini_quality": null,
+    "live_gemini_tokens": null,
+    "live_gemini_cost": null,
+    "actual_live_provider_requests": 0,
+    "real_merchant_pilot": "BLOCKED",
+    "scope": "Actual application APIs/PG/Redis/worker; SDK/provider transports mocked. Query quality uses new fixtures and reuses Batch8 fixture oracle, not Batch8 cases. Local timings exclude intentionally advanced debounce and are not production capacity."
+  },
+  "quality": {
+    "counts": {
+      "final_checks": {
+        "PASS": 356
+      },
+      "final_quality": {
+        "PASS": 90
+      },
+      "initial_checks": {
+        "PASS": 211,
+        "FAIL": 5
+      },
+      "initial_quality_as_recorded": {
+        "PASS": 70,
+        "FAIL": 20
+      }
+    },
+    "retrieval": {
+      "initial": {
+        "eligible_cases_with_expected_products": 40,
+        "mean_recall_at_4": 0.775,
+        "mean_reciprocal_rank_at_4": 0.775,
+        "all_expected_in_top4_cases": 31,
+        "definition": "Mean case recall and first relevant reciprocal rank among raw top4 candidates; empty expected sets excluded. Disclosure correctness is separate."
+      },
+      "final": {
+        "eligible_cases_with_expected_products": 40,
+        "mean_recall_at_4": 1.0,
+        "mean_reciprocal_rank_at_4": 1.0,
+        "all_expected_in_top4_cases": 40,
+        "definition": "Mean case recall and first relevant reciprocal rank among raw top4 candidates; empty expected sets excluded. Disclosure correctness is separate."
+      }
+    },
+    "checker_correction": {
+      "cases": [
+        "lotus/ambiguous-quantity",
+        "mekong/ambiguous-quantity",
+        "jasmine/ambiguous-quantity",
+        "palm/ambiguous-quantity",
+        "river/ambiguous-quantity"
+      ],
+      "original_recorded_pass": 70,
+      "retrospective_disclosure_review_pass": 75,
+      "explanation": "Five initial checker failures treated internal retrieval candidates as disclosed product cards. Initial replies correctly clarified without disclosing a product card. Original source outcomes are preserved, not rewritten.",
+      "other_genuine_quality_failures": 15,
+      "not_a_new_baseline_execution": true
+    },
+    "live": {
+      "status": "NOT_TESTED",
+      "requests": 0,
+      "quality": null,
+      "tokens": null,
+      "cost": null
+    }
+  },
+  "tests": {
+    "linux": {
+      "linux_unique_backend_cases": 384,
+      "main": 381,
+      "final_delta": 20,
+      "counting": "JUnit module basename plus case name, union not sum",
+      "all_final_pass": true
+    },
+    "main": {
+      "tests": 381,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0,
+      "selection": [
+        "test_pilot.py",
+        "test_ai_quality.py",
+        "test_ai_model_services.py",
+        "test_ai_quality_postgres.py",
+        "test_rag.py",
+        "test_checkout_agent.py",
+        "test_payments.py",
+        "test_payments_postgres.py",
+        "test_orders_postgres.py",
+        "test_fulfillment_postgres.py",
+        "test_channels_postgres.py",
+        "test_channels_redis.py",
+        "test_worker_crash_redis.py",
+        "test_login_limit_redis.py",
+        "test_auth_security.py",
+        "test_tenant_identity_postgres.py",
+        "test_automation_postgres.py",
+        "test_durable_messaging.py",
+        "test_security_media.py",
+        "test_operations.py",
+        "test_operations_postgres.py"
+      ],
+      "dependency_integrity": {
+        "checked_distributions": 78,
+        "dependency_errors": 0
+      }
+    },
+    "final_delta": {
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0,
+      "current_models_path": "/app/.venv/validation-current/context/app/models/__init__.py"
+    },
+    "windows_focused_overlapping": 136,
+    "frontend_regressions": 33,
+    "real_browser_distinct_pass": 13,
+    "real_browser_full": 12,
+    "real_browser_focused_mobile": 1,
+    "fixture_browser_pass": 13,
+    "frontend_types_lint_build": "PASS",
+    "scoped_ruff": {
+      "exit": 0,
+      "scope": [
+        "app/main.py",
+        "app/agent/language.py",
+        "app/agent/retrieval.py",
+        "app/api/v1/products.py",
+        "scripts/pilot",
+        "tests/test_pilot.py",
+        "tests/test_pilot_postgres.py"
+      ]
+    },
+    "scope": "Selected suites; platform/delta counts overlap and must not be summed. Main run preceded final validation response fix; current final delta plus actual HTTP probe passed."
+  },
+  "redis_fault": {
+    "prepare": {
+      "stage": "prepare",
+      "owned_run": "af4003859b4849f3a2aa3f836dbef409",
+      "normal_restart_only": true,
+      "original_services_used": false,
+      "raw_transaction_value": 2,
+      "pending_arq_job_created": true,
+      "status": "PASS",
+      "elapsed_ms": 4.002
+    },
+    "outage": {
+      "stage": "outage",
+      "owned_run": "af4003859b4849f3a2aa3f836dbef409",
+      "normal_restart_only": true,
+      "original_services_used": false,
+      "login_http": 503,
+      "webhook_http": 200,
+      "postgres_input_retained_without_notification": true,
+      "status": "PASS",
+      "elapsed_ms": 117.013
+    },
+    "recover": {
+      "stage": "recover",
+      "owned_run": "af4003859b4849f3a2aa3f836dbef409",
+      "normal_restart_only": true,
+      "original_services_used": false,
+      "raw_transaction_retained": true,
+      "pending_arq_job_retained": true,
+      "real_arq_worker_completed": true,
+      "worker_elapsed_ms": 400.825,
+      "outbox_effects": 1,
+      "replay_result": "waiting",
+      "status": "PASS",
+      "elapsed_ms": 448.221
+    }
+  },
+  "support": {
+    "simulated_only": true,
+    "issues_created": 7,
+    "resolutions": 7,
+    "append_only": true,
+    "messages_sent": 0,
+    "records": [
+      {
+        "id": "ab4f14f3adcb48c39cb9c98b5eea729f",
+        "area": "language",
+        "severity": "P2",
+        "summary": "Unfamiliar Khmer names and partial English catalog terms were missed",
+        "status": "RESOLVED_LOCAL",
+        "evidence_sha256": "69c53aef47790a31c7fd7cce7c0216f8e4ca506997c2f33522d294ee232ad3f4",
+        "release_approval": false
+      },
+      {
+        "id": "699d48e3ac6a43e391a83da5d5d78e5a",
+        "area": "language",
+        "severity": "P2",
+        "summary": "Explicit unfamiliar color constraints were discarded",
+        "status": "RESOLVED_LOCAL",
+        "evidence_sha256": "69c53aef47790a31c7fd7cce7c0216f8e4ca506997c2f33522d294ee232ad3f4",
+        "release_approval": false
+      },
+      {
+        "id": "6374a99626054590b3f12873d865ecba",
+        "area": "inventory",
+        "severity": "P1",
+        "summary": "Negative catalog values were accepted and silently changed stock",
+        "status": "RESOLVED_LOCAL",
+        "evidence_sha256": "86e3984d5ad9f001c0e58834c58d02597a1d1bbb76b700ee05bf75550fe500fd",
+        "release_approval": false
+      },
+      {
+        "id": "2af66ab46ffe4b998cfb41dcc0168f88",
+        "area": "catalog",
+        "severity": "P2",
+        "summary": "Manual catalog form invented costs and variant counts",
+        "status": "RESOLVED_LOCAL",
+        "evidence_sha256": "bfdedf06596faa2042b0fedd9653ec1023d2e96ed56dc40b607985bc8438c1d5",
+        "release_approval": false
+      },
+      {
+        "id": "e43076ec2cad4fa2b2aac76435fe904c",
+        "area": "catalog",
+        "severity": "P2",
+        "summary": "Catalog asserted image prices and unverified FX values",
+        "status": "RESOLVED_LOCAL",
+        "evidence_sha256": "bfdedf06596faa2042b0fedd9653ec1023d2e96ed56dc40b607985bc8438c1d5",
+        "release_approval": false
+      },
+      {
+        "id": "8dd3b0176a134f80a72ace6d1a223d79",
+        "area": "catalog",
+        "severity": "P2",
+        "summary": "Nonfinite catalog validation produced a server error",
+        "status": "RESOLVED_LOCAL",
+        "evidence_sha256": "92fabaa4c8850f727782206231c21ef42206f009375aed2219b00054b97021c0",
+        "release_approval": false
+      },
+      {
+        "id": "f0554f80780343728b518abc9e33aa96",
+        "area": "catalog",
+        "severity": "P2",
+        "summary": "Mobile navigation overlapped the product save dialog",
+        "status": "RESOLVED_LOCAL",
+        "evidence_sha256": "e1d05bbc877f54d0955e26e344ed3f970c438ea8fdc53e6e87f8380c62d740c8",
+        "release_approval": false
+      }
+    ]
+  },
+  "final_current_http": {
+    "final_current_source_http": true,
+    "liveness_http": 200,
+    "nonfinite_http": 422,
+    "submitted_secret_echoed": false,
+    "old_api_retained": true
+  },
+  "final_source_match": {
+    "current_application_files": 90,
+    "all_match_final_http_mount": true,
+    "source_snapshot": ".venv\\tokoai-ci-iwknaqoa\\final\\results\\validation-current\\context"
+  },
+  "resource_sample": {
+    "scope": "Owned final pilot containers after selected regression run; point sample, not production sizing",
+    "samples": [
+      {
+        "BlockIO": "16.3MB / 736MB",
+        "CPUPerc": "0.49%",
+        "Container": "2ab07d3b515c52fb0c450d51259a56e1a528834328447f79f6594cfe2e1e3de6",
+        "ID": "2ab07d3b515c",
+        "MemPerc": "35.75%",
+        "MemUsage": "183MiB / 512MiB",
+        "Name": "tokoai-batch9-af4003859b48-postgres",
+        "NetIO": "85.2kB / 93.3kB",
+        "PIDs": "8"
+      },
+      {
+        "BlockIO": "1.24MB / 238kB",
+        "CPUPerc": "0.20%",
+        "Container": "2f132f0be862155adbed5627c49ac331f6cd25b7c0b2d773b21d192d1344dd76",
+        "ID": "2f132f0be862",
+        "MemPerc": "2.89%",
+        "MemUsage": "3.695MiB / 128MiB",
+        "Name": "tokoai-batch9-af4003859b48-redis",
+        "NetIO": "85.2kB / 93.3kB",
+        "PIDs": "6"
+      },
+      {
+        "BlockIO": "9.59MB / 0B",
+        "CPUPerc": "0.00%",
+        "Container": "71daa1d8eee5c40f6f0ec610d98cc71b1ca4a6b911ba4fe7071dcc845a0b18ee",
+        "ID": "71daa1d8eee5",
+        "MemPerc": "0.79%",
+        "MemUsage": "12.07MiB / 1.5GiB",
+        "Name": "tokoai-batch9-af4003859b48-runner",
+        "NetIO": "85.2kB / 93.3kB",
+        "PIDs": "1"
+      },
+      {
+        "BlockIO": "4.33MB / 0B",
+        "CPUPerc": "0.17%",
+        "Container": "18640c084f36242ad883327eb8db7758359814d630ac60a3ea1497f34f858bb9",
+        "ID": "18640c084f36",
+        "MemPerc": "15.60%",
+        "MemUsage": "119.8MiB / 768MiB",
+        "Name": "tokoai-batch9-af4003859b48-api",
+        "NetIO": "94.1kB / 83.5kB",
+        "PIDs": "8"
+      }
+    ]
+  },
+  "preservation": {
+    "prior_containers": 144,
+    "prior_curated_records_match": true,
+    "prior_image_volume_network_ids_retained": {
+      "image": 71,
+      "volume": 80,
+      "network": 31
+    },
+    "new_containers": [
+      {
+        "phase": "initial",
+        "role": "runner",
+        "id": "ee6c2b357b81a6b670ca383ee413228651461ee6c8e24728f0f0ad96763d3a34",
+        "name": "/tokoai-batch9-e329599651ab-runner",
+        "image": "sha256:d6caf66cc13bc7d668e05a29145212ea215d6f7467dd67f5cb3a0586cd5a3517",
+        "running": false,
+        "restart": "no",
+        "exit_code": 0
+      },
+      {
+        "phase": "initial",
+        "role": "redis",
+        "id": "f0ecbc6fc362a4c0ca47a6fa8f7e932916759d1fa52b7e8650fef5a6bbda56e5",
+        "name": "/tokoai-batch9-e329599651ab-redis",
+        "image": "sha256:cadcd1bab92fad78c8303b8301bdce1452c73ae1f0af9cd9794c253d85957b10",
+        "running": false,
+        "restart": "no",
+        "exit_code": 0
+      },
+      {
+        "phase": "initial",
+        "role": "postgres",
+        "id": "9b92f8f2406ee5836ef3b46edd79fb17f938357f1df402b63062de230792237d",
+        "name": "/tokoai-batch9-e329599651ab-postgres",
+        "image": "sha256:ca09e8f9d64114c2eb0a454b6946849f85aacd7abba12849924a698c00fff597",
+        "running": false,
+        "restart": "no",
+        "exit_code": 0
+      },
+      {
+        "phase": "candidate2",
+        "role": "runner",
+        "id": "a96517fe7e2c5814cdeeefe5cfd6489b40702307528361af89d4933e926e7de1",
+        "name": "/tokoai-batch9-6ce624be2ecf-runner",
+        "image": "sha256:d6caf66cc13bc7d668e05a29145212ea215d6f7467dd67f5cb3a0586cd5a3517",
+        "running": false,
+        "restart": "no",
+        "exit_code": 0
+      },
+      {
+        "phase": "candidate2",
+        "role": "redis",
+        "id": "2f99b2381b9a22cc3dbb1e2a6cd003fc80d65b1238b93ae1281e86f904e65e87",
+        "name": "/tokoai-batch9-6ce624be2ecf-redis",
+        "image": "sha256:cadcd1bab92fad78c8303b8301bdce1452c73ae1f0af9cd9794c253d85957b10",
+        "running": false,
+        "restart": "no",
+        "exit_code": 0
+      },
+      {
+        "phase": "candidate2",
+        "role": "postgres",
+        "id": "1fbd7357121c51661a5d96ef42ea3028cc360e02735ce47107d4961ea6b2d4e4",
+        "name": "/tokoai-batch9-6ce624be2ecf-postgres",
+        "image": "sha256:ca09e8f9d64114c2eb0a454b6946849f85aacd7abba12849924a698c00fff597",
+        "running": false,
+        "restart": "no",
+        "exit_code": 0
+      },
+      {
+        "phase": "final",
+        "role": "runner",
+        "id": "71daa1d8eee5c40f6f0ec610d98cc71b1ca4a6b911ba4fe7071dcc845a0b18ee",
+        "name": "/tokoai-batch9-af4003859b48-runner",
+        "image": "sha256:d6caf66cc13bc7d668e05a29145212ea215d6f7467dd67f5cb3a0586cd5a3517",
+        "running": false,
+        "restart": "no",
+        "exit_code": 0
+      },
+      {
+        "phase": "final",
+        "role": "redis",
+        "id": "2f132f0be862155adbed5627c49ac331f6cd25b7c0b2d773b21d192d1344dd76",
+        "name": "/tokoai-batch9-af4003859b48-redis",
+        "image": "sha256:cadcd1bab92fad78c8303b8301bdce1452c73ae1f0af9cd9794c253d85957b10",
+        "running": false,
+        "restart": "no",
+        "exit_code": 0
+      },
+      {
+        "phase": "final",
+        "role": "postgres",
+        "id": "2ab07d3b515c52fb0c450d51259a56e1a528834328447f79f6594cfe2e1e3de6",
+        "name": "/tokoai-batch9-af4003859b48-postgres",
+        "image": "sha256:ca09e8f9d64114c2eb0a454b6946849f85aacd7abba12849924a698c00fff597",
+        "running": false,
+        "restart": "no",
+        "exit_code": 0
+      },
+      {
+        "phase": "final",
+        "role": "api",
+        "id": "a1cbc48496eab76a65fae9128eb1c4921fc30be18cf7688197ba4f2d08512ab6",
+        "name": "/tokoai-batch9-af4003859b48-api-2",
+        "image": "sha256:d6caf66cc13bc7d668e05a29145212ea215d6f7467dd67f5cb3a0586cd5a3517",
+        "running": false,
+        "restart": "no",
+        "exit_code": 0
+      },
+      {
+        "phase": "final",
+        "role": "prior-api",
+        "id": "18640c084f36242ad883327eb8db7758359814d630ac60a3ea1497f34f858bb9",
+        "name": "/tokoai-batch9-af4003859b48-api",
+        "image": "sha256:d6caf66cc13bc7d668e05a29145212ea215d6f7467dd67f5cb3a0586cd5a3517",
+        "running": false,
+        "restart": "no",
+        "exit_code": 0
+      }
+    ],
+    "new_volumes": [
+      "tokoai-batch9-e329599651ab-pg",
+      "tokoai-batch9-e329599651ab-redis",
+      "tokoai-batch9-6ce624be2ecf-pg",
+      "tokoai-batch9-6ce624be2ecf-redis",
+      "tokoai-batch9-af4003859b48-pg",
+      "tokoai-batch9-af4003859b48-redis"
+    ],
+    "new_internal_networks": [
+      "8d77193d4dda52d09db5c8e26758378b942cc9362b54b2414845a5a4c516ca36",
+      "02451cdf1cf1f1eb815f8f51a9a080dbe357d8d7c2aa96ae9fef47500a64392f",
+      "0b787605d4cfb4db18e7f8e2acb8b748057148dd89eaee185cd6da9759d3da30"
+    ],
+    "new_containers_normally_stopped": true,
+    "all_data_and_evidence_retained": true,
+    "protected_evidence_hashes": {
+      "docs/development/batch6-acceptance.json": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "docs/development/batch6-adoption-manifest.json": "981d4e94b63266253daf61b956e8bb35d9da5d9103c9043cee476737f602bf6a",
+      "docs/development/batch6-controlled-adoption.md": "0ba0c17d1700a1f57ed51f42ae259c411fb46d3fa2abdc0125f604ae5a1672f1",
+      "docs/development/batch6-credential-git-plan.md": "015b613f193cd71c3ce13e4b6d206cbb703cc94ddf466fc3b5eba5fd33507d9e",
+      "docs/development/batch6-finalization.md": "f5e587afdc0a8abcc503bf5077c0ea8b4b792544a49df4e060cc1c8fd412bdba",
+      "docs/development/batch6-image-findings.json": "14a919db221e37d4d1df4da993c966f046932c5c7734bdb696a4984c67a2f267",
+      "docs/development/batch6-integration-adoption.md": "69257fb1fce795df0b7c3bd8940954ed244b08c1dcc9dbd9b02be9b895fc11a9",
+      "docs/development/batch6-integration-resources.json": "11a4d62f43ad2fac9908095cef21c7582c0b0004138140d0df806da2b3f5b22e",
+      "docs/development/batch6-legacy-recovery-procedure.md": "18956eb57c523f87128bcb94305a9b5ea1703119213f7b507b2f40c528606c8a",
+      "docs/development/batch6-network-containment.md": "e0065950063d4962613a811133d792fab1038c8cd9ae6a78c4927c15fff9a8b5",
+      "docs/development/batch6-one-shot-finalization.md": "1fa3b4cd406c54ad463900a461ca63f4083602bcf8240e787e5818dfa90a46a5",
+      "docs/development/batch6-overnight-report.md": "a99b7a30d535d7ac6b351f600324715b78f4d935508b5c0ac8076da54bb00ae3",
+      "docs/development/batch6-redis-remediation.md": "bd8acbd86da05d45f74678e54ed8a201b043290ff8e48384038512a02a70c4b6",
+      "docs/development/batch6-redis-resources.json": "e58eb2bc483ab9cbaebaa110b2ca51432f38c6542e7c759ca0869585993f86a5",
+      "docs/development/batch6-release-procedure.md": "40bbd55129681cdf3dd3b020d2927b6dd05e23044b699a615c3da964dce68acb",
+      "docs/development/batch6-verification.json": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8",
+      "docs/development/batch7-acceptance.json": "d32efe80f5462973434073b8aeb5b271ac67567037b37899a388928708a95f20",
+      "docs/development/batch7-ci-alpine-adoption.patch": "cf46652d118ef09783249359ee2d61bf76d0167c8143ab83af2c184781622ea5",
+      "docs/development/batch7-report.md": "abc158b6fa749d61f00e92450c8777552c3dddcc3a92c2465fb022e86bbf95ca",
+      "docs/development/batch7-verification.json": "0cc70abb43ff9468a5a840db766391024cd2c961ba376052aea95d54f256c0be",
+      "docs/development/batch8-acceptance.json": "cf4e318b0998394212c3fb26a4a90cc9d40eb46a1615602e3d8baad8b5432c75",
+      "docs/development/batch8-ci-alpine-adoption.patch": "f0a24929ca3ed33b11c0045d0914b63aece89a804936ca0e6f9e8311de9a3fe2",
+      "docs/development/batch8-quality-results.json": "3091e97d287a50dc58e095fdafe6973a730ce4081fca4968d622226a10e65e20",
+      "docs/development/batch8-report.md": "f813c180e30d3e7d9f26bd01410c2b63a371b44600de23cc08ab9e4f59820eab",
+      "docs/development/batch8-verification.json": "14948ef35c15544962290187d6ede4b97adb2c0a029c530a3fc7506b5e2df0ad"
+    },
+    "protected_count": 25,
+    "critical_contract_hashes": {
+      "app/core/auth.py": "a3fdf6a83e930b44a81a7a2f695f0d8857e4371236ac6c22a3a73af83cf3f876",
+      "app/core/tenancy.py": "074f7c1fa3a3070ed49b3a6d9397071083b4c01c20f41f176086a94d6be56366",
+      "app/core/browser_session.py": "dc7b8863c178c6e724cc04e5805f5436bc08c5bbfe349a6bd56316f17c382437",
+      "app/services/orders.py": "922b62eec8894fad9dd8d779f4077f9013022f9fc2303c18e933ae6d7ec49271",
+      "app/services/payments.py": "eeafaa93e2d3edc55142f10cd2493e41627c768c774531bf7128807c15f34d13",
+      "app/services/fulfillment.py": "bd62fe51041e644989652e20ec02e4328eeac2a18ec7b51d5e2cae4b0869e967",
+      "app/services/automation.py": "cbb1f276a2328f3c12f1ef73a65d78ba09dbc12c37410f54ac0d3d7be239a37f",
+      "app/services/inbound.py": "ba8c1922e2a1c60569ccab02adcf1aa657807e7d8add86de802d380d620488ed",
+      "app/services/outbox.py": "712454621712441ed07251909e3c9d352ea0ebf68dd93f02e282e1bc0bd56954",
+      "app/services/channels.py": "b49b9f5dd498595fbdd2447483809d0ca8a40c9c79f2a6477df137e2b24c5969",
+      "app/services/channel_events.py": "f980eee985b01d95b6b7bef5861f8bf5a7926d5ad4e0734bace75e388463e5ad",
+      "app/services/channel_media.py": "3d6a3e065bcd0f27e0c087760510d83a24745b7fd28f20f65bfc9abf1431a795",
+      "app/services/channel_secrets.py": "a9d29d8c29303b467a4e090cd3aa65f7c44c279ac89bc48fa6279d17d399fe31",
+      "frontend/src/context/AuthContext.tsx": "9a3f764872791e60e670f40bc494808c4c66c75576b0f975714e561f140092f9",
+      "frontend/src/lib/api.ts": "ba6a31cd62cb32c0b8a25d71389606e82441fd8ceabc0936e664dfa11ccc0bc2",
+      "frontend/src/lib/manual-reply.ts": "fa17b8f356856f1d75bf0e4c72b82ab6ee4524a94c9fbfa15e9bd2b993aa96b0"
+    },
+    "branch": "feature/batch-7-development",
+    "commit": "a455ad320f92ce308dc96528205e36f16a7d6eea",
+    "git_cli_invocations": 0,
+    "initial_free_bytes": 54507257856,
+    "final_free_bytes": 53007400960,
+    "remaining_allowance_bytes": 1073741824,
+    "projected_final_free_bytes": 51933659136,
+    "host_runtime_shutdown": {
+      "owned_processes": [
+        {
+          "pid": 27200,
+          "port": 3100,
+          "owned_by_batch9": true
+        },
+        {
+          "pid": 27160,
+          "port": 65209,
+          "owned_by_batch9": true
+        }
+      ],
+      "all_gracefully_stopped": true,
+      "evidence_retained": true
+    },
+    "live_gemini_requests": 0,
+    "live_provider_messages": 0,
+    "real_payments": 0,
+    "original_customer_data_access": false,
+    "cleanup": false,
+    "host_firewall_or_wsl_changes": false,
+    "production_deployment": false
+  },
+  "disk": {
+    "initial_free_bytes": 54507257856,
+    "post_teardown_free_bytes": 53007400960,
+    "closing_free_bytes": 52992552960,
+    "remaining_allowance_bytes": 1073741824,
+    "projected_closing_free_bytes": 51918811136,
+    "required_reserve_bytes": 32212254720,
+    "cleanup_or_compaction": false,
+    "scope": "Host observations include unrelated host activity and retained Docker/filesystem growth; not precise per-artifact attribution."
+  },
+  "prior_batches_unchanged": {
+    "6": {
+      "status": "PAUSED",
+      "PASS": 13,
+      "BLOCKED": 14
+    },
+    "7": {
+      "status": "PARTIAL",
+      "PASS": 15,
+      "BLOCKED": 2
+    },
+    "8": {
+      "status": "PARTIAL",
+      "PASS": 16,
+      "BLOCKED": 1
+    }
+  },
+  "proposal": {
+    "git_invocations": 0,
+    "hunks_and_targets_verified": true,
+    "proposed_python_syntax": "PASS",
+    "patch_sha256": "203e8d9efcd90ab17aeba384edc2b9a3d2bfa658cc8e1ac03161452ddc8f5c6f",
+    "adopted": false
+  },
+  "restrictions": {
+    "live_gemini_calls": 0,
+    "live_provider_messages": 0,
+    "real_payments": 0,
+    "original_customer_data_access": false,
+    "original_service_restart_or_migration": false,
+    "docera_modification": false,
+    "git_operations": 0,
+    "cleanup": false,
+    "image_build_pull_or_dependency_install": false,
+    "firewall_wsl_change": false,
+    "deployment": false,
+    "batch10_started": false
+  },
+  "limitations": [
+    "Authored synthetic cases, not held-out or native-speaker review.",
+    "Limited source-fact oracle; not general hallucination immunity.",
+    "Mocked SDK/provider transports, real application/business/PG/Redis/worker.",
+    "No customer data, credential files or merchant account-state export.",
+    "Real merchant pilot BLOCKED.",
+    "Prior Batch6/7/8 gates unchanged.",
+    "Hosted CI/adoption/current image scans and production operations not established.",
+    "Normal owned Redis restart is not power-loss/PITR validation.",
+    "Local measurements exclude advanced debounce and mocked external latency."
+  ],
+  "evidence_sha256": {
+    ".venv/tokoai-ci-iwknaqoa/baseline.json": "9fe103a70ac9597cb807a023cea04c75baa1f37389c4cea73d18f016741bdb77",
+    ".venv/tokoai-ci-iwknaqoa/docker-before.json": "514166eb4d7196191610f717bc75f253bc480665774501c8efd0bf74d9cbbea3",
+    ".venv/tokoai-ci-iwknaqoa/docker-other-before.json": "5bdf71e216df82279653b9a3e9f3a0c5ee2af98b17ef2830e2a9411b20d77296",
+    ".venv/tokoai-ci-iwknaqoa/docker-after.json": "514166eb4d7196191610f717bc75f253bc480665774501c8efd0bf74d9cbbea3",
+    ".venv/tokoai-ci-iwknaqoa/preservation-final.json": "3546722a4e705b107308db21bd68f8eef85f969efdb3b086c399e7ff79976546",
+    ".venv/tokoai-ci-iwknaqoa/initial/results/pilot/summary.json": "6469f7346a5c2a47b83b09b6c4a7e15d8c3e55e9940cacc26dfbe5c3b3be1690",
+    ".venv/tokoai-ci-iwknaqoa/initial/results/pilot/scenario-results.json": "5da9e7bff0351d1312b08eb2583627236bb68e915b969e9058bb1aac96606dc6",
+    ".venv/tokoai-ci-iwknaqoa/initial/results/pilot/quality-results.json": "f1db91d8af58d7e55bb7ef6c29d48b04da2d87dbac947fb69a711801ba4a6508",
+    ".venv/tokoai-ci-iwknaqoa/final/results/pilot/summary.json": "69c53aef47790a31c7fd7cce7c0216f8e4ca506997c2f33522d294ee232ad3f4",
+    ".venv/tokoai-ci-iwknaqoa/final/results/pilot/scenario-results.json": "3fd56d0f530d8249bf13203fd66cfd470a77d33478fdd118d3c45edc78464f15",
+    ".venv/tokoai-ci-iwknaqoa/final/results/pilot/quality-results.json": "c6596473e5a8f6f55edfa6c9e3184905a6431c82701140e1fc2d363c688eb3ea",
+    ".venv/tokoai-ci-iwknaqoa/candidate2/results/pilot/summary.json": "02cded7ab0186f0aa432f8c2abded3dedd44e062bf458f6a0599ac6dfcf82bd9",
+    ".venv/tokoai-ci-iwknaqoa/additional-debug4-private.log": "b1848f47b78e7e4a39a4ab5d52b6b1289a571007b813a05f0b86b09c343dec58",
+    ".venv/tokoai-ci-iwknaqoa/unit1.xml": "6b2f1aa0b09aaac5befce3d74a37fd1dcdcaf8b4e4a118125af45319b8d875f9",
+    ".venv/tokoai-ci-iwknaqoa/final/results/regression-summary.json": "774722a3ba0132f7b7ef44a99d4916ef0ac7cef1df0abc2367ed61ec78fce61a",
+    ".venv/tokoai-ci-iwknaqoa/final/results/regression.xml": "750ec2b82b9efc23ff238652b0200b6dc94d383b5ab365dffbf2a7fb586b879e",
+    ".venv/tokoai-ci-iwknaqoa/final/results/final-delta4-summary.json": "86e3984d5ad9f001c0e58834c58d02597a1d1bbb76b700ee05bf75550fe500fd",
+    ".venv/tokoai-ci-iwknaqoa/final/results/final-delta4.xml": "3c2b97d11a64b42705ce7fc08f13c119fa64f33e39a547ff2c4c103c90032ec3",
+    ".venv/tokoai-ci-iwknaqoa/unique-test-counts.json": "3608f6211e04d5bb17d870209f61df3f2140a982fbec630723b01d3fb3a57fc2",
+    ".venv/tokoai-ci-iwknaqoa/frontend1-test.log": "4d10877614a64b6b069c6645f3204d41fa66e76b71e7ec0bb9d195f17bc4e127",
+    ".venv/tokoai-ci-iwknaqoa/frontend1-test.json": "bfdedf06596faa2042b0fedd9653ec1023d2e96ed56dc40b607985bc8438c1d5",
+    ".venv/tokoai-ci-iwknaqoa/frontend3-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".venv/tokoai-ci-iwknaqoa/frontend3-types.json": "bfdedf06596faa2042b0fedd9653ec1023d2e96ed56dc40b607985bc8438c1d5",
+    ".venv/tokoai-ci-iwknaqoa/frontend3-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".venv/tokoai-ci-iwknaqoa/frontend3-lint.json": "bfdedf06596faa2042b0fedd9653ec1023d2e96ed56dc40b607985bc8438c1d5",
+    ".venv/tokoai-ci-iwknaqoa/frontend3-build.log": "0b0594680243c281c231710a7986af1061cd5f2b3a8fedc853e7b051bcf9d5b2",
+    ".venv/tokoai-ci-iwknaqoa/frontend3-build.json": "bfdedf06596faa2042b0fedd9653ec1023d2e96ed56dc40b607985bc8438c1d5",
+    ".venv/tokoai-ci-iwknaqoa/browser-real3.log": "02f0ccebf6d6cee04c3c19cb6c368c41c367d308b6b2fd00bf92dc9c255e6b47",
+    ".venv/tokoai-ci-iwknaqoa/browser-real3-summary.json": "bfdedf06596faa2042b0fedd9653ec1023d2e96ed56dc40b607985bc8438c1d5",
+    ".venv/tokoai-ci-iwknaqoa/browser-mobile-final.log": "792c23b1d7887b0f966c2fe2866682618eed30b21c778dbdb249c9e77e331faa",
+    ".venv/tokoai-ci-iwknaqoa/browser-mobile-final-summary.json": "e1d05bbc877f54d0955e26e344ed3f970c438ea8fdc53e6e87f8380c62d740c8",
+    ".venv/tokoai-ci-iwknaqoa/browser-fixtures1.log": "b5291a50dc3fc77469fee4bc055825054b62a2c5176c506732a7e69243651f8c",
+    ".venv/tokoai-ci-iwknaqoa/browser-fixtures1-summary.json": "bfdedf06596faa2042b0fedd9653ec1023d2e96ed56dc40b607985bc8438c1d5",
+    ".venv/tokoai-ci-iwknaqoa/final/results/redis-fault/prepare.json": "13bd3071f3c721244e4e0765064f8bc9d32b50269a4bad06482d1aaacc143e42",
+    ".venv/tokoai-ci-iwknaqoa/final/results/redis-fault/outage.json": "85d4d735343210d6decdc8ba0e6e4650c056b1ac743616d2d3c9202a2757db6d",
+    ".venv/tokoai-ci-iwknaqoa/final/results/redis-fault/recover.json": "579d8f6ad591275933f88740cd110d8c60707af71230035e5aed7f45d028001e",
+    ".venv/tokoai-ci-iwknaqoa/final-database-metadata.json": "e762a7a297685c1d3d2d5df980300e57f360132060716bd24e0104e846207d16",
+    ".venv/tokoai-ci-iwknaqoa/final-http-validation.json": "92fabaa4c8850f727782206231c21ef42206f009375aed2219b00054b97021c0",
+    ".venv/tokoai-ci-iwknaqoa/nonfinite-http-probe.json": "7ba7b62a272ac1c9abe9e62db500f11e986b9d99ebb267e7c50911b4af502392",
+    ".venv/tokoai-ci-iwknaqoa/final-source-match.json": "25fc90c9be9a08884e974b68aa65368ce104daf01f719315628cdfb4301c404c",
+    ".venv/tokoai-ci-iwknaqoa/owned-resource-sample.json": "11b2f56460ec008a4cd3b21789a8f8c25d26b3dd3824ed4268cd33b496c39722",
+    ".venv/tokoai-ci-iwknaqoa/scoped-lint.json": "2411cfef0ece9476f2a8aca2461ed9db99707b900f2396eb70423efa4500dd5f",
+    ".venv/tokoai-ci-iwknaqoa/scoped-lint.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    ".venv/tokoai-ci-iwknaqoa/support-tool-verification.json": "32e75d5e21e08b43adfa6239c171a425e5c1715ea2910f9ebb7a32536e0917ee",
+    ".venv/tokoai-ci-iwknaqoa/ci-proposal-verification.json": "e59fed638e9674aae2c7c24e305db7599ea6851424a6dd1f8b4585408e5a0b67",
+    ".venv/tokoai-ci-iwknaqoa/host-runtime-shutdown.json": "fe3b536f5affc3725b81bb336df43860046b16cd8a17d355555f75bfa2ad6087",
+    ".venv/tokoai-ci-iwknaqoa/network-allocation-audit.json": "ab53752bf177fd7fd55f70888f922bba106f0315cef542fea8e92d04487b2aeb",
+    ".venv/tokoai-ci-iwknaqoa/browser-real3/actual-inbox.png": "f6413adc856722f15376f09aefee2e72b4674398253f9ef97c5e25a1525ad45f",
+    ".venv/tokoai-ci-iwknaqoa/browser-real3/actual-merchant-jasmine.png": "d2173537068a58a2cc9a534ad907eeb189133bcae7e740ffdbf37aff76d912d9",
+    ".venv/tokoai-ci-iwknaqoa/browser-real3/actual-merchant-lotus.png": "b9c8f9a3a5dcdc4278766d59e442d16a70b1e59d0ce8f6af42f01e6018ddf4fd",
+    ".venv/tokoai-ci-iwknaqoa/browser-real3/actual-merchant-mekong.png": "153ee8449245eb94c45511a9c4c7bcac765d09a935ee5fe302aa5fad25067923",
+    ".venv/tokoai-ci-iwknaqoa/browser-real3/actual-merchant-palm.png": "409231885c504bd367777e2ba0ad49c6b5bff9ad31854ffc814ef0c124e9e3b2",
+    ".venv/tokoai-ci-iwknaqoa/browser-real3/actual-merchant-river.png": "8b403cb52972f8bc06120ebdcac231bba83428deed68035eba64b7f62d8f05b4",
+    ".venv/tokoai-ci-iwknaqoa/browser-real3/actual-mobile-reviewed-catalog.png": "c1373e3f12834292ca9ab9acc3a78f384709b93d780439eeca5434171658a113",
+    ".venv/tokoai-ci-iwknaqoa/browser-real3/actual-onboarding.png": "dcca3cd7d7b78e0677fd9ad1af67203f3951eba47a300067f0af11333a9d2277",
+    ".venv/tokoai-ci-iwknaqoa/browser-mobile-final/actual-mobile-modal-hit-test.png": "229208fab5235b047d4de748b563c6c94d4d5c2b4b75e88b24f80103c155a985",
+    ".venv/tokoai-ci-iwknaqoa/browser-fixtures1/batch7-channels-mobile.png": "1a9769b3f92b9c6dbf51d16f2bd656b98bf79f1b3bd558fab0b1efa31f15e894",
+    ".venv/tokoai-ci-iwknaqoa/browser-fixtures1/batch7-inbox-assignment.png": "b37134c2cfe25681ae632ad6e0373dff4128a838a366ceeffa1aa95c2c2ec5a5",
+    ".venv/tokoai-ci-iwknaqoa/browser-fixtures1/batch8-ai-preview-mobile.png": "f9855359ac01e399cd4d21c80c22854514670dd952a9a89a65650b2b09158180",
+    ".venv/tokoai-ci-iwknaqoa/browser-fixtures1/batch8-unpriced-image-draft.png": "f4241a957fed6b07d7a7d2b2c96aaa5ebdb19664e1f073688b091b4e16532f83",
+    ".venv/tokoai-ci-iwknaqoa/browser-fixtures1/catalog-mobile-missing-image.png": "21ec00f85b8466fbfbeabe68cd5d7b92c521967183bb032044ee8da4f00e69cb",
+    ".venv/tokoai-ci-iwknaqoa/browser-fixtures1/dashboard-empty-desktop.png": "b338d5249e0ad87b3f7e3e0c84936367a66e167839af3a74d9f5f2921ffb0ff6",
+    ".venv/tokoai-ci-iwknaqoa/browser-fixtures1/dashboard-empty-mobile.png": "b422e315ba31703c6687fc635a2a00fa51e731595f8d8c887b71bfdf321e5d13",
+    ".venv/tokoai-ci-iwknaqoa/browser-fixtures1/inbox-desktop.png": "91d92769b6f9784089499a136c2c119002b0751268ff5836f1214298509903f1",
+    ".venv/tokoai-ci-iwknaqoa/browser-fixtures1/orders-desktop.png": "0642640a493e0b139336d47be508ea74b0321034df4f64dce03ec980c1d90ddf",
+    ".venv/tokoai-ci-iwknaqoa/browser-fixtures1/orders-mobile.png": "75eba42bd9294436e06d2a168a0bfa47356257d74349332450ad7b31a730a426",
+    ".venv/tokoai-ci-iwknaqoa/browser-fixtures1/receipts-mobile.png": "10c0a4e7353417d53ed61e76c75d4a849b0bebbf687f3e0e1949168b808260ae",
+    ".venv/tokoai-ci-iwknaqoa/browser-fixtures1/synthetic-product.png": "d12515f5c27f0c654d49779f0a2f67698c83c66af6a49b73097f64ab260638f5"
+  },
+  "source_and_deliverable_sha256": {
+    "app/agent/language.py": "6f0b184d4fb60c5599933add77d4b32b4f25f88197843028fcd42a30ca924fd9",
+    "app/agent/retrieval.py": "e6c002972327c5961b461491e6217e9bd0633059ccb9a59830b22fa090afcfd8",
+    "app/api/v1/products.py": "e948018a6b394b73ffbe0942cc04dda384f70e8ee78eae75f3b359575ac4ee79",
+    "app/main.py": "b7dda7561d88f7c133544f1274cbd24eb58c5ced7ea13011c6e33dd5436a041e",
+    "docs/development/batch9-acceptance.json": "aae08d27d01d3e70740fd4319369ce106458a9d9df93e51fc87eec7afd6dcdc4",
+    "docs/development/batch9-ci-alpine-adoption.patch": "203e8d9efcd90ab17aeba384edc2b9a3d2bfa658cc8e1ac03161452ddc8f5c6f",
+    "docs/development/batch9-operations-runbook.md": "79f32af7aac51cf9eff01eba6550df4f98d5745763cfc68df78c47bfe4f73d7f",
+    "docs/development/batch9-report.md": "ee9814d1abc4dbd05bd9dcb4f398a9ce2310c848680debfb78a808130841c11d",
+    "docs/development/batch9-scenario-results.json": "c54e61cfc37ddbc6e3a464b94ec559b925bd443db3a815eaa24ab25fcc43f2cb",
+    "docs/project-context/AI_AGENT_WORKFLOW.md": "78a15f621d2e35d5f027019387e64e6b87c5edc63f7c0c2ae3a8296300a84cdf",
+    "docs/project-context/CODEBASE_MAP.md": "b3f4ed52c608c26968cfe93daf3e99d4bfc480a2456bf4818e7f50bb2c041192",
+    "docs/project-context/CONTEXT_INDEX.md": "bb8b99c337a9cb89061f705aead98b6f6b0385493976f5d65165ea55d3835f5b",
+    "docs/project-context/CURRENT_STATE.md": "b2ee1ff05835094121342b6f8baf2322236bd5505eed6e3ea450d102f12fb7dd",
+    "docs/project-context/DATABASE_AND_API.md": "40df04b727faf4bba2d0d66516ef4e04ebf272f3db84909eb582368ed2a4dfff",
+    "docs/project-context/DEVELOPMENT_GUIDELINES.md": "f21cb78d91fbe37035c6cf5a064f601bd027bf0a23ca4dd476fae6a6e42d916e",
+    "docs/project-context/TECHNICAL_AUDIT.md": "4fdc1c4c89265e46a3ca5a8671b13874eabab9062c8f1382f239c5ecab08de07",
+    "frontend/src/app/dashboard/knowledge-base/page.tsx": "141094851d88d7d219d0a3e17f0f412f4ec2b39ba938cbfae4e39daed6ce3712",
+    "frontend/src/lib/product-draft.ts": "62c5f7c64795650fb06c33b2b09cc799767c944ff224004792567435bccc4d9f",
+    "frontend/tests/browser-smoke.cjs": "521aecf4be2e9700c3ba2c4a802beb5d78fe1e5ad0ded26817e181fbcaae365e",
+    "frontend/tests/pilot-browser.cjs": "319d14664b1cf2752c8b913e5aab2eff6983528550bd6b643a78902b714b9475",
+    "frontend/tests/product-draft.test.cjs": "1eec940198197db969054b55b95af11ddb836160498cc960b1bf027271d74572",
+    "scripts/ci/synthetic.py": "365ace7b5d89209c44cabca2c89b78bd30525dbdd29e3a2efb19cbe2e2d16aea",
+    "scripts/ops/adoption_review.py": "e766cd68b1e456999a5ac549a85746518b241173dfd81e3a36a61760066e74c9",
+    "scripts/pilot/README.md": "6e0dcb5d154a4918493a2cfb97da6db81e0ebd2f6dd39bbc932fbde9cbb73727",
+    "scripts/pilot/common.py": "fcc5ab9a4a0a990e6e12c5c6579e22ca10ea8b3a5b01ba4482efb448828b934c",
+    "scripts/pilot/execute.py": "493ec6eec6d1085d9f40175df0d670ab698a70a3a4a52d77ba45338b76af266b",
+    "scripts/pilot/fixtures/v1.json": "71830dc1bdd8aaa0205285c1cae7044ec7220e87ba1599f39b874b72b2b96439",
+    "scripts/pilot/http_proxy.py": "6d7698adceb413bc8ba2377a8654efd508f0604e3d95a48ea58ec9d336c25c04",
+    "scripts/pilot/initialize.py": "3f49718d22b6926908e9914205787965c1f7073e07d28772b858ea0744a274a7",
+    "scripts/pilot/redis_fault.py": "37c3b91dfdbb2cfb2945bb8671357da3a8ee346578dba15bf8ad5a0b5014db8e",
+    "scripts/pilot/runtime.py": "8ac1b93e4b07fd214125f1a98edeaf0153ee3c400f5f92dd5f5caf6ef61c19bd",
+    "scripts/pilot/server.py": "a5aeb00dbaee66ca5a55f8a2155a1b14eae42a9e743f02cb4ce66234a300ad03",
+    "scripts/pilot/support.py": "594c8be228f8194efaee6d59143b0e3eb668bdf12888db7061bf26b6fab81c3f",
+    "tests/test_pilot.py": "f647e4b532cf8b554277f68268a8eaf212b727c06b0fc54c64356850cb37f89e",
+    "tests/test_pilot_postgres.py": "357588882d4afd52c011ec5688142494b9597f92854d38189defa32bb1c8d31e"
+  },
+  "self_hash_excluded": true
+}

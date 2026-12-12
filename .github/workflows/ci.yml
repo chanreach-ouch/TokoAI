@@ -2,7 +2,7 @@ name: TokoAI synthetic CI
 
 on:
   push:
-    branches: [main, feature/v7-development]
+    branches: [main, feature/v7-development, feature/batch-7-development]
   pull_request:
 
 permissions:
@@ -39,6 +39,21 @@ jobs:
           python scripts/ci/actionlint.py
       - name: Audit all locked application and tooling packages
         run: python scripts/ci/audit.py
+      - name: Release preparation integrity (does not grant GO)
+        run: python -m scripts.release.check
+
+  release-approval-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Mandatory release GO gate (currently expected NO-GO)
+        run: python -m scripts.release.check --require-go
 
   test-backend:
     runs-on: ubuntu-24.04

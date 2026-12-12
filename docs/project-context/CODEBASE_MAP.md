@@ -1,5 +1,53 @@
 # Codebase map
 
+## Product excellence V2 entry points — 2026-12-01
+
+AI changes reuse `app/agent/{context,grounding,language,retrieval}.py` and existing settings preview validation. Catalog API adds optional bounded `limit`/`offset`, retaining owner authorization/array responses. No model/migration/dependency changes. `scripts/ai_quality/conversation_eval.py` supplies the actual-PG development probe; `live_eval.py`/`live_scenarios_v2.json` prepare bounded separately approved raw-model review with dry-run default. Existing evaluators/pilot disclosure oracles recognize both historical cards and natural fact sentences without vacuous money checks.
+
+Shared frontend design-system adds MetricStrip; Sidebar/Topbar/globals/layout apply the existing cobalt/light identity consistently. AssistantPreview extends bounded conversation input; catalog adds24-product pages/mobile search, ProductImage lazy loading, and inbox adds filters/timestamps/nonoverlapping visible-tab polling. Overview/analytics/payments/settings/consultant/orders receive the scoped presentation/query repairs in [V2 report](../development/product-excellence-v2-report.md). Existing browser harnesses cover13 prior actual flows, six product flows and13 fixtures separately.
+
+Public `app/page.tsx`, `app/login/page.tsx` and `app/register/page.tsx` correct inherited unsupported marketing/provider claims and label preview simulations, illustrative prices/ROI/FX and one-shop policy. Public-only private browser evidence covers these routes at six widths with API offline; no provider behavior or theme change.
+
+`scripts/dev/start.ps1` → `scripts/dev/local.py`: fresh guarded runtime, health/URL/private account instructions, Next development server and exact-session stop marker; Windows owned Node tree then normal owned data shutdown, no cleanup/resume/original operation. Existing pilot duplicate envelopes now reuse event timestamps across wall-clock boundaries, preserving application mismatch rejection. New tests: `test_product_v2.py`, `test_local_preview.py`, `test_pilot_webhook_clock.py`; existing AI/product PG tests cover current-name tenant/ambiguity and catalog windows. Synthetic source allowlist includes development helpers/review JSON. Private final evidence `.venv/tokoai-ci-tc0qfn47/product-v2-evidence.json`; [startup instructions](../../scripts/dev/README.md). F2–F5 stay paused.
+
+## Product excellence entry points — 2026-12-01
+
+AI changes reuse `app/agent/{context,language,retrieval,grounding,preferences,workflows,rag}.py`; preview history validation remains in `app/api/v1/settings.py`. `app/services/provider_dispatch.py` adds mock-only selection, not live dispatch. No model/migration/dependency changes. New checks: `tests/test_product_intelligence.py`, `test_product_intelligence_postgres.py`; fixed corpus `tests/fixtures/ai_quality/product-v2.json` and runner `scripts/ai_quality/product_eval.py`.
+
+Frontend `AssistantPreview.tsx` replaces the ai-setup single-question page; `ProductEditor.tsx` uses existing authorized catalog PATCH. MobileBottomNav adds a native More dialog; Sidebar/Topbar/layout/shared design-system improve navigation/accessibility without changing the theme. Settings/inbox/catalog/orders/admin/onboarding/consultant receive the scoped repairs described in [product report](../development/product-excellence-report.md). Existing actual/fixture browser harnesses carry new preview/edit/navigation/order checks. Private evidence `.venv/tokoai-ci-62xm7mhs/product-quality-evidence.json` links baseline/final actual-service results and screenshots. F2–F5 remain paused; historical release manifests are not current product-source attestations.
+
+## Batch 10 release preparation — 2026-11-22
+
+`app/core/runtime_config.py`: shared fail-closed production policy; `transport.py`: verified PostgreSQL/Redis/ARQ TLS and URI credentials; API/worker startup and Alembic wire it through existing lifecycles. `app/ops/validate_config.py`: redacted no-network preflight; `backup.py`: public namespace inventory handling without cleaning data. No new model/revision/dependency.
+
+`scripts/release/`: exact inherited blocker consolidation, local source manifest and mandatory GO check; owned client/clean-catalog migration fixtures, real worker/observability/restore/source rollback, dependency interruption and tiny cached-base packaging. [README](../../scripts/release/README.md) defines scope. `ops/production.env.example` and `ops/release/compose.proposed.yml` are unapplied/incomplete configuration inputs. CI policy and source-copy metadata include the current owner branch/release gates; active proposal is Batch10, all older patch bytes preserved.
+
+Frontend `dashboard/help/page.tsx`, Sidebar/Topbar and MerchantOnboarding links provide truthful role-aware help; mobile topbar is compact without a theme change. Tests: `test_release_config.py`, `test_release_readiness.py`, `test_release_restore.py`, frozen identity migration fixture, CI policy regressions and existing browser harnesses. [Report](../development/batch10-report.md), [blockers](../development/release-blockers.json), [manifest](../development/release-manifest.json), [operations](../operations/deployment-runbook.md).
+
+## Batch 9 simulated pilot additions — 2026-11-20
+
+`scripts/pilot/fixtures/v1.json`: five profiles/90 new cases; `runtime.py` and `initialize.py`: new private owned resources/guarded empty migrations; `common.py`: external-only SDK/provider fixtures; `execute.py`: real APIs/PG/Redis/worker journeys and bounded metrics; `server.py`/`http_proxy.py`: actual Uvicorn plus loopback transport; `redis_fault.py`: owned normal-restart stages; `support.py`: append-only metadata triage/health. Reproduction and boundaries: [README](../../scripts/pilot/README.md), [runbook](../development/batch9-operations-runbook.md).
+
+Application changes: `app/agent/language.py`/`retrieval.py` unfamiliar names/colors, `app/api/v1/products.py` reviewed numeric/variant/current-session/expected_stock guards, `app/main.py` static safe catalog validation errors. Frontend: existing knowledge-base page plus `lib/product-draft.ts`; tests `product-draft.test.cjs`, `pilot-browser.cjs`, and existing fixture browser endpoint option. Backend tests `test_pilot.py`/`test_pilot_postgres.py`. No new application migration/model/dependency. Source-copy CI allowlist/helper use the unapplied Batch9 proposal while preserving prior patches. [Acceptance](../development/batch9-acceptance.json), [verification](../development/batch9-verification.json), [scenarios](../development/batch9-scenario-results.json).
+
+## Batch 8 AI additions — 2026-11-20
+
+`app/agent/language.py`, `context.py`, `retrieval.py`, `grounding.py`, `tools_contract.py`, `preferences.py`, `workflows.py` and `telemetry.py` support the existing `rag.py`/native SDK pipeline. `app/services/ai_budget.py` reserves merchant work for async `gemini.py`/`persona_learner.py`; settings/persona/escalation routes fence current sessions and epochs. No new ORM table or migration. Merchant controls remain in dashboard settings, ai-setup and existing product-image review/onboarding; `frontend/src/lib/product-draft.ts` validates reviewed price/stock.
+
+Versioned synthetic expectations: `tests/fixtures/ai_quality/v1.json`. Reusable offline evaluation: `scripts/ai_quality/evaluate.py`, frozen baseline `legacy_v0.py`, safety/metric definitions in its README. Dedicated tests: `test_ai_quality.py`, `test_ai_quality_postgres.py`, `test_ai_model_services.py`; existing transaction/channel/crash suites remain authoritative. Evidence/status: [Batch8 report](../development/batch8-report.md), [verification](../development/batch8-verification.json), [acceptance](../development/batch8-acceptance.json). Read their scope before making quality claims.
+
+## Batch 7 entry points ? 2026-11-19
+
+- `app/integrations/messaging/`: provider contracts/capabilities, raw verification/normalization, bounded async identity/file/text clients. TikTok remains restricted; live sends disabled.
+- `app/api/v1/channels.py`, `messaging_webhooks.py`: owner configuration and verified merchant/shared Meta callback routing; existing `inbox.py` adds assignment/read/private media/receipt state.
+- `app/services/channels.py`, `channel_secrets.py`, `channel_events.py`, `channel_media.py`: tenant/version policy, encrypted envelopes, durable controls/projections and private media; `provider_dispatch.py` is fixture-only and reuses `outbox.py`.
+- `app/services/inbound.py`, `automation.py`, `orders.py`, `app/worker/tasks.py`: existing processing/policy/business pipeline now explicitly channel-qualified. No parallel agent pipeline.
+- `app/models/channels.py`, `alembic/versions/20261119_0007_messaging_channels.py`, `app/core/schema.py`: additive head0007 /22 tables and readiness contract.
+- `frontend/src/components/ChannelSettings.tsx`, `InboxAttachment.tsx`, `lib/channels.ts`, `app/dashboard/inbox/page.tsx`: actual channel status, owner actions and authorized private attachment UI.
+- `tests/test_messaging_contracts.py`, `test_channel_secrets.py`, `test_channels_postgres.py`, `test_channels_migration.py`, `test_channels_redis.py`: fake provider contracts, actual isolated DB/races, real ARQ crash recovery. `frontend/tests/channels.test.cjs` and `browser-smoke.cjs` cover merchant flows.
+
+See [Batch7 report](../development/batch7-report.md) for exact verification scope and remaining provider approvals.
+
 ## Final execution delta — 2026-11-16
 
 - `scripts/ci/integration.py`: explicit known PG image selection, retained-state/image identity guards and concurrency/capacity checks; `--test-selection postgres` reuses cached app/client images.

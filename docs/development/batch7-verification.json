@@ -1,0 +1,294 @@
+{
+  "batch": 7,
+  "date": "2026-11-19",
+  "baseline": {
+    "branch": "feature/batch-7-development",
+    "commit": "a455ad320f92ce308dc96528205e36f16a7d6eea",
+    "git_mutations": false
+  },
+  "acceptance_file": "docs/development/batch7-acceptance.json",
+  "status": "PARTIAL",
+  "schema": {
+    "head": "20261119_0007",
+    "model_tables": 22,
+    "original_migration_executed": false,
+    "fresh_and_incremental_synthetic_tests": "PASS"
+  },
+  "checks": {
+    "linux_backend": {
+      "passed": 225,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "runtime": {
+        "postgres": "16.16",
+        "vector": "0.8.7",
+        "redis": "8.4.8"
+      },
+      "cached_test_image": "sha256:d6caf66cc13bc7d668e05a29145212ea215d6f7467dd67f5cb3a0586cd5a3517",
+      "current_source_mount_readonly": true,
+      "application_migration_test_sources_match_snapshot": 146,
+      "new_production_image_built": false,
+      "warnings": 103,
+      "dependency_integrity": {
+        "checked_distributions": 78,
+        "dependency_errors": 0
+      },
+      "container": "682cffea13aae8a11a94268c54a2d6653ebf2f6177190fd393c103e4a335e520"
+    },
+    "windows_backend": {
+      "unique_final_passed": 221,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "final_focused_runs": [
+        10,
+        12,
+        13,
+        14
+      ],
+      "overlaps_linux": true,
+      "runtime": {
+        "python": "3.12.10",
+        "postgres": "17.7",
+        "vector": "0.8.1"
+      }
+    },
+    "frontend_unit": {
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "command": "npm.cmd test"
+    },
+    "fixture_chromium": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "external_requests_allowed": false,
+      "screenshots": "private .venv/tokoai-ci-qx7v0r3q/browser-artifacts2"
+    },
+    "frontend_typecheck": "PASS",
+    "frontend_lint": "PASS",
+    "frontend_production_build": "PASS",
+    "frontend_node": "24.22.3",
+    "frontend_npm": "11.19.1",
+    "scoped_ruff": "PASS",
+    "python_syntax": {
+      "status": "PASS",
+      "files": 174
+    },
+    "native_pip_check": "PASS",
+    "offline_locks_exports_npm_sri": "PASS",
+    "all_three_hashed_exports_unchanged": true,
+    "unscoped_ruff": {
+      "status": "NOT_RUN_AS_FULL_GATE",
+      "note": "Expanded check identified 9 pre-existing findings in tests/test_orders_postgres.py; no unrelated cleanup or suppression."
+    },
+    "fresh_dependency_advisory_audits": "NOT_RERUN: package versions and hashed exports unchanged; no new zero-advisory claim."
+  },
+  "providers": {
+    "messenger": "documented fixture contracts; no sandbox/live delivery",
+    "instagram": "documented fixture contracts; no sandbox/live delivery",
+    "telegram": "optional documented fixture contracts plus real isolated ARQ crash; no sandbox/live delivery",
+    "tiktok": "existing restricted boundary; official merchant product contract required"
+  },
+  "safety": {
+    "live_provider_requests": 0,
+    "live_webhook_registrations": 0,
+    "git_mutations": false,
+    "deployment": false,
+    "batch8_started": false,
+    "original_sql_connections": 0,
+    "docera_mutations": false,
+    "original_service_restarts": false,
+    "docker_builds": 0,
+    "docker_pulls": 0,
+    "prune_delete_cleanup": false,
+    "new_docker_containers": 3,
+    "new_docker_volumes": 2,
+    "new_internal_networks": 1,
+    "published_ports": 0,
+    "new_docker_resources": [
+      {
+        "role": "postgres",
+        "id": "0179190f066fd6dc7637fc3f487ba5ffea0ad65088ead52d68f57088c03f112c",
+        "running": false,
+        "restart": "no",
+        "published_ports": false,
+        "exit_code": 0
+      },
+      {
+        "role": "redis",
+        "id": "b7bda11bd2aff1b3b274698384ea4b52a66880320aeacf11ba186c6452924e6b",
+        "running": false,
+        "restart": "no",
+        "published_ports": false,
+        "exit_code": 0
+      },
+      {
+        "role": "runner",
+        "id": "682cffea13aae8a11a94268c54a2d6653ebf2f6177190fd393c103e4a335e520",
+        "running": false,
+        "restart": "no",
+        "published_ports": false,
+        "exit_code": 0
+      }
+    ],
+    "new_data_volumes_retained": [
+      "tokoai-batch7-5f98b0a25890-pg",
+      "tokoai-batch7-5f98b0a25890-redis"
+    ],
+    "new_network_retained": "0bf246d3c99ce02b92f4c1beb0d41a4c7e7dac2bc5350e5b20fea79e980a51c9",
+    "new_native_cluster": {
+      "owned_schema_count": 500,
+      "server_version": "17.7",
+      "vector_version": "0.8.1",
+      "normal_shutdown": true,
+      "owned_pid": 24268,
+      "data_retained": true,
+      "original_sql_connections": 0
+    },
+    "new_frontend_process_stopped": true,
+    "preexisting_container_metadata_compared": 137,
+    "preexisting_container_metadata_changes": [],
+    "original_five": [
+      {
+        "id": "c54a059520113d69bdda781645ce2fd09b13c66315d2478122cc31f4e53a8871",
+        "name": "/tokoai_frontend",
+        "running": false,
+        "restart": "no"
+      },
+      {
+        "id": "e3dbd5d7f858ed498609293776d461eb2a40dd930d200ee9b49411f226862b8b",
+        "name": "/tokoai_backend",
+        "running": false,
+        "restart": "no"
+      },
+      {
+        "id": "302cc1ecc1bd43fc942d8f6cef8fee17c0ff1bdefe3b9a7d91f22f299252be54",
+        "name": "/tokoai_worker",
+        "running": false,
+        "restart": "no"
+      },
+      {
+        "id": "fa8c5109f95eaeaf4aff0c2b60c897143a696078b2cb81e7a32f1105eda45e95",
+        "name": "/tokoai_redis",
+        "running": false,
+        "restart": "no"
+      },
+      {
+        "id": "3e601f38083339943df3b084bcb84f8e3bed9fb508446151d883a0b02cc4e857",
+        "name": "/tokoai_db",
+        "running": false,
+        "restart": "no"
+      }
+    ],
+    "original_native_service": {
+      "state": "Running",
+      "pid": 5748
+    },
+    "tracked_batch6_evidence_hashes_unchanged": 17,
+    "docker_observation_limit": "Daemon unavailable at initial discovery, reachable later. Preservation comparison covers the Docker runtime-validation phase; earlier whole-host history is not asserted."
+  },
+  "disk": {
+    "start_free_bytes": 65266479104,
+    "final_free_bytes": 63466696704,
+    "independent_final_free_bytes": 63466696704,
+    "final_free_gib": 59.11,
+    "runtime_growth_allowance_gib": 6,
+    "remaining_allowance_bytes": 1073741824,
+    "projected_free_bytes": 62392954880,
+    "reserve_bytes": 32212254720,
+    "reserve_met": true
+  },
+  "remaining_blocks": [
+    "Provider sandbox/app/account/domain/scopes/routing and TikTok product contract",
+    "No live outbound adapter/cutover or outbound attachments",
+    "No OAuth login/refresh or remote revocation automation",
+    "Current production packaging/hosted CI/Linux frontend rebuild not verified",
+    "Batch 6 paused operations/adoption/recovery gates unchanged"
+  ],
+  "evidence": [
+    {
+      "path": ".venv/tokoai-ci-qx7v0r3q/docker-run/results/pytest.xml",
+      "sha256": "4806f50a3d1410717092eb9ca58c025e7a30e8f606254f41b582e75ccccde157"
+    },
+    {
+      "path": ".venv/tokoai-ci-qx7v0r3q/docker-run/results/summary.json",
+      "sha256": "fdb596b9184479d3e3a99bed04c879a715bbbf236f7da90a0b7461ea5cee9969"
+    },
+    {
+      "path": ".venv/tokoai-ci-qx7v0r3q/docker-run/source-manifest.json",
+      "sha256": "160d4e1d02a33561172d4742a807b01ff37dc239e00c2ee0afe63485813393cc"
+    },
+    {
+      "path": ".venv/tokoai-ci-qx7v0r3q/docker-preservation.json",
+      "sha256": "395370cd9712d80492b4da153b9c80b449e047c25d037dbb7eeb411df10ea014"
+    },
+    {
+      "path": ".venv/tokoai-ci-qx7v0r3q/native-shutdown.json",
+      "sha256": "a774ba030b50f8ecafa1c8a2e1c4de2096f260f94c98d9305e7e847b268b3df1"
+    },
+    {
+      "path": ".venv/tokoai-ci-qx7v0r3q/source-preservation.json",
+      "sha256": "be44190e810a28170e0153522335e8305db3f21b95698278932ecedb9e4b6815"
+    },
+    {
+      "path": ".venv/tokoai-ci-qx7v0r3q/ci-proposal-verification.json",
+      "sha256": "f8d7b5333556bcc0d22e291c31a7c4536bb2360c6265f34d7402f16138b9b3e0"
+    },
+    {
+      "path": ".venv/tokoai-ci-qx7v0r3q/frontend1-test.log",
+      "sha256": "38f8ab6653f8a801fa74f01d7faecc11876be7d81570a8d03c6026c14f06bdb3"
+    },
+    {
+      "path": ".venv/tokoai-ci-qx7v0r3q/frontend2-typecheck.json",
+      "sha256": "8173d5781c3e8614401cbba0dd9c114052f4bd7cb425425df6c2c53eb6dbd943"
+    },
+    {
+      "path": ".venv/tokoai-ci-qx7v0r3q/frontend3-lint.json",
+      "sha256": "eb42f107ccb6a9290eb678e5ec6ea52ef8774e6ca0d3faa30717bc2420f8e9c9"
+    },
+    {
+      "path": ".venv/tokoai-ci-qx7v0r3q/frontend3-build.json",
+      "sha256": "475fd1ced5da0b2317edb808b286e114d6bda1fa463486a7ec0e0a89c56e96a4"
+    },
+    {
+      "path": ".venv/tokoai-ci-qx7v0r3q/browser2.log",
+      "sha256": "c8b505ffe7af2e8e5a821ad13b9fdc10b2a0da15ab9dcbc5758eb080ee417f58"
+    },
+    {
+      "path": ".venv/tokoai-ci-qx7v0r3q/browser2.json",
+      "sha256": "bfdedf06596faa2042b0fedd9653ec1023d2e96ed56dc40b607985bc8438c1d5"
+    },
+    {
+      "path": ".venv/tokoai-ci-qx7v0r3q/native-pip-check.json",
+      "sha256": "bfdedf06596faa2042b0fedd9653ec1023d2e96ed56dc40b607985bc8438c1d5"
+    },
+    {
+      "path": ".venv/tokoai-ci-qx7v0r3q/syntax.json",
+      "sha256": "e8ef9daac7ec2a35bd1cb912df93e411a2f4c9dbdfa01af6d6dba2ac6e372edb"
+    },
+    {
+      "path": ".venv/tokoai-ci-qx7v0r3q/final-environment-after-docker.json",
+      "sha256": "1ddb7179ec2e5ef9a28be0dfc54aa54a7a11778c10eb5bebdf766fd95f4401b2"
+    },
+    {
+      "path": ".venv/tokoai-ci-qx7v0r3q/tests-10.xml",
+      "sha256": "796e3aa40a4fd80e7cce282d90cd3be7500057ffe46df690f3931ade64458ab4"
+    },
+    {
+      "path": ".venv/tokoai-ci-qx7v0r3q/tests-12.xml",
+      "sha256": "fbb1a6f0bc2fc19d440780a89797a214eda93d660ad76d4916a19570b104bb6d"
+    },
+    {
+      "path": ".venv/tokoai-ci-qx7v0r3q/tests-13.xml",
+      "sha256": "e0ce4380e0799d85b1d9aedc2d266fd5ba6b7dbcbdfd31294d9406a51ae06f93"
+    },
+    {
+      "path": ".venv/tokoai-ci-qx7v0r3q/tests-14.xml",
+      "sha256": "77760b72e625ccd0e70f47999dfc125fc7727d58b12ccd7268f6f1ba596f3a4a"
+    }
+  ],
+  "failed_attempts": "Retained privately (test runs 1,3,4,6,7,8,11 and browser1). Corrected parameter-ID/environment path, historical schema fixtures, safer review-state expectation, new session-version route calls and changed optional TikTok label. Assertions/security payload limits were preserved."
+}

@@ -120,7 +120,7 @@ async def confirm_manual_payment(
                 select(User).where(User.id == order.user_id, User.shop_id == shop_id)
                 .execution_options(populate_existing=True)
             )).scalar_one_or_none()
-            if not buyer or buyer.channel not in {"tiktok", "messenger", "instagram"}:
+            if not buyer or buyer.channel not in {"tiktok", "messenger", "instagram", "telegram"}:
                 raise PaymentError(409, "Order buyer cannot be resolved in this shop")
 
             existing = (await session.execute(

@@ -69,10 +69,10 @@ async def test_policy_changes_invalidate_inflight_ticket_and_checkout(commerce, 
     if change in {'pause_resume', 'mode_roundtrip'}:
         for value in [False, True]:
             req = SettingsUpdate(ai_enabled=value) if change == 'pause_resume' else SettingsUpdate(ai_trust_mode='BALANCED' if not value else 'AUTOPILOT')
-            async with sessions() as session: await update_settings(req, str(owners[0]), session)
+            async with sessions() as session: await update_settings(req, str(owners[0]), session, payload={"ver":0})
     elif change == 'takeover_resume':
         for value in [True, False]:
-            async with sessions() as session: await toggle_takeover(ticket.conversation_id, TakeoverRequest(enabled=value), str(owners[0]), session)
+            async with sessions() as session: await toggle_takeover(ticket.conversation_id, TakeoverRequest(enabled=value), str(owners[0]), session, payload={"ver":0})
     else:
         async with sessions.begin() as session:
             owner = (await session.execute(select(Seller).where(Seller.id == owners[0]))).scalar_one()
@@ -100,7 +100,7 @@ async def test_takeover_during_generation_prevents_tool_and_send(commerce, monke
     ticket = await context(commerce)
     async def generate(**kwargs):
         async with sessions() as session:
-            await toggle_takeover(ticket.conversation_id, TakeoverRequest(enabled=True), str(owners[0]), session)
+            await toggle_takeover(ticket.conversation_id, TakeoverRequest(enabled=True), str(owners[0]), session, payload={"ver":0})
         return SimpleNamespace(function_calls=[SimpleNamespace(name='create_order', args=checkout().model_dump(mode='json'))])
     generation = AsyncMock(side_effect=generate)
     monkeypatch.setattr(rag.client.aio.models, 'generate_content', generation)
@@ -131,7 +131,7 @@ async def test_takeover_serializes_with_actual_outbound_submission(commerce, mon
     await asyncio.wait_for(started.wait(), 5)
     async def takeover():
         async with sessions() as session:
-            return await toggle_takeover(ticket.conversation_id, TakeoverRequest(enabled=True), str(owners[0]), session)
+            return await toggle_takeover(ticket.conversation_id, TakeoverRequest(enabled=True), str(owners[0]), session, payload={"ver":0})
     taking = asyncio.create_task(takeover())
     try:
         with pytest.raises(asyncio.TimeoutError): await asyncio.wait_for(asyncio.shield(taking), .1)
@@ -231,6 +231,9 @@ async def test_model_cannot_request_mutating_tools_without_autopilot_context(com
     with pytest.raises(AutomationBlocked):
         await rag.run_agent(ticket.buyer_id, ticket.shop_id, 'buy', [], action_id='EVENT',
                             policy_ticket=None if mode == 'PREVIEW' else ticket)
-    assert generation.call_args.kwargs['config'].tools is None
+    if mode == 'PREVIEW':
+        generation.assert_not_awaited()  # Direct untrusted calls cannot spend model tokens.
+    else:
+        assert generation.call_args.kwargs['config'].tools is None
     create.assert_not_awaited()
     assert await inventory(commerce) == (2, 2, 0)

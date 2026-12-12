@@ -26,11 +26,14 @@ export interface ConversationSummary {
   communication_style_notes?: string | null; is_human_takeover: boolean; takeover_reason?: string | null;
   last_message?: string; last_media_type?: string; last_delivery_status?: string; last_delivery_error?: string | null;
   channel?: string; updated_at: string; last_bargain_at?: string | null; bargain_offered_price?: number | null;
+  unread_count?: number; assigned_to?: string | null;
 }
 export interface InboxMessage {
   id: string; role: string; content: string; is_draft?: boolean; delivery_status: string; created_at: string;
   media_type?: string; media_url?: string | null; audio_duration_sec?: number | null; transcription?: string | null;
   type?: string;
+  provider_edited_at?: string | null; provider_deleted?: boolean;
+  attachments?: { id: string; kind: string; status: string }[];
   delivery?: { outbox_id: string; error_code?: string | null; review_required?: boolean; reviewed_at?: string | null } | null;
 }
 export interface AutomationTurn { id: string; status: string; error_code?: string | null }

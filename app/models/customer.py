@@ -14,7 +14,7 @@ class Customer(Base):
     __table_args__ = (
         UniqueConstraint("shop_id", "platform_source", "platform_id", name="uq_customer_identity"),
         UniqueConstraint("id", "shop_id", "platform_source", "platform_id", name="uq_customer_binding"),
-        CheckConstraint("platform_source IN ('tiktok', 'messenger', 'instagram')", name="ck_customer_channel"),
+        CheckConstraint("platform_source IN ('tiktok', 'messenger', 'instagram', 'telegram')", name="ck_customer_channel"),
     )
     
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)

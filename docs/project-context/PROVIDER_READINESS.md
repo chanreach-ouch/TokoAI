@@ -1,5 +1,28 @@
 # Provider readiness — 2026-11-10
 
+## Batch 7 documented boundaries ? 2026-11-19
+
+Required by existing implementation/product references: TikTok, Messenger and Instagram. Telegram is an **optional** addition evaluated for this request, not an inferred existing product promise. Local fixtures and actual isolated PostgreSQL/browser tests do not establish provider sandbox or production readiness. No live requests, messages, registrations, subscription changes or revocations were performed.
+
+| Provider | Implemented local boundary | External requirements / deliberate limits |
+| --- | --- | --- |
+| Messenger | Merchant/shared-app raw X-Hub-Signature-256 verification, challenge, account routing, text/images/audio normalization, edits/deletion/handoff, explicit-ID delivery/read reconciliation, Page-token identity comparison, text Send API formatting/errors through fixture-only transport | Meta app and Page ownership, appropriate Page access token, pages_messaging/pages_manage_metadata and any login/listing scopes, app review/advanced access, webhook subscription, HTTPS domain, policy/routing review and real sandbox fixtures. Identity validation does not certify token scopes or account eligibility. Standard 24h reply window only. |
+| Instagram | Instagram Login professional-account identity comparison, Meta signature/challenge, tenant routing, text/image/media/edit/deletion/read normalization, fixture-only graph.instagram.com text submission | Registered Meta app/redirect domains, professional account, instagram_business_basic and instagram_business_manage_messages, reviewed access, messaging subscriptions, conversation routing control and real sandbox. OAuth login/code exchange/token refresh automation is not shipped; owner-provisioned tokens are the local config path. No delivery receipt or extended messaging-window promise. |
+| Telegram (optional) | Bot-token getMe identity comparison, separate documented webhook secret header, private user chats only, update_id replay guard, text/image/audio/edit parsing, fixed-host getFile/private cache, fixture-only sendMessage and structured retry errors | Owner-created bot/token, HTTPS callback registration with secret_token, real sandbox bot/user fixtures. No group/channel/business updates, remote setWebhook/deleteWebhook, Bot API delivery/read receipts or deletion notifications are claimed. Console token regeneration is separate from local disconnect. |
+| TikTok | Existing HMAC/thin normalized durable input preserved; explicitly restricted adapter boundary | Exact merchant product/API eligibility, verified signed wire schema, authorization/scopes, official send/idempotency/receipt/media/windows and sandbox access remain unavailable. TikTok Shop customer-service APIs are not assumed equivalent to an arbitrary messaging API. No endpoint invented or direct send enabled. |
+
+All three documented provider clients use fixed API hosts and bounded async HTTP. The existing outbox owns attempts, ordering and uncertain-outcome review; only a proven structured rejection can retry (max five). ProviderClient and FixtureProviderAdapter reject live transports. Outbound attachments are not exposed; text-only outbox submission is explicit. Media is inbound/private only. Permissions and domain-dependent OAuth/subscription/revocation work need an owner-selected registered app and sandbox; no public connection flow pretends these steps completed.
+
+Official references reviewed for the implemented wire contracts:
+
+- [Telegram Bot API](https://core.telegram.org/bots/api): getMe, update_id/private Message/edited_message, secret_token header, sendMessage errors/retry_after, getFile and file limits. Local limits are stricter than the provider ceiling.
+- [Meta webhook verification](https://developers.facebook.com/docs/graph-api/webhooks/getting-started/): raw SHA256 HMAC and challenge; no invented signed timestamp freshness requirement.
+- [Messenger quick start](https://developers.facebook.com/docs/messenger-platform/getting-started/quick-start) and [Page webhook fields](https://developers.facebook.com/docs/graph-api/webhooks/reference/page/): Page/PSID messaging and message_edits.
+- [Instagram Business Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/business-login) and [Instagram messaging changelog](https://developers.facebook.com/documentation/business-messaging/instagram-messaging/changelog/): Instagram Login host/scopes, professional eligibility, routing and messaging-window constraints.
+- [Graph v27 message reference](https://developers.facebook.com/docs/graph-api/reference/v27.0/message): version-specific reference; Graph v27 is fixed in the local contract client, not silently advanced.
+
+Provider sandbox verification is **BLOCKED for every provider**. These documents are inputs to contract fixtures, not approval evidence. See [acceptance](../development/batch7-acceptance.json) and [verification](../development/batch7-verification.json).
+
 Public documentation was reviewed read-only. No provider endpoint, sandbox or
 live credential was exercised. Missing contracts/credentials block adapters;
 mock tests prove local behavior only. No provider was enabled in Batch 6.

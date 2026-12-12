@@ -110,9 +110,11 @@ async def create_order(session, *, shop_id, buyer_platform_id, action_key, reque
         raise OrderError("A trusted checkout action ID is required")
     if not buyer_platform_id or len(buyer_platform_id) > 256:
         raise OrderError("Invalid buyer identity")
-    if channel != "tiktok":
+    from app.integrations.messaging.contracts import CHANNELS
+    if channel not in CHANNELS:
         raise OrderError("Unsupported checkout channel")
-    fingerprint = hashlib.sha256(json.dumps({"buyer": buyer_platform_id, **request.model_dump(mode="json")}, sort_keys=True).encode()).hexdigest()
+    identity = {"buyer": buyer_platform_id, **request.model_dump(mode="json")}
+    fingerprint = hashlib.sha256(json.dumps({"channel": channel, **identity}, sort_keys=True).encode()).hexdigest()
     try:
         async with session.begin():
             initial = (await session.execute(select(Shop).where(Shop.id == shop_id))).scalar_one_or_none()
@@ -126,6 +128,12 @@ async def create_order(session, *, shop_id, buyer_platform_id, action_key, reque
             ).with_for_update().execution_options(populate_existing=True))).scalars().all()
             if len(convs) != 1 or convs[0].is_human_takeover:
                 raise OrderError("Checkout requires an active unpaused conversation")
+            from app.services.channels import require_connection
+            from app.integrations.messaging.contracts import ProviderError
+            try:
+                await require_connection(session, convs[0], check_reply_window=True)
+            except ProviderError:
+                raise OrderError("Checkout channel is unavailable") from None
             if not owner.ai_enabled:
                 raise OrderError("Shop automation is paused")
             if policy_ticket is not None:
@@ -137,7 +145,13 @@ async def create_order(session, *, shop_id, buyer_platform_id, action_key, reque
                 Order.shop_id == shop.id, Order.action_key == action_key,
             ))).scalar_one_or_none()
             if existing:
-                if existing.request_fingerprint != fingerprint:
+                legacy_hash = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+                legacy_user = (await session.execute(select(User.id).where(User.id == existing.user_id,
+                    User.shop_id == shop.id, User.channel == channel, User.tiktok_open_id == buyer_platform_id))).scalar_one_or_none()
+                compatible_legacy = channel == "tiktok" and legacy_user is not None and existing.request_fingerprint == legacy_hash
+                if legacy_user is None:
+                    raise OrderError("Checkout action belongs to a different qualified buyer")
+                if existing.request_fingerprint != fingerprint and not compatible_legacy:
                     raise OrderError("Checkout action was already used with different details")
                 if existing.stock_released or existing.status == "CANCELLED":
                     raise OrderError("Cancelled checkout action cannot be reused")

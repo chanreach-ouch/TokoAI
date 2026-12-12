@@ -298,7 +298,7 @@ async def collect_cod(session, shop, actor, order, parcel, command):
             select(User).where(User.id == order.user_id, User.shop_id == shop.id)
         )
     ).scalar_one_or_none()
-    if not buyer or buyer.channel not in {"tiktok", "messenger", "instagram"}:
+    if not buyer or buyer.channel not in {"tiktok", "messenger", "instagram", "telegram"}:
         raise HTTPException(409, "Buyer identity requires reconciliation")
     customer = (
         await session.execute(

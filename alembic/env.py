@@ -6,6 +6,7 @@ from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.config import settings
+from app.core.transport import database_options
 from app.models import Base
 
 config = context.config
@@ -34,7 +35,8 @@ def run_on_connection(connection):
 
 
 async def run_async():
-    engine = create_async_engine(settings.DATABASE_URL, poolclass=pool.NullPool)
+    url, connect_args = database_options(settings)
+    engine = create_async_engine(url, connect_args=connect_args, poolclass=pool.NullPool)
     try:
         async with engine.connect() as connection:
             await connection.run_sync(run_on_connection)

@@ -16,12 +16,31 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from sqlalchemy.exc import IntegrityError
 
-from app.models import Base, Seller, Shop, Customer, User, Order, Conversation, Message, Product, PaymentTransaction
+from app.models import Base, Seller, Shop, Customer, User, Order, Conversation, Product, PaymentTransaction
 import test_payments_postgres as payment_fixtures
 
 payment_database = payment_fixtures.payment_database
 
-HEAD = '20261109_0006'
+HEAD = '20261119_0007'
+
+
+async def pre_channel_fixture(connection):
+    """Model an old release only inside this newly created, empty fixture schema."""
+    schema = connection.sync_connection.get_execution_options()['schema_translate_map'][None]
+    assert schema.startswith('payment_test_') and len(schema) == len('payment_test_') + 32
+    for table in ('channel_connections', 'channel_audits', 'provider_receipts', 'message_attachments'):
+        assert await connection.scalar(text(f'SELECT count(*) FROM {table}')) == 0
+    for table, columns in {
+        'conversations': ('connection_id', 'assigned_to', 'unread_count', 'read_through_at', 'read_through_id'),
+        'inbound_events': ('provider_message_id', 'connection_id', 'connection_version', 'provider_occurred_at', 'provider_sequence'),
+        'outbound_messages': ('connection_id', 'connection_version', 'delivered_at', 'read_at'),
+        'messages': ('provider_edited_at', 'provider_edit_sequence', 'provider_deleted'),
+    }.items():
+        for column in columns:
+            await connection.execute(text(f'ALTER TABLE {table} DROP COLUMN {column}'))
+    await connection.execute(text('DROP TABLE message_attachments, provider_receipts, channel_audits, channel_connections'))
+    await connection.execute(text('ALTER TABLE sellers DROP CONSTRAINT uq_staff_shop_binding'))
+    await connection.execute(text('ALTER TABLE inbound_events DROP CONSTRAINT uq_event_tenant'))
 
 
 def upgrade_on(sync, revision='head'):
@@ -92,6 +111,7 @@ async def test_0005_fulfillment_upgrade_preserves_unverified_legacy_shipping(pay
         schema = connection.sync_connection.get_execution_options()['schema_translate_map'][None]
         await connection.execute(text(f'SET LOCAL search_path TO "{schema}", public'))
         # These newly created fixture tables contain no shipment/collection data.
+        await pre_channel_fixture(connection)
         await connection.execute(text('DROP TABLE cod_collections, fulfillment_actions, shipments'))
         await connection.execute(text('ALTER TABLE orders DROP COLUMN order_state'))
         await connection.execute(text("UPDATE orders SET status='SHIPPED', tracking_number='OLD-UNVERIFIED', waybill_url='https://example.invalid/old', logistics_provider='Old text' WHERE shop_id=:s"), {'s':shops[0][0]})
@@ -119,9 +139,9 @@ async def test_outbox_upgrade_preserves_legacy_message_without_claiming_acceptan
         await session.flush()
         session.add(Shop(id=shop, owner_id=owner, name='Retained shop', tiktok_page_id='retained-page'))
         await session.flush()
-        session.add(Conversation(id=conversation, seller_id=owner, shop_id=shop, channel='tiktok', customer_platform_id='buyer'))
-        await session.flush()
-        session.add(Message(id=message, conversation_id=conversation, role='ai', content='Retain historical text', delivery_status='submitted'))
+        # Seed the frozen 0004 contract; current ORM fields do not exist yet.
+        await session.execute(text(f'INSERT INTO "{schema}".conversations (id,seller_id,shop_id,channel,customer_platform_id,created_at,updated_at) VALUES (:c,:o,:s,\'tiktok\',\'buyer\',now(),now())'), {'c':conversation,'o':owner,'s':shop})
+        await session.execute(text(f'INSERT INTO "{schema}".messages (id,conversation_id,role,content,delivery_status,created_at) VALUES (:m,:c,\'ai\',\'Retain historical text\',\'submitted\',now())'), {'m':message,'c':conversation})
     await migrate(engine, schema)
     async with engine.begin() as connection:
         await connection.execute(text(f'SET LOCAL search_path TO "{schema}", public'))
@@ -233,6 +253,7 @@ async def test_already_applied_0003_model_schema_upgrades_and_binds_only_known_i
         await connection.execute(text(f'SET LOCAL search_path TO "{schema}", public'))
         # Only these newly generated, empty fixture tables are removed to model
         # the pre-messaging release. No schema or application history is dropped.
+        await pre_channel_fixture(connection)
         await connection.execute(text('DROP TABLE delivery_attempts, inbound_events, outbound_messages, inbound_turns, cod_collections, fulfillment_actions, shipments'))
         await connection.execute(text('ALTER TABLE orders DROP COLUMN order_state'))
         await connection.execute(text('ALTER TABLE conversations DROP CONSTRAINT uq_conversation_delivery_identity'))

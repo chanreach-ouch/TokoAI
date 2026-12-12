@@ -1,5 +1,23 @@
 # Production operations and disposable rehearsal
 
+## Batch 7 source-only operating boundary ? 2026-11-19
+
+Batch 6 remains **PAUSED, 13 PASS / 14 BLOCKED**; historical dated sections below are not current approval. No original data, Docker resources, providers, Git history or deployment were changed. Review [Batch 7 report](../development/batch7-report.md) before adopting head0007; readiness now requires that source head, but no merchant migration is authorized.
+
+Provision MESSAGING_CREDENTIAL_KEYS as a secret JSON key-ID map to URL-safe base64 encodings of exactly 32 independent CSPRNG bytes; set MESSAGING_ACTIVE_KEY to an existing key ID. Do not reuse JWT, provider or metrics secrets. Settings accept service-mounted secrets through TOKOAI_SECRETS_DIR. Empty/malformed/missing rings fail closed. Keep keys in independently encrypted, access-controlled recovery storage together with encrypted DB/media backups. A DB dump alone cannot recover channel credentials or encrypted attachment locators.
+
+To stage key rotation, add a new key ID and select it for new writes while retaining all old IDs. Do not retire an old key until a separately reviewed re-encryption/recovery procedure covers every retained credential and attachment. Automatic key retirement/re-encryption is not implemented. The channel credentials endpoint replaces a provider token for the same account, disables ingress and pauses work; operator-reviewed sandbox revalidation is required. Identity mismatch must never be repaired by copying credentials or changing tenant/account IDs.
+
+For a shared Meta app, configure META_WEBHOOK_APP_SECRET and META_WEBHOOK_VERIFY_TOKEN in the server secret store, then choose platform mode. Merchant mode stores each app's secret/verifier encrypted. Domain/TLS, app identity, approved scopes, eligible accounts and subscriptions must be reviewed before any sandbox callback registration. Do not register a webhook during routine testing. No public endpoint enables ingress; live sending is unconditionally disabled. Do not add an enable flag as a cutover shortcut.
+
+Disconnect is local: credentials are removed, ingress stops, conversation epochs advance and pending sends are blocked. Audit/history and confirmed account reservations remain. The owner must separately remove subscriptions/revoke permissions or regenerate bot tokens in the provider console. No remote revocation claim is made.
+
+Media is private. Approve exact provider CDN hosts in MEDIA_ALLOWED_HOSTS only after checking the actual sandbox delivery contract; arbitrary hosts, redirects and private/reserved DNS addresses are rejected. Images are sanitized JPEG/PNG/WebP ?5 MiB; audio has MIME/magic and ?10 MiB bounds. Unsupported/multiple media hands off before model quota. Cached files are tenant-authorized on every read and sender deletion prevents later downloads. No media retention/purge policy was silently introduced.
+
+Review unknown generation/submission outcomes and old edited/deleted input without resending/replaying business effects. Provider acceptance is not delivery. Standard Meta 24-hour replies only; ad/human-agent exceptions are not assumed. Telegram has no delivery/read receipts in this Bot API integration. Receipt recovery updates projections only, including for paused shops; it never sends or generates.
+
+The separate batch7-ci-alpine-adoption.patch targets current head0007 and preserves the Batch 6 proposal files. Its hunk contexts/Python syntax were checked without Git; Docker/hosted execution remains unverified. Do not reuse cached head0006 image/build evidence for this changed application. Original migration, restoration/cutover, production operations and hosted CI still require the pre-existing review/approval gates.
+
 ## Batch 6 one-shot acceptance package — 2026-11-16
 
 [Finalization package](../development/batch6-one-shot-finalization.md), [machine gates](../development/batch6-acceptance.json) and [current sanitized evidence](../development/batch6-verification.json) supersede earlier resume points. Batch6 is **PARTIAL:11 PASS/1 FAIL/15 BLOCKED mandatory gates**; roadmap Batch7 remains unstarted. Baseline feature/v7-development/2e3cf1741342ecc17ffe83466f8a15e8f7ef93ab unchanged; existing dirty work preserved.

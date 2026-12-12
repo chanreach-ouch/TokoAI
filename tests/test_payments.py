@@ -94,6 +94,10 @@ class FakeSession:
         if len(set(refs)) != len(refs):
             raise IntegrityError("duplicate reference", {}, Exception("unique reference"))
 
+    async def commit(self):
+        await self.flush()
+        self.commits += 1
+
 
 @pytest.fixture
 def world():
@@ -112,6 +116,7 @@ def world():
     for seller in (owner, other, staff):
         seller.ai_enabled, seller.token_version, seller.automation_version = True, 0, 0
         seller.ai_trust_mode = "AUTOPILOT"
+        seller.ai_token_usage, seller.ai_message_limit = 0, 50
     buyer.channel = foreign_buyer.channel = "tiktok"
     customer.platform_source = foreign_customer.platform_source = "tiktok"
     db = FakeSession([owner, other, shop, foreign_shop, staff, buyer, foreign_buyer, order, foreign_order, customer, foreign_customer])
@@ -311,8 +316,9 @@ def test_unconfigured_signing_cannot_issue_or_accept_tokens(monkeypatch, key):
 
 
 @pytest.mark.parametrize("attached", [False, True])
+@pytest.mark.parametrize("message", ["check receipt", "buy"])
 @pytest.mark.asyncio
-async def test_model_receipt_claim_cannot_mutate_payment_or_choose_order(world, attached):
+async def test_model_receipt_claim_cannot_mutate_payment_or_choose_order(world, attached, message):
     from app.agent import rag
     cm = MagicMock()
     cm.__aenter__ = AsyncMock(return_value=world.db)
@@ -320,8 +326,8 @@ async def test_model_receipt_claim_cannot_mutate_payment_or_choose_order(world, 
     reply = SimpleNamespace(function_calls=[SimpleNamespace(name="confirm_payment_slip",args={"bank_name":"Fake","amount":0.01,"transaction_ref":"REPLAY","order_id":2})])
     generate = AsyncMock(return_value=reply)
     with patch.object(rag,"AsyncSessionLocal",return_value=cm), patch.object(rag,"retrieve_relevant_products",AsyncMock(return_value=[])), patch.object(rag,"load_image_part",AsyncMock(return_value=None)), patch.object(rag,"check_policy",AsyncMock()), patch.object(rag.client.aio.models,"generate_content",generate):
-        result = await rag.run_agent("buyer-a",world.shop.id,"check receipt",[],image_url="fake-image" if attached else None, policy_ticket=SimpleNamespace(shop_id=world.shop.id, buyer_id="buyer-a", channel="tiktok", mode="AUTOPILOT"))
-    assert "មិនទាន់" in result
+        result = await rag.run_agent("buyer-a",world.shop.id,message,[],image_url="fake-image" if attached else None, policy_ticket=SimpleNamespace(shop_id=world.shop.id, buyer_id="buyer-a", channel="tiktok", mode="AUTOPILOT"))
+    assert "does not verify payment" in result
     assert world.order.status == world.foreign_order.status == "PENDING"
     assert world.customer.lifetime_value_usd == 0 and not world.db.added
-    assert generate.await_count == 1
+    assert generate.await_count == (0 if message == "check receipt" else 1)

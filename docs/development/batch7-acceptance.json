@@ -1,0 +1,239 @@
+{
+  "batch": 7,
+  "date": "2026-11-19",
+  "status": "PARTIAL",
+  "scope": "PASS certifies the stated local implementation/fixture/synthetic checks only. It does not authorize live providers, original migrations, deployment, production readiness or Batch 6 closure.",
+  "baseline": {
+    "branch": "feature/batch-7-development",
+    "commit": "a455ad320f92ce308dc96528205e36f16a7d6eea",
+    "git_mutations": false
+  },
+  "batch6": {
+    "status": "PAUSED",
+    "PASS": 13,
+    "BLOCKED": 14,
+    "criteria_modified": false
+  },
+  "counts": {
+    "PASS": 15,
+    "FAIL": 0,
+    "BLOCKED": 2,
+    "NOT_TESTED": 0
+  },
+  "criteria": [
+    {
+      "id": "B7-01",
+      "criterion": "Provider adapter architecture",
+      "status": "PASS",
+      "evidence": [
+        "app/integrations/messaging/contracts.py",
+        "app/integrations/messaging/client.py",
+        "app/services/provider_dispatch.py",
+        "tests/test_messaging_contracts.py"
+      ],
+      "known_limitations": "TikTok remains a restricted boundary; a provider addition still requires its documented contract, capability registration and schema review.",
+      "required_next_action": "Review provider-specific sandbox contracts before extension."
+    },
+    {
+      "id": "B7-02",
+      "criterion": "Provider-specific webhook security",
+      "status": "PASS",
+      "evidence": [
+        "app/integrations/messaging/webhooks.py",
+        "app/api/v1/messaging_webhooks.py",
+        "tests/test_messaging_contracts.py",
+        "tests/test_channels_postgres.py"
+      ],
+      "known_limitations": "Fixture signatures/secrets only; actual subscription/HTTPS routing is unverified. No invented signed-timestamp freshness.",
+      "required_next_action": "Verify exact official callback samples in owner-approved sandboxes."
+    },
+    {
+      "id": "B7-03",
+      "criterion": "Tenant isolation",
+      "status": "PASS",
+      "evidence": [
+        "tests/test_channels_postgres.py",
+        "tests/test_channels_migration.py",
+        "tests/test_tenant_identity_postgres.py"
+      ],
+      "known_limitations": "One channel/provider/shop; confirmed disconnected identities remain reserved. No automatic legacy identity adoption.",
+      "required_next_action": "Retain tenant/composite-FK and current-role/session regression gates."
+    },
+    {
+      "id": "B7-04",
+      "criterion": "Inbound event normalization",
+      "status": "PASS",
+      "evidence": [
+        "app/integrations/messaging/webhooks.py",
+        "tests/test_messaging_contracts.py",
+        "tests/test_channels_postgres.py"
+      ],
+      "known_limitations": "Documented private-message shapes only; unsupported groups/business/other envelopes are ignored or rejected. TikTok actual product wire unverified.",
+      "required_next_action": "Add authenticated sandbox fixtures without guessing provider equivalence."
+    },
+    {
+      "id": "B7-05",
+      "criterion": "Durable message processing",
+      "status": "PASS",
+      "evidence": [
+        "app/services/inbound.py",
+        "app/worker/tasks.py",
+        "tests/test_durable_messaging.py",
+        "tests/test_channels_redis.py"
+      ],
+      "known_limitations": "Fresh isolated PostgreSQL/Redis and real ARQ verified; no current production rollout or off-site recovery certification.",
+      "required_next_action": "Preserve DB authority and use current source for hosted integration checks."
+    },
+    {
+      "id": "B7-06",
+      "criterion": "Deduplication and replay safety",
+      "status": "PASS",
+      "evidence": [
+        "tests/test_channels_postgres.py",
+        "tests/test_durable_messaging.py",
+        "tests/test_channels_redis.py"
+      ],
+      "known_limitations": "Late/changed/uncertain effects require human review; they are not automatically regenerated or resent.",
+      "required_next_action": "Preserve event IDs, immutable input, channel-qualified lanes and unknown-outcome fences."
+    },
+    {
+      "id": "B7-07",
+      "criterion": "Outbound messaging",
+      "status": "BLOCKED",
+      "evidence": [
+        "app/services/outbox.py",
+        "app/services/provider_dispatch.py",
+        "app/integrations/messaging/client.py",
+        "tests/test_channels_postgres.py"
+      ],
+      "known_limitations": "Text formatting/authentication/acceptance/rejection/window behavior is fixture-tested for Messenger/Instagram/Telegram. Runtime uses DisabledAdapter; no live transport switch. TikTok send contract and outbound attachments are not implemented.",
+      "required_next_action": "Obtain approved apps/accounts/contracts and sandbox credentials, prove sender/window/receipt semantics, then separately review live cutover. Do not enable providers from this report."
+    },
+    {
+      "id": "B7-08",
+      "criterion": "Retry and failure handling",
+      "status": "PASS",
+      "evidence": [
+        "tests/test_messaging_contracts.py",
+        "tests/test_durable_messaging.py",
+        "tests/test_channels_postgres.py"
+      ],
+      "known_limitations": "Five proven-rejection attempts maximum; timeout/unknown acceptance is review-only. Real provider rate/receipt behavior still needs sandbox verification.",
+      "required_next_action": "Keep structured rejection proof, bounded backoff and fair receipt-recovery regression coverage."
+    },
+    {
+      "id": "B7-09",
+      "criterion": "AI conversation integration",
+      "status": "PASS",
+      "evidence": [
+        "app/services/inbound.py",
+        "app/services/automation.py",
+        "tests/test_channels_postgres.py",
+        "tests/test_automation_postgres.py",
+        "tests/test_orders_postgres.py"
+      ],
+      "known_limitations": "Model responses are mocked. No real Gemini behavior, Khmer quality or RAG quality certification. Existing pipeline/business rules reused.",
+      "required_next_action": "Batch 8 may use synthetic channel-qualified conversations; retain pause/quota/order/payment/inventory guards."
+    },
+    {
+      "id": "B7-10",
+      "criterion": "Human handoff",
+      "status": "PASS",
+      "evidence": [
+        "app/api/v1/inbox.py",
+        "tests/test_channels_postgres.py",
+        "tests/test_automation_postgres.py"
+      ],
+      "known_limitations": "Assignment is owner-managed; unread cursor is shared by the shop, not per staff member. Existing history has unknown prior read state.",
+      "required_next_action": "Keep explicit desired takeover state, current DB authorization and submission-lock tests."
+    },
+    {
+      "id": "B7-11",
+      "criterion": "Frontend channel management",
+      "status": "PASS",
+      "evidence": [
+        "frontend/src/components/ChannelSettings.tsx",
+        "frontend/tests/channels.test.cjs",
+        "frontend/tests/browser-smoke.cjs"
+      ],
+      "known_limitations": "Owner-provisioned tokens only; OAuth login/refresh and remote revocation are not shipped. Identity verified never means live/approved.",
+      "required_next_action": "Select registered apps/domains and approved sandbox onboarding before broader merchant rollout."
+    },
+    {
+      "id": "B7-12",
+      "criterion": "Conversation inbox",
+      "status": "PASS",
+      "evidence": [
+        "frontend/src/app/dashboard/inbox/page.tsx",
+        "frontend/src/components/InboxAttachment.tsx",
+        "frontend/tests/browser-smoke.cjs",
+        "tests/test_channels_postgres.py"
+      ],
+      "known_limitations": "Fixture browser APIs only; private media limits/allowlist apply. Legacy unbound/provider URLs are not silently adopted for new media processing.",
+      "required_next_action": "Verify real provider media/CDN contracts and run owner-approved pilot flows later."
+    },
+    {
+      "id": "B7-13",
+      "criterion": "Database migrations",
+      "status": "PASS",
+      "evidence": [
+        "alembic/versions/20261119_0007_messaging_channels.py",
+        "tests/test_channels_migration.py",
+        "tests/test_schema_reconciliation.py"
+      ],
+      "known_limitations": "Fresh/incremental native PG17 and isolated Linux PG16 verified, including model alignment/history retention. No original DB upgrade. Automatic destructive downgrade refused.",
+      "required_next_action": "Owner review plus separate backup/key/recovery/adoption approval before any merchant migration."
+    },
+    {
+      "id": "B7-14",
+      "criterion": "Security regression tests",
+      "status": "PASS",
+      "evidence": [
+        "tests/test_channel_secrets.py",
+        "tests/test_messaging_contracts.py",
+        "tests/test_channels_postgres.py",
+        "tests/test_security_media.py",
+        "tests/test_tenant_identity_postgres.py"
+      ],
+      "known_limitations": "Local tests do not replace independent security assessment, current image scanning or provider review. No fresh dependency advisory audit was claimed.",
+      "required_next_action": "Retain raw-signature, tenant/staff/session, secret redaction, expiry/key-loss and media gates."
+    },
+    {
+      "id": "B7-15",
+      "criterion": "Integration tests",
+      "status": "PASS",
+      "evidence": [
+        "tests/test_channels_postgres.py",
+        "tests/test_channels_redis.py",
+        "tests/test_worker_crash_redis.py",
+        ".venv/tokoai-ci-qx7v0r3q/docker-run/results/pytest.xml"
+      ],
+      "known_limitations": "225 fresh Linux cases pass, no skips; current source is mounted in a cached test image. A newly packaged production image, hosted CI and Linux frontend rebuild were not verified.",
+      "required_next_action": "Review packaging/paired CI proposal and run hosted checks under the existing release process."
+    },
+    {
+      "id": "B7-16",
+      "criterion": "Provider sandbox verification",
+      "status": "BLOCKED",
+      "evidence": [
+        "docs/project-context/PROVIDER_READINESS.md"
+      ],
+      "known_limitations": "No real provider app/account/sandbox credentials, approved HTTPS callbacks, subscriptions, routing handoff or actual customer exchange were supplied/authorized. TikTok exact product contract unavailable.",
+      "required_next_action": "Owner selects registered Meta app/eligible Page/Instagram account, optional sandbox bot, approved domains/scopes/routing and TikTok contract; provision secrets outside chat and execute a separate approved sandbox plan."
+    },
+    {
+      "id": "B7-17",
+      "criterion": "Operational documentation",
+      "status": "PASS",
+      "evidence": [
+        "docs/project-context/ARCHITECTURE.md",
+        "docs/project-context/DATABASE_AND_API.md",
+        "docs/project-context/OPERATIONS_RUNBOOK.md",
+        "docs/project-context/PROVIDER_READINESS.md",
+        ".env.example"
+      ],
+      "known_limitations": "Documented procedures are not deployment, TLS, key custody, off-site recovery, monitoring or live operational approval. Batch 6 stays paused.",
+      "required_next_action": "Review the uncommitted diff and follow existing approval gates; do not start Batch 8 automatically."
+    }
+  ]
+}

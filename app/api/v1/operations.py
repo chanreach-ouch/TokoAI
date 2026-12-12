@@ -24,7 +24,7 @@ from app.models import (
 )
 
 router = APIRouter()
-SCHEMA_HEAD = "20261109_0006"
+from app.core.schema import SCHEMA_HEAD
 WORKER_HEALTH_KEY = "tokoai:worker:health"
 
 
@@ -200,6 +200,8 @@ async def collect_metrics(authorization):
     values["tokoai_http_errors_total"] = sum(
         count for status, count in HTTP_COUNTS.items() if status >= 500
     )
+    from app.agent.telemetry import metrics as ai_metrics
+    values.update(ai_metrics())
     return "".join(
         f"# TYPE {name} {'counter' if name.endswith('_total') else 'gauge'}\n{name} {value}\n"
         for name, value in sorted(values.items())

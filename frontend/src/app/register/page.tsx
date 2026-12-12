@@ -70,7 +70,7 @@ export default function RegisterPage() {
           </Link>
           <h1 className="text-2xl font-black tracking-tight text-white">Create Seller Account</h1>
           <p className="text-xs text-blue-100/80 max-w-xs mx-auto">
-            Automate your TikTok Shop direct messages in native spoken Khmer (`ភាសានិយាយ`).
+            Create a shop and configure your assistant. Live messaging remains disabled.
           </p>
         </div>
 
@@ -144,7 +144,7 @@ export default function RegisterPage() {
           {/* Trust Footnote */}
           <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
             <span className="flex items-center gap-1">
-              <ShieldCheck size={13} className="text-emerald-600" /> 50 Free Messages Included
+              <ShieldCheck size={13} className="text-slate-500" /> Plan quota shown after sign-in
             </span>
             <span>No credit card required</span>
           </div>

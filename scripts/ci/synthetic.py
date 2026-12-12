@@ -75,11 +75,20 @@ def context(path):
     target = path / "context"
     target.mkdir()
     names = ["Dockerfile.backend", "Dockerfile.ci", "Dockerfile.frontend", "frontend/.nvmrc", "frontend/package.json", "frontend/package-lock.json", "requirements.txt", "requirements-bootstrap.txt", "alembic.ini", "pytest.ini", "simulate_tiktok_chat.py", "recreate_db.py", "local_fix_db.py", "app/core/logging.json", "ops/alerts.yml", "ops/prometheus.proposed.yml", "ops/tls/nginx.conf.template", "scripts/create_admin.py", "scripts/prepare_infra_test.py", "scripts/ci/pins.json", ".github/workflows/ci.yml"]
-    names += [p.relative_to(ROOT).as_posix() for folder in ("app", "alembic", "tests", "scripts/ci", "scripts/ops") for p in (ROOT / folder).rglob("*.py") if not p.relative_to(ROOT).as_posix().startswith(("app/static/", "app/var/"))]
-    names += ["Dockerfile", "docker-compose.yml", "compose.ci.yml", "docs/development/redis-production-adoption.patch", "docs/development/alpine-production-adoption.patch", "docs/development/ci-alpine-adoption.patch"]
+    names += [p.relative_to(ROOT).as_posix() for folder in ("app", "alembic", "tests", "scripts/ci", "scripts/ops", "scripts/ai_quality", "scripts/pilot", "scripts/release", "scripts/dev") for p in (ROOT / folder).rglob("*.py") if not p.relative_to(ROOT).as_posix().startswith(("app/static/", "app/var/"))]
+    names += [p.relative_to(ROOT).as_posix() for p in (ROOT/'tests/fixtures/ai_quality').glob('*.json')]
+    names += [p.relative_to(ROOT).as_posix() for p in (ROOT/'scripts/pilot/fixtures').glob('*.json')]
+    names += [p.relative_to(ROOT).as_posix() for p in (ROOT/'scripts/ai_quality').glob('*.json')]
+    names += ["Dockerfile", "docker-compose.yml", "compose.ci.yml", "docs/development/redis-production-adoption.patch", "docs/development/alpine-production-adoption.patch", "docs/development/batch7-ci-alpine-adoption.patch", "docs/development/batch8-ci-alpine-adoption.patch"]
     names += ["ops/alerts.test.yml"]
     names += ["docs/development/postgres-production-adoption.patch"]
+    names += ["docs/development/batch9-ci-alpine-adoption.patch"]
+    names += ["docs/development/batch10-ci-alpine-adoption.patch"]
     names += ["scripts/ci/candidates/Dockerfile.postgres.alpine", "docs/development/Dockerfile.redis-zlib.proposed"]
+    names += ["ops/production.env.example", "ops/release/compose.proposed.yml"]
+    names += [f"docs/development/batch{batch}-acceptance.json" for batch in range(6, 10)]
+    names += ["docs/development/release-blockers.json", "docs/development/release-readiness.md"]
+    names += [p.relative_to(ROOT).as_posix() for p in (ROOT / "docs/operations").glob("*.md")]
     manifest = {}
     for name in sorted(set(names)):
         source = ROOT / name

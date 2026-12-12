@@ -1,0 +1,161 @@
+{
+  "date": "2026-11-22",
+  "scope": "Local test candidates only; no production adoption",
+  "before": {
+    "image": "sha256:76a5c65f3fbd19137cf6b7cd3a1a2870d54419e368eb6ee3ac44c6535dc99d11",
+    "scanner": "0.76.2",
+    "archive_sha256": "691f737a7e5566a673c3a74dab9160552ec32101e953b659e5c77443d16dddb6",
+    "scanner_binary_sha256": "dd07adf881a72b54d1a922191d62fa939938df2155be85a727da93b67b24e617",
+    "command_exit": 0,
+    "scan_scope": "Exact local test-only candidate; no production adoption/hosted/frontend approval",
+    "status": "PASS",
+    "scanner_image_id": "sha256:41a6ea74dcfc988adbfa265b71d0d19e51ffc94014c64b0cd3efc12abd3ceda7",
+    "vulnerabilities": {
+      "MEDIUM": 6,
+      "LOW": 4
+    },
+    "secret_findings": 0,
+    "blocked": false,
+    "advisory_db_metadata": {
+      "Version": 2,
+      "NextUpdate": "2026-11-23T01:10:45.128389399Z",
+      "UpdatedAt": "2026-11-22T01:10:45.128389923Z",
+      "DownloadedAt": "2026-11-22T04:04:50.9014112Z"
+    },
+    "advisory_age_hours": 2.903
+  },
+  "unsuppressed_before_findings": [
+    {
+      "VulnerabilityID": "CVE-2026-107496",
+      "PkgName": "libcrypto3",
+      "InstalledVersion": "3.5.9-r0",
+      "FixedVersion": "3.5.9-r1",
+      "Severity": "MEDIUM",
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-107496"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-95691",
+      "PkgName": "libcrypto3",
+      "InstalledVersion": "3.5.9-r0",
+      "FixedVersion": "3.5.9-r1",
+      "Severity": "MEDIUM",
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-95691"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-95692",
+      "PkgName": "libcrypto3",
+      "InstalledVersion": "3.5.9-r0",
+      "FixedVersion": "3.5.9-r1",
+      "Severity": "MEDIUM",
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-95692"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-88822",
+      "PkgName": "libcrypto3",
+      "InstalledVersion": "3.5.9-r0",
+      "FixedVersion": "3.5.9-r1",
+      "Severity": "LOW",
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-88822"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-88823",
+      "PkgName": "libcrypto3",
+      "InstalledVersion": "3.5.9-r0",
+      "FixedVersion": "3.5.9-r1",
+      "Severity": "LOW",
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-88823"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-107496",
+      "PkgName": "libssl3",
+      "InstalledVersion": "3.5.9-r0",
+      "FixedVersion": "3.5.9-r1",
+      "Severity": "MEDIUM",
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-107496"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-95691",
+      "PkgName": "libssl3",
+      "InstalledVersion": "3.5.9-r0",
+      "FixedVersion": "3.5.9-r1",
+      "Severity": "MEDIUM",
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-95691"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-95692",
+      "PkgName": "libssl3",
+      "InstalledVersion": "3.5.9-r0",
+      "FixedVersion": "3.5.9-r1",
+      "Severity": "MEDIUM",
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-95692"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-88822",
+      "PkgName": "libssl3",
+      "InstalledVersion": "3.5.9-r0",
+      "FixedVersion": "3.5.9-r1",
+      "Severity": "LOW",
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-88822"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-88823",
+      "PkgName": "libssl3",
+      "InstalledVersion": "3.5.9-r0",
+      "FixedVersion": "3.5.9-r1",
+      "Severity": "LOW",
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-88823"
+    }
+  ],
+  "remediation": {
+    "image": "sha256:8bcf49adf7c0a9465821d245020b722a9940483b05e9c0b1c95d63c4232c590f",
+    "tag": "tokoai-batch10-d6d76bb8f564:tls-candidate",
+    "base": "sha256:76a5c65f3fbd19137cf6b7cd3a1a2870d54419e368eb6ee3ac44c6535dc99d11",
+    "recipe_sha256": "bcba695336eba40d2d92eadbc977d716b1edc5ec6a4cd9fde36370d12f2471c7",
+    "packages": [
+      {
+        "package": "libcrypto3",
+        "version": "3.5.9-r1",
+        "source": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libcrypto3-3.5.9-r1.apk",
+        "bytes": 1980117,
+        "sha256": "042026082cc9bc7872d1baa81755c50efa70b05f03b5369fdc5f0a1303009720"
+      },
+      {
+        "package": "libssl3",
+        "version": "3.5.9-r1",
+        "source": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libssl3-3.5.9-r1.apk",
+        "bytes": 382098,
+        "sha256": "18c5778cbe52e1991303f8531970b05d4e6e036ea08349322f7422f42a689dc7"
+      }
+    ],
+    "status": "TEST_ONLY_NOT_ADOPTED",
+    "smoke_exit": 0,
+    "command_exit": 0,
+    "running": false,
+    "probe_uses_installed_apk_inventory": true,
+    "scope": "Exact source hashes, native imports, real verified TLS/wrong-host rejection and fail-closed ASGI startup; network-none synthetic only"
+  },
+  "after": {
+    "image": "sha256:8bcf49adf7c0a9465821d245020b722a9940483b05e9c0b1c95d63c4232c590f",
+    "scanner": "0.76.2",
+    "archive_sha256": "691f737a7e5566a673c3a74dab9160552ec32101e953b659e5c77443d16dddb6",
+    "scanner_binary_sha256": "dd07adf881a72b54d1a922191d62fa939938df2155be85a727da93b67b24e617",
+    "command_exit": 0,
+    "scan_scope": "Exact local test-only candidate; no production adoption/hosted/frontend approval",
+    "status": "PASS",
+    "scanner_image_id": "sha256:5b59253dba64358d3e46c2bb34ac135bf3791802ba1bf9369d8c77ae4aafcfe3",
+    "vulnerabilities": {},
+    "secret_findings": 0,
+    "blocked": false,
+    "advisory_db_metadata": {
+      "Version": 2,
+      "NextUpdate": "2026-11-23T01:10:45.128389399Z",
+      "UpdatedAt": "2026-11-22T01:10:45.128389923Z",
+      "DownloadedAt": "2026-11-22T04:04:50.9014112Z"
+    },
+    "advisory_age_hours": 3.656
+  },
+  "limitations": [
+    "No current Linux frontend/canonical production/hosted/adoption approval.",
+    "Earlier candidates/findings and failed probes retained."
+  ]
+}

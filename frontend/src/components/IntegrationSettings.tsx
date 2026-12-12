@@ -22,7 +22,7 @@ export function IntegrationSettings({ data, refresh }: { data: IntegrationView; 
   const save = async (event: React.FormEvent) => {
     event.preventDefault(); setBusy(true); setError('');
     try {
-      await api.post('/seller/integrations', { tiktok_page_id: tiktokId.trim(), bakong_merchant_id: bakongId.trim() });
+      await api.post('/seller/integrations', { tiktok_page_id: tiktokId.trim() || undefined, bakong_merchant_id: bakongId.trim() });
       toast.success('Identifiers saved. Connectivity has not been verified.'); refresh();
     } catch (cause) { setError(apiErrorMessage(cause, 'Identifiers were not confirmed saved. Retry after checking your connection.')); }
     finally { setBusy(false); }
@@ -35,7 +35,7 @@ export function IntegrationSettings({ data, refresh }: { data: IntegrationView; 
         <h2 className="text-lg font-bold">TikTok messaging</h2>
         <p className="text-sm font-semibold">{data.tiktok.configured ? 'Identifier saved · connection unverified' : 'Identifier not configured'}</p>
         <p className="text-sm text-slate-600 leading-relaxed">Live delivery is disabled. Saving a page identifier does not complete a handshake or establish connectivity.</p>
-        <label className="block text-sm font-semibold">TikTok business page identifier<Input className="mt-2" required maxLength={256} value={tiktokId} disabled={busy} onChange={e => setTiktokId(e.target.value)}/></label>
+        <label className="block text-sm font-semibold">TikTok business page identifier<Input className="mt-2" maxLength={256} value={tiktokId} disabled={busy} onChange={e => setTiktokId(e.target.value)}/></label>
       </Card>
       <Card className="p-6 bg-white rounded-2xl border border-slate-200 space-y-4">
         <h2 className="text-lg font-bold">Bakong KHQR</h2>
@@ -44,7 +44,7 @@ export function IntegrationSettings({ data, refresh }: { data: IntegrationView; 
         <label className="block text-sm font-semibold">Bakong merchant account identifier<Input className="mt-2" maxLength={256} value={bakongId} disabled={busy} onChange={e => setBakongId(e.target.value)}/></label>
       </Card>
     </div>
-    <p className="text-sm text-slate-600">Carrier booking is disabled; fulfillment is manual. Facebook and other messaging providers are disabled. Connection testing is unavailable until provider contracts are verified.</p>
+    <p className="text-sm text-slate-600">Carrier booking is disabled; fulfillment is manual. Manage encrypted messaging credentials and account identity in Messaging channels above. Provider sandbox approval is still required.</p>
     <Button type="submit" disabled={busy}>{busy ? 'Saving identifiers…' : 'Save identifiers'}</Button>
   </form>;
 }

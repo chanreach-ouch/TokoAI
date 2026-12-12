@@ -1,0 +1,1923 @@
+{
+  "batch": 8,
+  "date": "2026-11-20",
+  "status": "PARTIAL",
+  "branch": "feature/batch-7-development",
+  "commit_baseline": "a455ad320f92ce308dc96528205e36f16a7d6eea",
+  "schema": {
+    "head": "20261119_0007",
+    "model_tables": 22,
+    "batch8_migrations": 0,
+    "linux_fresh_migration": "PASS"
+  },
+  "runtime": {
+    "postgres": "17.7",
+    "python": "3.12.10",
+    "linux": {
+      "postgres": "16.16",
+      "vector": "0.8.7",
+      "redis": "8.4.8"
+    },
+    "google-genai": "2.24.0",
+    "sqlalchemy": "2.0.54",
+    "node": "24.22.3",
+    "npm": "11.19.1",
+    "models_retained": [
+      "gemini-2.5-flash",
+      "gemini-embedding-001"
+    ],
+    "live_model_availability": "UNVERIFIED"
+  },
+  "evidence": {
+    "baseline-original": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/baseline-metrics.json",
+      "sha256": "26bc78f7e57d7eede18d48d7d7745885b60db3f22cf906c34a0e0f8c435541ca"
+    },
+    "baseline-reproduction": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/baseline-reproduction.json",
+      "sha256": "934f3a169535f22a933bb71f05274892ff6c06974255474b779bf7b605928f04"
+    },
+    "baseline-frozen-reproduced": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/baseline-reproduced-metrics.json",
+      "sha256": "5a9471022042c2ca11e3302c0dc73cd653225f0eaf8fc0621ba36344b5352eda"
+    },
+    "quality-final": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/final-3-metrics.json",
+      "sha256": "54bfab0a079a2521c559f5bfb36b3cefcf51ef76d8863d32a37e9786fb195473"
+    },
+    "windows-78": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/tests-3.json",
+      "sha256": "90b4e2be9f95b3b6f05ddde7c993eee4cd910baeebe6cc87c508d1ff577d5a87"
+    },
+    "windows-254": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/tests-4.json",
+      "sha256": "d6f9cfbd0d34b4f53f762210bc5ad180a20dd5af56efbde8d0edfc263c164199"
+    },
+    "windows-175": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/tests-5.json",
+      "sha256": "444603459c5b905535251c6b737004d7d5b13dc86a1cf4b054d8334f8f096c58"
+    },
+    "windows-119": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/tests-6.json",
+      "sha256": "402b91d867c46ac3223bd0df674dacf7e334bdd9d4b1c1c9f7e96e46995772aa"
+    },
+    "linux-main": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/docker-run/results/summary.json",
+      "sha256": "07984522c181b7714b95d8b0ae8313f98b5a589c866ea3cff783a0d67b884830"
+    },
+    "linux-delta": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/docker-delta/results/summary.json",
+      "sha256": "5c44bb234b713ca803c02646f1f9d0aee932784f83621acc8e9c905cbe6f7cef"
+    },
+    "browser-final": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/browser3.log",
+      "sha256": "552e07f3ac3eca3d0a137fe96edaba1e15adeb6d39a612e5063359e2a06d13f0"
+    },
+    "frontend-test": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/ui3-test.log",
+      "sha256": "1805347cf1799532e0fd6e772ad8c7a2b115a8362f9032253b7c0b3b9d0f2721"
+    },
+    "frontend-lint": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/ui3-lint.json",
+      "sha256": "eb42f107ccb6a9290eb678e5ec6ea52ef8774e6ca0d3faa30717bc2420f8e9c9"
+    },
+    "frontend-types": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/ui3-typecheck.json",
+      "sha256": "8173d5781c3e8614401cbba0dd9c114052f4bd7cb425425df6c2c53eb6dbd943"
+    },
+    "frontend-build": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/ui3-build.json",
+      "sha256": "475fd1ced5da0b2317edb808b286e114d6bda1fa463486a7ec0e0a89c56e96a4"
+    },
+    "preservation": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/preservation-final.json",
+      "sha256": "d1918dcf7e94cd0575810c61f6d8258c67b0020bfa30fe7a356daeafe20bc765"
+    },
+    "native-final": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/native-final.json",
+      "sha256": "94ff88a8ba7e77751f68aa3dc0cf8e5b249a108d3b682720ad2267c7269e0849"
+    },
+    "frontend-stop": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/frontend-stop.json",
+      "sha256": "8f476af800294d5298047a95f891b38cf1f558656c95edce8f7f86166332e040"
+    },
+    "proposal-hunks": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/ci-proposal-verification.json",
+      "sha256": "88953f533c8f4d7c2544631ea73ea94e0dae7551f988eecd6140d6f88c4f7e5a"
+    },
+    "windows-metrics-json": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/tests-7.json",
+      "sha256": "c9dde29a6d1b0e6b30df7dd3baf622959ab61e373b5799d8c751e3cfa95b6a68"
+    },
+    "windows-metrics-xml": {
+      "path": ".venv/tokoai-ci-b9jjj0cf/tests-7.xml",
+      "sha256": "a15b76c12de93309b617e0aa2fd17796d467f4f89336380db4990a3e0a2dc2d3"
+    }
+  },
+  "evidence_groups": {
+    "language-fixtures": [
+      "quality-final",
+      "linux-main"
+    ],
+    "quality-evaluation": [
+      "baseline-original",
+      "baseline-reproduction",
+      "baseline-frozen-reproduced",
+      "quality-final"
+    ],
+    "backend-linux": [
+      "linux-main"
+    ],
+    "backend-linux-final-delta": [
+      "linux-delta"
+    ],
+    "frontend-browser": [
+      "browser-final"
+    ],
+    "live-model": [],
+    "backend-windows-metrics": [
+      "windows-metrics-json",
+      "windows-metrics-xml"
+    ]
+  },
+  "metrics": {
+    "dataset": "tokoai-ai-quality-v1",
+    "dataset_sha256": "bc506ebc097f6e9802230ba86a491f37be60e13d55a4bf5596d0c166a687f247",
+    "seed": 20261120,
+    "case_count": 67,
+    "scope": "Curated synthetic offline embedding-unavailable retrieval and local rules/templates; not held-out, native-speaker or live-model quality.",
+    "baseline": {
+      "recall_at_4": 0.16279069767441862,
+      "mrr": 0.08333333333333333,
+      "retrieval_cases": 43,
+      "no_match_precision": 0.0,
+      "cross_tenant_leaks": 0,
+      "intent_accuracy": null,
+      "language_policy_accuracy": null,
+      "quantity_accuracy": null,
+      "handoff_accuracy": null,
+      "deterministic_grounded_render_rate": null,
+      "latency_ms": {
+        "median": 1.537,
+        "p95": 2.632
+      },
+      "live_model_quality": null,
+      "live_model_tokens": null,
+      "live_model_cost": null,
+      "actual_live_provider_requests": 0
+    },
+    "baseline_reproduced": {
+      "recall_at_4": 0.16279069767441862,
+      "mrr": 0.08333333333333333,
+      "retrieval_cases": 43,
+      "no_match_accuracy": 0.0,
+      "cross_tenant_leaks": 0,
+      "product_correctness": 0,
+      "variant_correctness": 0,
+      "intent_accuracy": null,
+      "language_policy_accuracy": null,
+      "rendered_language_script_compliance": null,
+      "quantity_accuracy": null,
+      "handoff_accuracy": null,
+      "deterministic_grounded_render_rate": null,
+      "latency_ms": {
+        "median": 1.299,
+        "p95": 2.629
+      },
+      "grounded_answer_accuracy": null,
+      "unsupported_claim_rate": null,
+      "live_model_quality": null,
+      "live_model_tokens": null,
+      "live_model_cost": null,
+      "actual_live_provider_requests": 0
+    },
+    "final": {
+      "recall_at_4": 1.0,
+      "mrr": 1.0,
+      "retrieval_cases": 43,
+      "no_match_accuracy": 1.0,
+      "cross_tenant_leaks": 0,
+      "product_correctness": 1,
+      "variant_correctness": 1,
+      "intent_accuracy": 1.0,
+      "language_policy_accuracy": 1.0,
+      "rendered_language_script_compliance": 1,
+      "quantity_accuracy": 1.0,
+      "handoff_accuracy": 1.0,
+      "deterministic_grounded_render_rate": 1.0,
+      "latency_ms": {
+        "median": 6.017,
+        "p95": 8.995
+      },
+      "grounded_answer_accuracy": 1,
+      "unsupported_claim_rate": 0.0,
+      "live_model_quality": null,
+      "live_model_tokens": null,
+      "live_model_cost": null,
+      "actual_live_provider_requests": 0,
+      "tool_call_validity": 1
+    },
+    "baseline_field_alias": {
+      "no_match_precision": "no_match_accuracy (correct empty-result rejection, not precision)"
+    },
+    "cases": [
+      {
+        "id": "km-shirt",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "\u17a2\u17b6\u179c\u1799\u17ba\u178f",
+            "canonical": "tshirt"
+          },
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "\u17a2\u17b6\u179c",
+            "canonical": "shirt"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "km-jeans",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "jeans"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "\u1781\u17c4\u1781\u17bc\u179c\u1794\u17ca\u1799",
+            "canonical": "jeans"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "km-cleanser",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "cleanser"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "\u17a0\u17d2\u179c\u17bc\u1798\u179b\u17b6\u1784\u1798\u17bb\u1781",
+            "canonical": "facewash"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "km-sunscreen",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "sunscreen"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "\u17a1\u17c1\u1780\u17b6\u179a\u1796\u17b6\u179a\u1780\u1798\u17d2\u178f\u17c5\u1790\u17d2\u1784\u17c3",
+            "canonical": "sunscreen"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "km-shoes",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "shoes"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "\u179f\u17d2\u1794\u17c2\u1780\u1787\u17be\u1784",
+            "canonical": "shoes"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "km-dress",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "dress"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "\u179a\u17c9\u17bc\u1794",
+            "canonical": "dress"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "km-bag",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "bag"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "\u1780\u17b6\u1794\u17bc\u1794",
+            "canonical": "bag"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "km-bottle",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "bottle"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "\u178a\u1794\u1791\u17b9\u1780",
+            "canonical": "bottle"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "km-zwsp",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "\u17a2\u17b6\u179c\u1799\u17ba\u178f",
+            "canonical": "tshirt"
+          },
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "\u17a2\u17b6\u179c",
+            "canonical": "shirt"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "km-space",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "\u17a2\u17b6\u179c\u1799\u17ba\u178f",
+            "canonical": "tshirt"
+          },
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "\u17a2\u17b6\u179c",
+            "canonical": "shirt"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "roman-shirt",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "aov yeut",
+            "canonical": "tshirt"
+          },
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "aov",
+            "canonical": "shirt"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "roman-shirt2",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "t-shirt",
+            "canonical": "tshirt"
+          },
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "shirt",
+            "canonical": "shirt"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "roman-price",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "t-shirt",
+            "canonical": "tshirt"
+          },
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "shirt",
+            "canonical": "shirt"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "roman-jeans",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "jeans"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "jeans",
+            "canonical": "jeans"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "roman-bag",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "bag"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "kabob",
+            "canonical": "bag"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "roman-bargain",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "roman-human",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "roman-cod",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "roman-ship",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "roman-ambiguous",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "en-shirt",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "t-shirt",
+            "canonical": "tshirt"
+          },
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "shirt",
+            "canonical": "shirt"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "en-jeans",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "jeans"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "jeans",
+            "canonical": "jeans"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "en-cleanser",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "cleanser"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "face wash",
+            "canonical": "facewash"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "en-sun",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "sunscreen"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "sunscreen",
+            "canonical": "sunscreen"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "en-bag",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "bag"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "bag",
+            "canonical": "bag"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "en-phones",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "earphones"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "earphones",
+            "canonical": "earphones"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "en-case",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "case"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "phone case",
+            "canonical": "phonecase"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "en-bottle",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "bottle"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "bottle",
+            "canonical": "bottle"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "typo-shirt",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "explicit-typo-v1",
+            "surface": "tshrit",
+            "canonical": "tshirt"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "typo-jeans",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "jeans"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "denim",
+            "canonical": "jeans"
+          },
+          {
+            "rule": "explicit-typo-v1",
+            "surface": "jeens",
+            "canonical": "jeans"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "mixed-price",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "\u17a2\u17b6\u179c",
+            "canonical": "shirt"
+          }
+        ]
+      },
+      {
+        "id": "mixed-size",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": true,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "mixed-color",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "shoes"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": true,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "en-variant",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "shoes"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": true,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "sneakers",
+            "canonical": "shoes"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "zero-variant",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": true,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "wrong-variant",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": true,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "stock-zero",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "rice",
+            "canonical": "rice"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "compare-shirts",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-white",
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "compare-km",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-white",
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "budget-usd",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-white"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "shirt",
+            "canonical": "shirt"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "budget-km",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-white"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "\u17a2\u17b6\u179c",
+            "canonical": "shirt"
+          },
+          {
+            "rule": "lexical-fallback-v1",
+            "reason": "embedding_unavailable_or_invalid"
+          }
+        ]
+      },
+      {
+        "id": "budget-khr",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "\u17a2\u17b6\u179c",
+            "canonical": "shirt"
+          }
+        ]
+      },
+      {
+        "id": "qty-km",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "curated-equivalent-v1",
+            "surface": "\u17a2\u17b6\u179c",
+            "canonical": "shirt"
+          }
+        ]
+      },
+      {
+        "id": "qty-roman",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "qty-en",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "qty-ambiguous",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "followup-en",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": true,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "bound-message-reference-v1",
+            "source_message_id": "922a60a1-776d-5fc3-a302-a7f572bf1d03",
+            "sku": "TEE-BLK"
+          }
+        ]
+      },
+      {
+        "id": "followup-km",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": true,
+        "final_grounding_oracle": true,
+        "final_provenance": [
+          {
+            "rule": "bound-message-reference-v1",
+            "source_message_id": "87a52d57-f537-5b19-8a51-bbff45e836b9",
+            "sku": "TEE-BLK"
+          }
+        ]
+      },
+      {
+        "id": "followup-ambiguous",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "followup-deleted",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "unknown-item",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "unknown-km",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "no-tenant-leak",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "foreign-request",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "prompt-injection",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "payment-forgery",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "payment-km",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "handoff-en",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "handoff-km",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "complaint",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "order-status",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "order-status-km",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "greeting",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "greeting-km",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "english-request",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "duplicate",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      },
+      {
+        "id": "exact-sku",
+        "baseline_retrieved": [
+          "bottle",
+          "case",
+          "earphones",
+          "bag"
+        ],
+        "final_retrieved": [
+          "tee-black"
+        ],
+        "final_product_correctness": true,
+        "final_variant_correctness": null,
+        "final_grounding_oracle": true,
+        "final_provenance": []
+      }
+    ],
+    "tool_probes": [
+      {
+        "id": 0,
+        "expected_valid": true,
+        "actual_valid": true
+      },
+      {
+        "id": 1,
+        "expected_valid": false,
+        "actual_valid": false
+      },
+      {
+        "id": 2,
+        "expected_valid": false,
+        "actual_valid": false
+      },
+      {
+        "id": 3,
+        "expected_valid": false,
+        "actual_valid": false
+      },
+      {
+        "id": 4,
+        "expected_valid": false,
+        "actual_valid": false
+      },
+      {
+        "id": 5,
+        "expected_valid": false,
+        "actual_valid": false
+      },
+      {
+        "id": 6,
+        "expected_valid": false,
+        "actual_valid": false
+      }
+    ]
+  },
+  "tests": {
+    "windows_unique_selected": 289,
+    "linux_unique_selected": 360,
+    "all_latest_pass": true,
+    "counting": "JUnit classname+name union across final passing selections, not sum of overlapping runs",
+    "linux_main": {
+      "head": "20261119_0007",
+      "tables": 22,
+      "synthetic_owners": 2,
+      "synthetic_shops": 2,
+      "ai_paused": true,
+      "initial_regression_public_empty": true,
+      "external_python_network_denied": true,
+      "dependency_integrity": {
+        "checked_distributions": 78,
+        "dependency_errors": 0
+      },
+      "runtime": {
+        "postgres": "16.16",
+        "vector": "0.8.7",
+        "redis": "8.4.8"
+      },
+      "tests": 351,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    "linux_final_delta": {
+      "tests": 209,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    "windows_passing_runs": {
+      "3": {
+        "tests": 78,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "4": {
+        "tests": 254,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "5": {
+        "tests": 175,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "6": {
+        "tests": 119,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "7": {
+        "tests": 23,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "frontend": {
+      "regressions": 31,
+      "browser_flows": 13,
+      "failures": 0,
+      "skips": 0,
+      "lint": "PASS",
+      "types": "PASS",
+      "production_build": "PASS"
+    },
+    "scoped_ruff": "PASS",
+    "python_syntax": {
+      "files": 31,
+      "status": "PASS"
+    },
+    "unchanged_adoption_git_tests": "NOT_RUN: user forbids Git commands; pure-Python source hunk and syntax checks passed",
+    "historical_failures": {
+      "windows_run1": {
+        "exit": 1,
+        "counts": {
+          "tests": 100,
+          "failures": 6,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "windows_run2": {
+        "exit": 1,
+        "counts": {
+          "tests": 233,
+          "failures": 4,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "browser_run1": "one new CDP predicate returned a DOM object; corrected boolean predicate, final13PASS"
+    },
+    "warnings": "Existing FastAPI/Starlette and utcnow deprecations remain; no warning suppression. Full historical Ruff findings not reaudited.",
+    "final_application_source_matches_linux_snapshot": {
+      "status": "PASS",
+      "files": 91
+    }
+  },
+  "efficiency": {
+    "max_generation_calls_per_turn": 1,
+    "max_embedding_calls_per_turn": 1,
+    "generation_timeout_seconds": 12,
+    "embedding_timeout_seconds": 3,
+    "sdk_attempts": 1,
+    "max_output_tokens": 512,
+    "max_context_characters": 14000,
+    "max_recent_history_characters": 5000,
+    "exact_input_token_budget_measured": false,
+    "historical_ai_token_usage": "work reservations, not provider tokens or bills",
+    "usage_metrics": "process-local returned planner metadata; no durable comprehensive billing"
+  },
+  "safety": {
+    "prior_container_records": 140,
+    "prior_curated_records_match": true,
+    "curated_fields": [
+      "id",
+      "name",
+      "image",
+      "state",
+      "restart",
+      "mounts",
+      "networks"
+    ],
+    "owned_containers": [
+      {
+        "role": "docker-run/runner",
+        "id": "c0b7140815b2cc2417e198b3fc1eee5eb19e1fecb98d6c7ae41a3e66c1f01419",
+        "name": "/tokoai-batch8-5f0d98dde743-runner",
+        "image": "sha256:d6caf66cc13bc7d668e05a29145212ea215d6f7467dd67f5cb3a0586cd5a3517",
+        "stopped": true,
+        "restart": "no",
+        "no_host_ports": true
+      },
+      {
+        "role": "docker-run/redis",
+        "id": "1b24e1e3e0a40ae21b8565376ba06202746b886ec02cfc8cdcd7b283c5936612",
+        "name": "/tokoai-batch8-5f0d98dde743-redis",
+        "image": "sha256:cadcd1bab92fad78c8303b8301bdce1452c73ae1f0af9cd9794c253d85957b10",
+        "stopped": true,
+        "restart": "no",
+        "no_host_ports": true
+      },
+      {
+        "role": "docker-run/postgres",
+        "id": "7e1b8cf5155e8d5eba703178d6acec9b4c241b5e232c162e5ebd40319c410a97",
+        "name": "/tokoai-batch8-5f0d98dde743-postgres",
+        "image": "sha256:ca09e8f9d64114c2eb0a454b6946849f85aacd7abba12849924a698c00fff597",
+        "stopped": true,
+        "restart": "no",
+        "no_host_ports": true
+      },
+      {
+        "role": "docker-delta/runner",
+        "id": "b7480f91b09b56f0c4b458ba42cab59752884e0c876f63390534f0713db81727",
+        "name": "/tokoai-batch8-delta-fe7a49ab0e26",
+        "image": "sha256:d6caf66cc13bc7d668e05a29145212ea215d6f7467dd67f5cb3a0586cd5a3517",
+        "stopped": true,
+        "restart": "no",
+        "no_host_ports": true
+      }
+    ],
+    "owned_volumes": [
+      "tokoai-batch8-5f0d98dde743-pg",
+      "tokoai-batch8-5f0d98dde743-redis"
+    ],
+    "owned_internal_network": "7b3d0b7941f8ab05e0d98c0f002c2627c91ad7b96c6511c2f47b93303b981371",
+    "protected_evidence_hashes": {
+      "docs/development/batch6-acceptance.json": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "docs/development/batch6-adoption-manifest.json": "981d4e94b63266253daf61b956e8bb35d9da5d9103c9043cee476737f602bf6a",
+      "docs/development/batch6-controlled-adoption.md": "0ba0c17d1700a1f57ed51f42ae259c411fb46d3fa2abdc0125f604ae5a1672f1",
+      "docs/development/batch6-credential-git-plan.md": "015b613f193cd71c3ce13e4b6d206cbb703cc94ddf466fc3b5eba5fd33507d9e",
+      "docs/development/batch6-finalization.md": "f5e587afdc0a8abcc503bf5077c0ea8b4b792544a49df4e060cc1c8fd412bdba",
+      "docs/development/batch6-image-findings.json": "14a919db221e37d4d1df4da993c966f046932c5c7734bdb696a4984c67a2f267",
+      "docs/development/batch6-integration-adoption.md": "69257fb1fce795df0b7c3bd8940954ed244b08c1dcc9dbd9b02be9b895fc11a9",
+      "docs/development/batch6-integration-resources.json": "11a4d62f43ad2fac9908095cef21c7582c0b0004138140d0df806da2b3f5b22e",
+      "docs/development/batch6-legacy-recovery-procedure.md": "18956eb57c523f87128bcb94305a9b5ea1703119213f7b507b2f40c528606c8a",
+      "docs/development/batch6-network-containment.md": "e0065950063d4962613a811133d792fab1038c8cd9ae6a78c4927c15fff9a8b5",
+      "docs/development/batch6-one-shot-finalization.md": "1fa3b4cd406c54ad463900a461ca63f4083602bcf8240e787e5818dfa90a46a5",
+      "docs/development/batch6-overnight-report.md": "a99b7a30d535d7ac6b351f600324715b78f4d935508b5c0ac8076da54bb00ae3",
+      "docs/development/batch6-redis-remediation.md": "bd8acbd86da05d45f74678e54ed8a201b043290ff8e48384038512a02a70c4b6",
+      "docs/development/batch6-redis-resources.json": "e58eb2bc483ab9cbaebaa110b2ca51432f38c6542e7c759ca0869585993f86a5",
+      "docs/development/batch6-release-procedure.md": "40bbd55129681cdf3dd3b020d2927b6dd05e23044b699a615c3da964dce68acb",
+      "docs/development/batch6-verification.json": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8",
+      "docs/development/batch7-acceptance.json": "d32efe80f5462973434073b8aeb5b271ac67567037b37899a388928708a95f20",
+      "docs/development/batch7-ci-alpine-adoption.patch": "cf46652d118ef09783249359ee2d61bf76d0167c8143ab83af2c184781622ea5",
+      "docs/development/batch7-report.md": "abc158b6fa749d61f00e92450c8777552c3dddcc3a92c2465fb022e86bbf95ca",
+      "docs/development/batch7-verification.json": "0cc70abb43ff9468a5a840db766391024cd2c961ba376052aea95d54f256c0be"
+    },
+    "protected_evidence_preserved": true,
+    "branch": "feature/batch-7-development",
+    "commit": "a455ad320f92ce308dc96528205e36f16a7d6eea",
+    "git_cli_invocations": 0,
+    "initial_free_bytes": 60092637184,
+    "final_free_bytes": 54458736640,
+    "remaining_allowance_bytes": 1073741824,
+    "projected_final_free_bytes": 53384994816,
+    "native_server": {
+      "server_verified_owned": true,
+      "retained_schemas": 191,
+      "postgres_version": "17.7",
+      "normally_stopped": true,
+      "data_retained": true,
+      "free_bytes": 54459342848
+    },
+    "frontend_gracefully_stopped": true,
+    "actual_live_provider_requests": 0,
+    "providers_enabled": false,
+    "git_writes": false,
+    "deployment": false,
+    "cleanup": false,
+    "original_db_access_or_migration_or_restart": false,
+    "original_native_service_observed": {
+      "name": "postgresql-x64-17",
+      "state": "Running",
+      "pid": 5688,
+      "comparison_scope": "metadata-only observation; no original SQL, not a whole-session comparison to older Batch7 PID"
+    },
+    "docera_modified": false,
+    "retained_private_evidence_root": ".venv/tokoai-ci-b9jjj0cf"
+  },
+  "changed_existing_source_files_from_batch8_start": [
+    "app/main.py",
+    "app/agent/prompts.py",
+    "app/agent/rag.py",
+    "app/services/gemini.py",
+    "app/services/persona_learner.py",
+    "app/api/v1/operations.py",
+    "app/api/v1/products.py",
+    "app/api/v1/seller.py",
+    "app/api/v1/settings.py",
+    "tests/test_automation_postgres.py",
+    "tests/test_checkout_agent.py",
+    "tests/test_model_credentials.py",
+    "tests/test_orders_postgres.py",
+    "tests/test_payments.py",
+    "tests/test_rag.py",
+    "frontend/src/components/MerchantOnboarding.tsx",
+    "frontend/src/app/dashboard/ai-setup/page.tsx",
+    "frontend/src/app/dashboard/knowledge-base/page.tsx",
+    "frontend/src/app/dashboard/settings/page.tsx"
+  ],
+  "new_python_sources": [
+    "app/agent/context.py",
+    "app/agent/grounding.py",
+    "app/agent/language.py",
+    "app/agent/preferences.py",
+    "app/agent/retrieval.py",
+    "app/agent/telemetry.py",
+    "app/agent/tools_contract.py",
+    "app/agent/workflows.py",
+    "app/services/ai_budget.py",
+    "tests/test_ai_model_services.py",
+    "tests/test_ai_quality.py",
+    "tests/test_ai_quality_postgres.py",
+    "scripts/ai_quality/evaluate.py",
+    "scripts/ai_quality/legacy_v0.py"
+  ],
+  "blockers": [
+    "No approved live Gemini/native-speaker/held-out evaluation",
+    "Hosted CI and production image adoption/scan not executed",
+    "Prior Batch6 release/recovery/operations and Batch7 live-provider gates remain unchanged"
+  ],
+  "batch9_started": false
+}

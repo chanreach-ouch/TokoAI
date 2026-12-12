@@ -1,0 +1,902 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-21",
+  "status": "NO-GO",
+  "scope": "Consolidated register; inherited gates remain authoritative and unchanged.",
+  "protected_sources": {
+    "docs/development/batch6-acceptance.json": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+    "docs/development/batch7-acceptance.json": "d32efe80f5462973434073b8aeb5b271ac67567037b37899a388928708a95f20",
+    "docs/development/batch8-acceptance.json": "cf4e318b0998394212c3fb26a4a90cc9d40eb46a1615602e3d8baad8b5432c75",
+    "docs/development/batch9-acceptance.json": "aae08d27d01d3e70740fd4319369ce106458a9d9df93e51fc87eec7afd6dcdc4"
+  },
+  "entries": [
+    {
+      "id": "B6-04",
+      "source_batch": 6,
+      "source_gate": "B6-04",
+      "requirement": "Approve Redis 8 licensing for the actual SaaS deployment",
+      "unmet_requirement": "Owner has not selected/approved applicable Redis8 SaaS licensing and bundled obligations.",
+      "additional_scope": "",
+      "severity": "HIGH",
+      "release_impact": "Mandatory NO-GO; synthetic evidence cannot close this gate.",
+      "required_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: Owner has not selected/approved applicable Redis8 SaaS licensing and bundled obligations.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "required_completion_evidence": "Record deployment-specific license choice and notices/source obligations.",
+      "owner_action_or_approval": "Owner/license review",
+      "dependencies": [],
+      "verification_procedure": "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Record deployment-specific license choice and notices/source obligations.",
+      "status": "BLOCKED",
+      "safe_next_action": "Record deployment-specific license choice and notices/source obligations.",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "original_gate": {
+        "id": "B6-04",
+        "requirement": "Approve Redis 8 licensing for the actual SaaS deployment",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: Owner has not selected/approved applicable Redis8 SaaS licensing and bundled obligations.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "Owner has not selected/approved applicable Redis8 SaaS licensing and bundled obligations.",
+        "required_approval": "Owner/license review",
+        "next_action": "Record deployment-specific license choice and notices/source obligations.",
+        "reviewed_on": "2026-11-19"
+      }
+    },
+    {
+      "id": "B6-06",
+      "source_batch": 6,
+      "source_gate": "B6-06",
+      "requirement": "Verify Redis production capacity, permissions and rollback compatibility",
+      "unmet_requirement": "Production workload/capacity, target volume/secret permissions and independent-copy compatibility/rollback from originalRedis7.4.7 remain unverified; new8.4.8 synthetic replay does not establish these.",
+      "additional_scope": "Includes original PostgreSQL/Redis version, locale/collation, extension, volume, ACL, capacity and independent-copy rollback compatibility; synthetic new services do not prove original compatibility.",
+      "severity": "HIGH",
+      "release_impact": "Mandatory NO-GO; synthetic evidence cannot close this gate.",
+      "required_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: Production workload/capacity, target volume/secret permissions and independent-copy compatibility/rollback from originalRedis7.4.7 remain unverified; new8.4.8 synthetic replay does not establish these.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "required_completion_evidence": "Includes original PostgreSQL/Redis version, locale/collation, extension, volume, ACL, capacity and independent-copy rollback compatibility; synthetic new services do not prove original compatibility.",
+      "owner_action_or_approval": "Approved synthetic capacity envelope; separate protected original recovery",
+      "dependencies": [
+        "B6-04",
+        "B6-13"
+      ],
+      "verification_procedure": "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Measure aggregate capacity and test independent compatibility/rollback copies after recovery approval.",
+      "status": "BLOCKED",
+      "safe_next_action": "Measure aggregate capacity and test independent compatibility/rollback copies after recovery approval.",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "original_gate": {
+        "id": "B6-06",
+        "requirement": "Verify Redis production capacity, permissions and rollback compatibility",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: Production workload/capacity, target volume/secret permissions and independent-copy compatibility/rollback from originalRedis7.4.7 remain unverified; new8.4.8 synthetic replay does not establish these.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "Production workload/capacity, target volume/secret permissions and independent-copy compatibility/rollback from originalRedis7.4.7 remain unverified; new8.4.8 synthetic replay does not establish these.",
+        "required_approval": "Approved synthetic capacity envelope; separate protected original recovery",
+        "next_action": "Measure aggregate capacity and test independent compatibility/rollback copies after recovery approval.",
+        "reviewed_on": "2026-11-19"
+      }
+    },
+    {
+      "id": "B6-10",
+      "source_batch": 6,
+      "source_gate": "B6-10",
+      "requirement": "Adopt and verify exact production runtime images after approval",
+      "unmet_requirement": "Clean candidate images and local paired CI are verified, but production adoption remains unapplied. Exact target runtime references, fresh-volume/secret permissions, capacity/licensing and rollback need approval and real verification.",
+      "additional_scope": "Exact production image adoption requires current whole-image/dependency/secret scans, source binding, permissions, migration and rollback review. Clean historical image IDs are not current application images.",
+      "severity": "HIGH",
+      "release_impact": "Mandatory NO-GO; synthetic evidence cannot close this gate.",
+      "required_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: Clean candidate images and local paired CI are verified, but production adoption remains unapplied. Exact target runtime references, fresh-volume/secret permissions, capacity/licensing and rollback need approval and real verification.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "required_completion_evidence": "Exact production image adoption requires current whole-image/dependency/secret scans, source binding, permissions, migration and rollback review. Clean historical image IDs are not current application images.",
+      "owner_action_or_approval": "Exact adoption/production approvals; sufficient isolated capacity",
+      "dependencies": [
+        "B6-04",
+        "B6-06",
+        "B10-R01"
+      ],
+      "verification_procedure": "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Review the four hashed unapplied patches and exact candidate receipts; approve a named isolated target and operational prerequisites before any production adoption.",
+      "status": "BLOCKED",
+      "safe_next_action": "Review the four hashed unapplied patches and exact candidate receipts; approve a named isolated target and operational prerequisites before any production adoption.",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "original_gate": {
+        "id": "B6-10",
+        "requirement": "Adopt and verify exact production runtime images after approval",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: Clean candidate images and local paired CI are verified, but production adoption remains unapplied. Exact target runtime references, fresh-volume/secret permissions, capacity/licensing and rollback need approval and real verification.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "Clean candidate images and local paired CI are verified, but production adoption remains unapplied. Exact target runtime references, fresh-volume/secret permissions, capacity/licensing and rollback need approval and real verification.",
+        "required_approval": "Exact adoption/production approvals; sufficient isolated capacity",
+        "next_action": "Review the four hashed unapplied patches and exact candidate receipts; approve a named isolated target and operational prerequisites before any production adoption.",
+        "reviewed_on": "2026-11-19"
+      }
+    },
+    {
+      "id": "B6-13",
+      "source_batch": 6,
+      "source_gate": "B6-13",
+      "requirement": "Verify encrypted original-data backup, roles, media and isolated restore",
+      "unmet_requirement": "No verified encrypted working destination, approved source access or original-data backup/restore/media proof.",
+      "additional_scope": "",
+      "severity": "CRITICAL",
+      "release_impact": "Mandatory NO-GO; synthetic evidence cannot close this gate.",
+      "required_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: No verified encrypted working destination, approved source access or original-data backup/restore/media proof.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "required_completion_evidence": "Execute the protected recovery procedure only after its gates pass.",
+      "owner_action_or_approval": "Exact maintenance/storage/key/RO clone/backup/restore/media approval",
+      "dependencies": [],
+      "verification_procedure": "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Execute the protected recovery procedure only after its gates pass.",
+      "status": "BLOCKED",
+      "safe_next_action": "Execute the protected recovery procedure only after its gates pass.",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "original_gate": {
+        "id": "B6-13",
+        "requirement": "Verify encrypted original-data backup, roles, media and isolated restore",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: No verified encrypted working destination, approved source access or original-data backup/restore/media proof.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "No verified encrypted working destination, approved source access or original-data backup/restore/media proof.",
+        "required_approval": "Exact maintenance/storage/key/RO clone/backup/restore/media approval",
+        "next_action": "Execute the protected recovery procedure only after its gates pass.",
+        "reviewed_on": "2026-11-19"
+      }
+    },
+    {
+      "id": "B6-14",
+      "source_batch": 6,
+      "source_gate": "B6-14",
+      "requirement": "Verify targeted network containment and application connectivity",
+      "unmet_requirement": "Originals are stopped, but effective approved deployment containment/connectivity and external reachability are unverified.",
+      "additional_scope": "Batch10 final read-only metadata differs for original /tokoai_backend: starting NetworkSettings listed tokoai_default; final lists no attached network, and its prior network ID is absent. All prior container/image/volume IDs remain. Agent did not remove networks or operate on this original. Attribution/current network state requires review without automatic recreation, reattachment or startup; preservation gate B10-17 remains BLOCKED.",
+      "severity": "HIGH",
+      "release_impact": "Mandatory NO-GO; synthetic evidence cannot close this gate.",
+      "required_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: Originals are stopped, but effective approved deployment containment/connectivity and external reachability are unverified.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "required_completion_evidence": "Batch10 final read-only metadata differs for original /tokoai_backend: starting NetworkSettings listed tokoai_default; final lists no attached network, and its prior network ID is absent. All prior container/image/volume IDs remain. Agent did not remove networks or operate on this original. Attribution/current network state requires review without automatic recreation, reattachment or startup; preservation gate B10-17 remains BLOCKED.",
+      "owner_action_or_approval": "Exact topology/targeted network change and external-test approval",
+      "dependencies": [],
+      "verification_procedure": "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Reattribute listeners and forwarding; apply only reviewed scoped containment; verify approved consumers.",
+      "status": "BLOCKED",
+      "safe_next_action": "Reattribute listeners and forwarding; apply only reviewed scoped containment; verify approved consumers.",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "original_gate": {
+        "id": "B6-14",
+        "requirement": "Verify targeted network containment and application connectivity",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: Originals are stopped, but effective approved deployment containment/connectivity and external reachability are unverified.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "Originals are stopped, but effective approved deployment containment/connectivity and external reachability are unverified.",
+        "required_approval": "Exact topology/targeted network change and external-test approval",
+        "next_action": "Reattribute listeners and forwarding; apply only reviewed scoped containment; verify approved consumers.",
+        "reviewed_on": "2026-11-19"
+      }
+    },
+    {
+      "id": "B6-15",
+      "source_batch": 6,
+      "source_gate": "B6-15",
+      "requirement": "Remediate credentials and invalidate exposed sessions",
+      "unmet_requirement": "Local Gemini default/implicit SDK fallback is fixed and tested, but exposed historical credentials/session material still require real environment/account/provider rotation. Remote use remains unverified.",
+      "additional_scope": "",
+      "severity": "CRITICAL",
+      "release_impact": "Mandatory NO-GO; synthetic evidence cannot close this gate.",
+      "required_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: Local Gemini default/implicit SDK fallback is fixed and tested, but exposed historical credentials/session material still require real environment/account/provider rotation. Remote use remains unverified.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "required_completion_evidence": "After protected original recovery, approve exact real credential/account resets and session invalidation. Build the changed source before approved deployment; source removal is not rotation.",
+      "owner_action_or_approval": "Environment/account/provider-specific rotation approval",
+      "dependencies": [
+        "B6-13"
+      ],
+      "verification_procedure": "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. After protected original recovery, approve exact real credential/account resets and session invalidation. Build the changed source before approved deployment; source removal is not rotation.",
+      "status": "BLOCKED",
+      "safe_next_action": "After protected original recovery, approve exact real credential/account resets and session invalidation. Build the changed source before approved deployment; source removal is not rotation.",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "original_gate": {
+        "id": "B6-15",
+        "requirement": "Remediate credentials and invalidate exposed sessions",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: Local Gemini default/implicit SDK fallback is fixed and tested, but exposed historical credentials/session material still require real environment/account/provider rotation. Remote use remains unverified.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "Local Gemini default/implicit SDK fallback is fixed and tested, but exposed historical credentials/session material still require real environment/account/provider rotation. Remote use remains unverified.",
+        "required_approval": "Environment/account/provider-specific rotation approval",
+        "next_action": "After protected original recovery, approve exact real credential/account resets and session invalidation. Build the changed source before approved deployment; source removal is not rotation.",
+        "reviewed_on": "2026-11-19"
+      }
+    },
+    {
+      "id": "B6-16",
+      "source_batch": 6,
+      "source_gate": "B6-16",
+      "requirement": "Approve Git history remediation and safe publication",
+      "unmet_requirement": "History exposure classification, rotations, all-ref/remote review and publication approval remain open.",
+      "additional_scope": "",
+      "severity": "CRITICAL",
+      "release_impact": "Mandatory NO-GO; synthetic evidence cannot close this gate.",
+      "required_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: History exposure classification, rotations, all-ref/remote review and publication approval remain open.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "required_completion_evidence": "Review protected independent clone/rotation evidence and exact proposed file/ref set; do not push this branch automatically.",
+      "owner_action_or_approval": "Exact Git/history/publication approval",
+      "dependencies": [
+        "B6-15"
+      ],
+      "verification_procedure": "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Review protected independent clone/rotation evidence and exact proposed file/ref set; do not push this branch automatically.",
+      "status": "BLOCKED",
+      "safe_next_action": "Review protected independent clone/rotation evidence and exact proposed file/ref set; do not push this branch automatically.",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "original_gate": {
+        "id": "B6-16",
+        "requirement": "Approve Git history remediation and safe publication",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: History exposure classification, rotations, all-ref/remote review and publication approval remain open.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "History exposure classification, rotations, all-ref/remote review and publication approval remain open.",
+        "required_approval": "Exact Git/history/publication approval",
+        "next_action": "Review protected independent clone/rotation evidence and exact proposed file/ref set; do not push this branch automatically.",
+        "reviewed_on": "2026-11-19"
+      }
+    },
+    {
+      "id": "B6-17",
+      "source_batch": 6,
+      "source_gate": "B6-17",
+      "requirement": "Verify actual HTTPS, secure browser sessions and certificate renewal",
+      "unmet_requirement": "No approved deployment DNS/certificate/renewal or actual secure browser session flow.",
+      "additional_scope": "",
+      "severity": "HIGH",
+      "release_impact": "Mandatory NO-GO; synthetic evidence cannot close this gate.",
+      "required_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: No approved deployment DNS/certificate/renewal or actual secure browser session flow.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "required_completion_evidence": "Deploy reviewed TLS configuration on the approved target and verify HTTPS/cookies/CSRF/expiry/renewal.",
+      "owner_action_or_approval": "Domain/ingress/secret/certificate deployment approval",
+      "dependencies": [],
+      "verification_procedure": "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Deploy reviewed TLS configuration on the approved target and verify HTTPS/cookies/CSRF/expiry/renewal.",
+      "status": "BLOCKED",
+      "safe_next_action": "Deploy reviewed TLS configuration on the approved target and verify HTTPS/cookies/CSRF/expiry/renewal.",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "original_gate": {
+        "id": "B6-17",
+        "requirement": "Verify actual HTTPS, secure browser sessions and certificate renewal",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: No approved deployment DNS/certificate/renewal or actual secure browser session flow.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "No approved deployment DNS/certificate/renewal or actual secure browser session flow.",
+        "required_approval": "Domain/ingress/secret/certificate deployment approval",
+        "next_action": "Deploy reviewed TLS configuration on the approved target and verify HTTPS/cookies/CSRF/expiry/renewal.",
+        "reviewed_on": "2026-11-19"
+      }
+    },
+    {
+      "id": "B6-18",
+      "source_batch": 6,
+      "source_gate": "B6-18",
+      "requirement": "Verify monitoring collectors, probes, safe logs and alert delivery",
+      "unmet_requirement": "Parser/fixture checks pass; real collectors, per-worker/DB coverage, receiver delivery and on-call acceptance remain unverified.",
+      "additional_scope": "",
+      "severity": "HIGH",
+      "release_impact": "Mandatory NO-GO; synthetic evidence cannot close this gate.",
+      "required_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: Parser/fixture checks pass; real collectors, per-worker/DB coverage, receiver delivery and on-call acceptance remain unverified.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "required_completion_evidence": "Provision private telemetry and exercise failure, notification and resolution with real receivers.",
+      "owner_action_or_approval": "Monitoring topology/credential/receiver/on-call approval",
+      "dependencies": [],
+      "verification_procedure": "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Provision private telemetry and exercise failure, notification and resolution with real receivers.",
+      "status": "BLOCKED",
+      "safe_next_action": "Provision private telemetry and exercise failure, notification and resolution with real receivers.",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "original_gate": {
+        "id": "B6-18",
+        "requirement": "Verify monitoring collectors, probes, safe logs and alert delivery",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: Parser/fixture checks pass; real collectors, per-worker/DB coverage, receiver delivery and on-call acceptance remain unverified.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "Parser/fixture checks pass; real collectors, per-worker/DB coverage, receiver delivery and on-call acceptance remain unverified.",
+        "required_approval": "Monitoring topology/credential/receiver/on-call approval",
+        "next_action": "Provision private telemetry and exercise failure, notification and resolution with real receivers.",
+        "reviewed_on": "2026-11-19"
+      }
+    },
+    {
+      "id": "B6-19",
+      "source_batch": 6,
+      "source_gate": "B6-19",
+      "requirement": "Verify encrypted off-site retention and key recovery",
+      "unmet_requirement": "No approved/proven encrypted remote retention, immutable off-site copy or key recovery.",
+      "additional_scope": "",
+      "severity": "HIGH",
+      "release_impact": "Mandatory NO-GO; synthetic evidence cannot close this gate.",
+      "required_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: No approved/proven encrypted remote retention, immutable off-site copy or key recovery.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "required_completion_evidence": "Verify encrypted transfer, independent key recovery, retention and isolated restore.",
+      "owner_action_or_approval": "Exact protected storage/account/key/retention approval",
+      "dependencies": [],
+      "verification_procedure": "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Verify encrypted transfer, independent key recovery, retention and isolated restore.",
+      "status": "BLOCKED",
+      "safe_next_action": "Verify encrypted transfer, independent key recovery, retention and isolated restore.",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "original_gate": {
+        "id": "B6-19",
+        "requirement": "Verify encrypted off-site retention and key recovery",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: No approved/proven encrypted remote retention, immutable off-site copy or key recovery.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "No approved/proven encrypted remote retention, immutable off-site copy or key recovery.",
+        "required_approval": "Exact protected storage/account/key/retention approval",
+        "next_action": "Verify encrypted transfer, independent key recovery, retention and isolated restore.",
+        "reviewed_on": "2026-11-19"
+      }
+    },
+    {
+      "id": "B6-20",
+      "source_batch": 6,
+      "source_gate": "B6-20",
+      "requirement": "Verify PITR, timed disaster recovery and approved RPO/RTO",
+      "unmet_requirement": "No commissioned WAL/PITR or timed original-data DR against approved RPO/RTO.",
+      "additional_scope": "",
+      "severity": "HIGH",
+      "release_impact": "Mandatory NO-GO; synthetic evidence cannot close this gate.",
+      "required_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: No commissioned WAL/PITR or timed original-data DR against approved RPO/RTO.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "required_completion_evidence": "Test WAL continuity and timed isolated recovery with business-effect reconciliation.",
+      "owner_action_or_approval": "Recovery objectives/storage/WAL/DR approval",
+      "dependencies": [],
+      "verification_procedure": "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Test WAL continuity and timed isolated recovery with business-effect reconciliation.",
+      "status": "BLOCKED",
+      "safe_next_action": "Test WAL continuity and timed isolated recovery with business-effect reconciliation.",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "original_gate": {
+        "id": "B6-20",
+        "requirement": "Verify PITR, timed disaster recovery and approved RPO/RTO",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: No commissioned WAL/PITR or timed original-data DR against approved RPO/RTO.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "No commissioned WAL/PITR or timed original-data DR against approved RPO/RTO.",
+        "required_approval": "Recovery objectives/storage/WAL/DR approval",
+        "next_action": "Test WAL continuity and timed isolated recovery with business-effect reconciliation.",
+        "reviewed_on": "2026-11-19"
+      }
+    },
+    {
+      "id": "B6-25",
+      "source_batch": 6,
+      "source_gate": "B6-25",
+      "requirement": "Verify actual hosted CI on the approved source revision",
+      "unmet_requirement": "No authorized publication or actual hosted Actions result for the reviewed source.",
+      "additional_scope": "",
+      "severity": "HIGH",
+      "release_impact": "Mandatory NO-GO; synthetic evidence cannot close this gate.",
+      "required_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: No authorized publication or actual hosted Actions result for the reviewed source.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "required_completion_evidence": "Review exact source set and exposure first, then execute and inspect actual hosted gates.",
+      "owner_action_or_approval": "Rotation/publication/commit/push/hosted-run approval",
+      "dependencies": [
+        "B6-16"
+      ],
+      "verification_procedure": "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Review exact source set and exposure first, then execute and inspect actual hosted gates.",
+      "status": "BLOCKED",
+      "safe_next_action": "Review exact source set and exposure first, then execute and inspect actual hosted gates.",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "original_gate": {
+        "id": "B6-25",
+        "requirement": "Verify actual hosted CI on the approved source revision",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: No authorized publication or actual hosted Actions result for the reviewed source.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "No authorized publication or actual hosted Actions result for the reviewed source.",
+        "required_approval": "Rotation/publication/commit/push/hosted-run approval",
+        "next_action": "Review exact source set and exposure first, then execute and inspect actual hosted gates.",
+        "reviewed_on": "2026-11-19"
+      }
+    },
+    {
+      "id": "B6-26",
+      "source_batch": 6,
+      "source_gate": "B6-26",
+      "requirement": "Verify production-like capacity, load, outages and drain/recovery",
+      "unmet_requirement": "No agreed merchant workload/SLO, production-like capacity or measured outage/drain/load evidence.",
+      "additional_scope": "",
+      "severity": "HIGH",
+      "release_impact": "Mandatory NO-GO; synthetic evidence cannot close this gate.",
+      "required_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: No agreed merchant workload/SLO, production-like capacity or measured outage/drain/load evidence.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "required_completion_evidence": "Agree merchant workload/SLO and an isolated capacity target, then execute the bounded measured aggregate load/outage/drain plan.",
+      "owner_action_or_approval": "Workload/SLO/budget/isolated infrastructure approval",
+      "dependencies": [],
+      "verification_procedure": "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Agree merchant workload/SLO and an isolated capacity target, then execute the bounded measured aggregate load/outage/drain plan.",
+      "status": "BLOCKED",
+      "safe_next_action": "Agree merchant workload/SLO and an isolated capacity target, then execute the bounded measured aggregate load/outage/drain plan.",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "original_gate": {
+        "id": "B6-26",
+        "requirement": "Verify production-like capacity, load, outages and drain/recovery",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: No agreed merchant workload/SLO, production-like capacity or measured outage/drain/load evidence.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "No agreed merchant workload/SLO, production-like capacity or measured outage/drain/load evidence.",
+        "required_approval": "Workload/SLO/budget/isolated infrastructure approval",
+        "next_action": "Agree merchant workload/SLO and an isolated capacity target, then execute the bounded measured aggregate load/outage/drain plan.",
+        "reviewed_on": "2026-11-19"
+      }
+    },
+    {
+      "id": "B6-27",
+      "source_batch": 6,
+      "source_gate": "B6-27",
+      "requirement": "Verify approved deployment and rollback rehearsal",
+      "unmet_requirement": "No approved real deployment or environment-specific rollback rehearsal.",
+      "additional_scope": "",
+      "severity": "HIGH",
+      "release_impact": "Mandatory NO-GO; synthetic evidence cannot close this gate.",
+      "required_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: No approved real deployment or environment-specific rollback rehearsal.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "required_completion_evidence": "Complete all prerequisite evidence and submit the concrete rollout/rollback package for owner review.",
+      "owner_action_or_approval": "Exact environment/image/config/migration/deployment approval",
+      "dependencies": [
+        "B6-10",
+        "B6-13",
+        "B6-14",
+        "B6-17",
+        "B6-18",
+        "B6-19",
+        "B6-20",
+        "B6-25",
+        "B6-26",
+        "B10-R03"
+      ],
+      "verification_procedure": "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Complete all prerequisite evidence and submit the concrete rollout/rollback package for owner review.",
+      "status": "BLOCKED",
+      "safe_next_action": "Complete all prerequisite evidence and submit the concrete rollout/rollback package for owner review.",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "original_gate": {
+        "id": "B6-27",
+        "requirement": "Verify approved deployment and rollback rehearsal",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: No approved real deployment or environment-specific rollback rehearsal.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "No approved real deployment or environment-specific rollback rehearsal.",
+        "required_approval": "Exact environment/image/config/migration/deployment approval",
+        "next_action": "Complete all prerequisite evidence and submit the concrete rollout/rollback package for owner review.",
+        "reviewed_on": "2026-11-19"
+      }
+    },
+    {
+      "id": "B7-07",
+      "source_batch": 7,
+      "source_gate": "B7-07",
+      "requirement": "Outbound messaging",
+      "unmet_requirement": "Text formatting/authentication/acceptance/rejection/window behavior is fixture-tested for Messenger/Instagram/Telegram. Runtime uses DisabledAdapter; no live transport switch. TikTok send contract and outbound attachments are not implemented.",
+      "additional_scope": "Provider app/account eligibility, scopes, reply windows, actual outbound delivery/receipt evidence and separate live-adapter activation approval; TikTok exact official merchant product contract remains unverified.",
+      "severity": "HIGH",
+      "release_impact": "Mandatory NO-GO; synthetic evidence cannot close this gate.",
+      "required_evidence": [
+        "app/services/outbox.py",
+        "app/services/provider_dispatch.py",
+        "app/integrations/messaging/client.py",
+        "tests/test_channels_postgres.py"
+      ],
+      "required_completion_evidence": "Provider app/account eligibility, scopes, reply windows, actual outbound delivery/receipt evidence and separate live-adapter activation approval; TikTok exact official merchant product contract remains unverified.",
+      "owner_action_or_approval": "Obtain approved apps/accounts/contracts and sandbox credentials, prove sender/window/receipt semantics, then separately review live cutover. Do not enable providers from this report.",
+      "dependencies": [
+        "B7-16",
+        "B6-17"
+      ],
+      "verification_procedure": "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Obtain approved apps/accounts/contracts and sandbox credentials, prove sender/window/receipt semantics, then separately review live cutover. Do not enable providers from this report.",
+      "status": "BLOCKED",
+      "safe_next_action": "Obtain approved apps/accounts/contracts and sandbox credentials, prove sender/window/receipt semantics, then separately review live cutover. Do not enable providers from this report.",
+      "source_file": "docs/development/batch7-acceptance.json",
+      "source_file_sha256": "d32efe80f5462973434073b8aeb5b271ac67567037b37899a388928708a95f20",
+      "original_gate": {
+        "id": "B7-07",
+        "criterion": "Outbound messaging",
+        "status": "BLOCKED",
+        "evidence": [
+          "app/services/outbox.py",
+          "app/services/provider_dispatch.py",
+          "app/integrations/messaging/client.py",
+          "tests/test_channels_postgres.py"
+        ],
+        "known_limitations": "Text formatting/authentication/acceptance/rejection/window behavior is fixture-tested for Messenger/Instagram/Telegram. Runtime uses DisabledAdapter; no live transport switch. TikTok send contract and outbound attachments are not implemented.",
+        "required_next_action": "Obtain approved apps/accounts/contracts and sandbox credentials, prove sender/window/receipt semantics, then separately review live cutover. Do not enable providers from this report."
+      }
+    },
+    {
+      "id": "B7-16",
+      "source_batch": 7,
+      "source_gate": "B7-16",
+      "requirement": "Provider sandbox verification",
+      "unmet_requirement": "No real provider app/account/sandbox credentials, approved HTTPS callbacks, subscriptions, routing handoff or actual customer exchange were supplied/authorized. TikTok exact product contract unavailable.",
+      "additional_scope": "Approved app/account/domain and HTTPS callbacks, scopes, subscriptions, provider-owned sandbox exchange and routing evidence required for each selected provider.",
+      "severity": "HIGH",
+      "release_impact": "Mandatory NO-GO; synthetic evidence cannot close this gate.",
+      "required_evidence": [
+        "docs/project-context/PROVIDER_READINESS.md"
+      ],
+      "required_completion_evidence": "Approved app/account/domain and HTTPS callbacks, scopes, subscriptions, provider-owned sandbox exchange and routing evidence required for each selected provider.",
+      "owner_action_or_approval": "Owner selects registered Meta app/eligible Page/Instagram account, optional sandbox bot, approved domains/scopes/routing and TikTok contract; provision secrets outside chat and execute a separate approved sandbox plan.",
+      "dependencies": [],
+      "verification_procedure": "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Owner selects registered Meta app/eligible Page/Instagram account, optional sandbox bot, approved domains/scopes/routing and TikTok contract; provision secrets outside chat and execute a separate approved sandbox plan.",
+      "status": "BLOCKED",
+      "safe_next_action": "Owner selects registered Meta app/eligible Page/Instagram account, optional sandbox bot, approved domains/scopes/routing and TikTok contract; provision secrets outside chat and execute a separate approved sandbox plan.",
+      "source_file": "docs/development/batch7-acceptance.json",
+      "source_file_sha256": "d32efe80f5462973434073b8aeb5b271ac67567037b37899a388928708a95f20",
+      "original_gate": {
+        "id": "B7-16",
+        "criterion": "Provider sandbox verification",
+        "status": "BLOCKED",
+        "evidence": [
+          "docs/project-context/PROVIDER_READINESS.md"
+        ],
+        "known_limitations": "No real provider app/account/sandbox credentials, approved HTTPS callbacks, subscriptions, routing handoff or actual customer exchange were supplied/authorized. TikTok exact product contract unavailable.",
+        "required_next_action": "Owner selects registered Meta app/eligible Page/Instagram account, optional sandbox bot, approved domains/scopes/routing and TikTok contract; provision secrets outside chat and execute a separate approved sandbox plan."
+      }
+    },
+    {
+      "id": "B8-17",
+      "source_batch": 8,
+      "source_gate": "B8-17",
+      "requirement": "Live-model evaluation, if approved and available",
+      "unmet_requirement": "BLOCKED: explicit live Gemini approval was not supplied. No live request made; quality/tokens/cost/availability/native-speaker review unverified.",
+      "additional_scope": "Approved bounded live Gemini model evaluation, independent held-out Khmer/Romanized cases, native-speaker review and actual latency/token/cost measurement.",
+      "severity": "HIGH",
+      "release_impact": "Mandatory NO-GO; synthetic evidence cannot close this gate.",
+      "required_evidence": [
+        "live-model"
+      ],
+      "required_completion_evidence": "Approved bounded live Gemini model evaluation, independent held-out Khmer/Romanized cases, native-speaker review and actual latency/token/cost measurement.",
+      "owner_action_or_approval": "Obtain separately approved live evaluation and independently review actual evidence.",
+      "dependencies": [],
+      "verification_procedure": "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Obtain separately approved live evaluation and independently review actual evidence.",
+      "status": "BLOCKED",
+      "safe_next_action": "Obtain separately approved live evaluation and independently review actual evidence.",
+      "source_file": "docs/development/batch8-acceptance.json",
+      "source_file_sha256": "cf4e318b0998394212c3fb26a4a90cc9d40eb46a1615602e3d8baad8b5432c75",
+      "original_gate": {
+        "id": "B8-17",
+        "area": "Live-model evaluation, if approved and available",
+        "status": "BLOCKED",
+        "scope_and_limit": "BLOCKED: explicit live Gemini approval was not supplied. No live request made; quality/tokens/cost/availability/native-speaker review unverified.",
+        "evidence": [
+          "live-model"
+        ]
+      }
+    },
+    {
+      "id": "B9-18",
+      "source_batch": 9,
+      "source_gate": "B9-18",
+      "requirement": "Real merchant pilot",
+      "unmet_requirement": "Not authorized/performed. Synthetic success cannot approve real merchants/providers/payments/deployment.",
+      "additional_scope": "Merchant consent/authorization, approved real-data handling, controlled onboarding, support/incident owners and agreed measurable pilot stop criteria.",
+      "severity": "CRITICAL",
+      "release_impact": "Mandatory NO-GO; synthetic evidence cannot close this gate.",
+      "required_evidence": {
+        "scenario_report": "docs/development/batch9-scenario-results.json",
+        "assertion_ids": [],
+        "record_ids": [],
+        "files": [],
+        "source": "See linked scenario/test artifacts"
+      },
+      "required_completion_evidence": "Merchant consent/authorization, approved real-data handling, controlled onboarding, support/incident owners and agreed measurable pilot stop criteria.",
+      "owner_action_or_approval": "Separate explicit pilot approval, consent, provider/model/operations gates and reviewed rollback/support/retention plan are required.",
+      "dependencies": [
+        "B8-17",
+        "B7-07",
+        "B7-16",
+        "B6-27",
+        "B10-R02",
+        "B10-R03"
+      ],
+      "verification_procedure": "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Separate explicit pilot approval, consent, provider/model/operations gates and reviewed rollback/support/retention plan are required.",
+      "status": "BLOCKED",
+      "safe_next_action": "Separate explicit pilot approval, consent, provider/model/operations gates and reviewed rollback/support/retention plan are required.",
+      "source_file": "docs/development/batch9-acceptance.json",
+      "source_file_sha256": "aae08d27d01d3e70740fd4319369ce106458a9d9df93e51fc87eec7afd6dcdc4",
+      "original_gate": {
+        "id": "B9-18",
+        "criterion": "Real merchant pilot",
+        "status": "BLOCKED",
+        "scope": "real merchant approval",
+        "evidence": {
+          "scenario_report": "docs/development/batch9-scenario-results.json",
+          "assertion_ids": [],
+          "record_ids": [],
+          "files": [],
+          "source": "See linked scenario/test artifacts"
+        },
+        "known_limitations": "Not authorized/performed. Synthetic success cannot approve real merchants/providers/payments/deployment.",
+        "required_next_action": "Separate explicit pilot approval, consent, provider/model/operations gates and reviewed rollback/support/retention plan are required."
+      }
+    },
+    {
+      "id": "B10-R01",
+      "source_batch": 10,
+      "source_gate": null,
+      "requirement": "Current source-bound production images, fresh all-severity vulnerability/secret scans and reviewed artifact provenance",
+      "unmet_requirement": "Current source-bound production images, fresh all-severity vulnerability/secret scans and reviewed artifact provenance has not been approved/observed for a real target.",
+      "severity": "HIGH",
+      "release_impact": "Mandatory NO-GO.",
+      "required_evidence": [],
+      "required_completion_evidence": "Independently reviewed target-specific observations and recorded owner acceptance; drafts/local receipts alone are insufficient.",
+      "owner_action_or_approval": "Explicit target-specific review/approval and accepted operational ownership.",
+      "dependencies": [
+        "B6-25"
+      ],
+      "verification_procedure": "Use the release-readiness framework and named runbooks; inspect actual evidence, not only report status.",
+      "status": "BLOCKED",
+      "safe_next_action": "Review the concrete Batch10 package; provide missing approvals/resources in a separately authorized session."
+    },
+    {
+      "id": "B10-R02",
+      "source_batch": 10,
+      "source_gate": null,
+      "requirement": "Approved privacy/retention/deletion/export policy, authorized manual handling and backup deletion limits",
+      "unmet_requirement": "Approved privacy/retention/deletion/export policy, authorized manual handling and backup deletion limits has not been approved/observed for a real target.",
+      "severity": "HIGH",
+      "release_impact": "Mandatory NO-GO.",
+      "required_evidence": [],
+      "required_completion_evidence": "Independently reviewed target-specific observations and recorded owner acceptance; drafts/local receipts alone are insufficient.",
+      "owner_action_or_approval": "Explicit target-specific review/approval and accepted operational ownership.",
+      "dependencies": [
+        "B6-19"
+      ],
+      "verification_procedure": "Use the release-readiness framework and named runbooks; inspect actual evidence, not only report status.",
+      "status": "BLOCKED",
+      "safe_next_action": "Review the concrete Batch10 package; provide missing approvals/resources in a separately authorized session."
+    },
+    {
+      "id": "B10-R03",
+      "source_batch": 10,
+      "source_gate": null,
+      "requirement": "Accepted named release, security, privacy, support and on-call owners with receiver/escalation/stop-criteria acknowledgement",
+      "unmet_requirement": "Accepted named release, security, privacy, support and on-call owners with receiver/escalation/stop-criteria acknowledgement has not been approved/observed for a real target.",
+      "severity": "HIGH",
+      "release_impact": "Mandatory NO-GO.",
+      "required_evidence": [],
+      "required_completion_evidence": "Independently reviewed target-specific observations and recorded owner acceptance; drafts/local receipts alone are insufficient.",
+      "owner_action_or_approval": "Explicit target-specific review/approval and accepted operational ownership.",
+      "dependencies": [],
+      "verification_procedure": "Use the release-readiness framework and named runbooks; inspect actual evidence, not only report status.",
+      "status": "BLOCKED",
+      "safe_next_action": "Review the concrete Batch10 package; provide missing approvals/resources in a separately authorized session."
+    }
+  ],
+  "counts": {
+    "inherited_blockers": 18,
+    "new_release_blockers": 3,
+    "total": 21
+  },
+  "documented_operational_roles_are_proposals": true
+}

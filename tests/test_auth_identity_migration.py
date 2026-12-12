@@ -6,6 +6,7 @@ from alembic.operations import Operations
 from alembic.migration import MigrationContext
 
 import test_payments_postgres as payment_fixtures
+from test_schema_reconciliation import pre_channel_fixture
 
 payment_database = payment_fixtures.payment_database
 
@@ -21,6 +22,9 @@ async def test_auth_identity_migration_preserves_rows_and_quarantines_unknown_ch
         connection = await session.connection()
         schema = connection.sync_connection.get_execution_options()['schema_translate_map'][None]
         await connection.execute(text(f'SET LOCAL search_path TO "{schema}", public'))
+        # Freeze this new empty fixture at the pre-channel contract before
+        # exercising the older identity revision. Retain actual legacy rows.
+        await pre_channel_fixture(connection)
         await connection.execute(text("DROP TABLE delivery_attempts, inbound_events, outbound_messages, inbound_turns, cod_collections, fulfillment_actions, shipments"))
         # Remove only fields from this revision, inside the disposable fixture.
         for table, constraint in [('users', 'uq_buyer_identity'), ('customers', 'uq_customer_identity'),

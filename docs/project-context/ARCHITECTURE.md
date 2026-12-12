@@ -1,5 +1,19 @@
 # Architecture
 
+## Batch 7 messaging boundary ? 2026-11-19
+
+`app/integrations/messaging/` owns documented Messenger/Instagram/optional Telegram wire contracts, authentication, normalization, bounded media and provider failure mapping. TikTok keeps its earlier HMAC/normalized boundary; its actual merchant messaging product contract remains unverified. No second agent, order or message queue was introduced.
+
+Verified raw webhook ? confirmed account/channel/tenant binding ? PostgreSQL event/receipt transaction ? best-effort Redis/ARQ notification ? existing channel-qualified inbound turn ? current automation ticket ? existing RAG/business tools ? existing fenced outbox. Redis markers remain advisory `msg:<durable UUID>` NX EX 86400. A lost notification is recovered from PostgreSQL. Unknown generation/send outcomes stay review-only; five proven-rejection attempts remain the maximum.
+
+New connections are encrypted with AES-256-GCM, separate versioned key IDs and tenant/object/purpose AAD. One connection per provider per shop; a confirmed external account is globally exclusive within that provider and remains reserved after disconnect. Unverified rows cannot reserve another merchant's account. Shared Meta app callbacks resolve only confirmed platform bindings; merchant-owned apps use a connection-specific signed callback. Payload shop IDs never authorize.
+
+Credential replacement/disconnect, takeover, current account/session/staff/shop policy and messaging-window checks fence generation, tools and submission. Missing encryption keys also block queued AI work before quota. Staff assignment is shop-qualified. Incoming history commits while AI is paused. Edits/deletes retain original input, update a projection and pause automation; deletion is terminal. Unmapped receipt watermarks never establish delivery. Bounded receipt recovery rotates unmatched rows fairly using last_checked_at.
+
+`DisabledAdapter` remains the runtime default. The documented provider client and tenant-bound `FixtureProviderAdapter` submit only through an explicit `httpx.MockTransport`; no environment switch enables live delivery. Identity verification is a read-only API capability, not webhook registration, scope approval or sandbox certification. Inbound is off by default with no public activation endpoint. No live webhook or provider was enabled.
+
+Head **20261119_0007**, **22 model tables**; additive migration, no legacy credential import or identity adoption. See [Batch 7 report](../development/batch7-report.md) for current evidence and external gates. Batch 6 remains PAUSED, 13 PASS / 14 BLOCKED.
+
 ## Redis8 CI compatibility decision — 2026-11-13
 
 [Redis remediation report](../development/batch6-redis-remediation.md) and [sanitized identities](../development/batch6-redis-resources.json) supersede the earlier Redis replay blocker. Use verified official8.4.8 only in fresh synthetic/CI fixtures to fix AOF-loading EXEC ACL replay loss. PostgreSQL remains business/durable-event authority; Redis/ARQ notify/process only within current tenant/policy/session guards. Default account stays off/permissionless, hashed named account has explicit commands. Direct redis-server avoids optional module autoload; official built-in VectorSets is reported and denied, pgvector remains retrieval storage. Production adoption is an unapplied proposal pending owner/license/data/capacity/backup approval. No changed business services/schema/provider contracts.

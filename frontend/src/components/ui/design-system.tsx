@@ -2,11 +2,15 @@ import React from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { X } from 'lucide-react';
 
+export function MetricStrip({ items }: { items: { label: string; value: React.ReactNode }[] }) {
+  return <dl className="grid grid-cols-2 gap-y-6 rounded-2xl border border-slate-200 bg-white py-5 lg:grid-cols-4">{items.map(({ label, value }, index) => <div key={label} className={`min-w-0 px-4 sm:px-6 ${index % 2 === 1 ? 'border-l border-slate-200' : ''} ${index === 2 ? 'lg:border-l lg:border-slate-200' : ''}`}><dt className="text-sm leading-relaxed text-slate-600">{label}</dt><dd className="mt-2 break-words text-2xl font-semibold tabular-nums text-slate-900">{value}</dd></div>)}</dl>;
+}
+
 // ─── Button ──────────────────────────────────────────────────────────────────
 export const Button = ({ children, variant = 'primary', className = '', ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: string }) => {
   const base =
-    'inline-flex items-center justify-center gap-1.5 rounded-full text-xs font-semibold ' +
-    'transition-all duration-200 select-none active:scale-[0.97] ' +
+    'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl text-sm font-semibold ' +
+    'transition-colors duration-150 select-none ' +
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B38A6]/30 ' +
     'disabled:pointer-events-none disabled:opacity-50 h-9 px-4 py-2';
 
@@ -45,8 +49,8 @@ export const Button = ({ children, variant = 'primary', className = '', ...props
 export const Input = ({ className = '', ...props }: React.InputHTMLAttributes<HTMLInputElement>) => (
   <input
     className={
-      'flex h-10 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs text-[#0F172A] ' +
-      'shadow-xs transition-all duration-200 placeholder:text-slate-400 ' +
+      'flex h-11 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-sm text-[#0F172A] ' +
+      'transition-colors duration-150 placeholder:text-slate-500 ' +
       'focus-visible:outline-none focus-visible:border-[#1B38A6] focus-visible:ring-2 focus-visible:ring-[#1B38A6]/15 ' +
       'disabled:cursor-not-allowed disabled:opacity-50 ' +
       className
@@ -59,8 +63,8 @@ export const Input = ({ className = '', ...props }: React.InputHTMLAttributes<HT
 export const Textarea = ({ className = '', ...props }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) => (
   <textarea
     className={
-      'flex min-h-[85px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-xs text-[#0F172A] ' +
-      'shadow-xs transition-all duration-200 placeholder:text-slate-400 resize-none ' +
+      'flex min-h-[100px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] ' +
+      'transition-colors duration-150 placeholder:text-slate-500 resize-y ' +
       'focus-visible:outline-none focus-visible:border-[#1B38A6] focus-visible:ring-2 focus-visible:ring-[#1B38A6]/15 ' +
       'disabled:cursor-not-allowed disabled:opacity-50 ' +
       className
@@ -70,14 +74,14 @@ export const Textarea = ({ className = '', ...props }: React.TextareaHTMLAttribu
 );
 
 // ─── Card ─────────────────────────────────────────────────────────────────────
-export const Card = ({ children, className = '', onClick }: React.HTMLAttributes<HTMLDivElement>) => (
+export const Card = ({ children, className = '', onClick, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
+    {...props}
     onClick={onClick}
     className={
       'rounded-2xl border border-[#E2E8F0] bg-white text-[#0F172A] ' +
-      'shadow-[0_1px_3px_0_rgba(15,23,42,0.04),0_1px_2px_-1px_rgba(15,23,42,0.02)] ' +
-      'transition-all duration-200 ' +
-      (onClick ? 'cursor-pointer hover:border-slate-300 hover:shadow-[0_4px_16px_-2px_rgba(15,23,42,0.08)]' : '') +
+      'transition-colors duration-150 ' +
+      (onClick ? 'cursor-pointer hover:border-slate-300' : '') +
       ' ' + className
     }
   >
@@ -100,7 +104,7 @@ export const Badge = ({ children, variant = 'neutral', className = '' }: React.H
   return (
     <span
       className={
-        'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] uppercase tracking-wider font-bold border ' +
+        'inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium border ' +
         (variants[variant] ?? variants.neutral) + ' ' + className
       }
     >
@@ -139,7 +143,7 @@ export const Divider = ({ className = '' }: { className?: string }) => (
 
 // ─── Section Header ──────────────────────────────────────────────────────────
 export const SectionLabel = ({ children, icon: Icon, className = '' }: { children?: React.ReactNode; icon?: LucideIcon; className?: string }) => (
-  <div className={`flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 ${className}`}>
+  <div className={`flex items-center gap-2 text-sm font-semibold text-slate-600 ${className}`}>
     {Icon && <Icon size={13} className="text-[#1B38A6]" />}
     {children}
   </div>

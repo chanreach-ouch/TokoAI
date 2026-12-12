@@ -17,7 +17,7 @@ def validate(document):
     assert set(workflow["on"]) == {"push", "pull_request"}, "Unsafe workflow trigger"
     assert workflow["permissions"] == {"contents": "read"}, "Token must be contents-read only"
     assert not re.search(r"secrets\s*\.|pull_request_target|workflow_run|self-hosted|id-token|upload-artifact|docker/login-action", document), "Forbidden privileged or secret-bearing workflow"
-    assert set(workflow["on"]["push"]["branches"]) == {"main", "feature/v7-development"}
+    assert set(workflow["on"]["push"]["branches"]) == {"main", "feature/v7-development", "feature/batch-7-development"}
     for job in workflow["jobs"].values():
         assert not any(key in job for key in ("environment", "services", "container", "permissions", "continue-on-error")), "Unsafe job context"
         assert "timeout-minutes" in job
@@ -32,6 +32,7 @@ def validate(document):
                     assert step.get("with", {}).get("package-manager-cache") == "false", "Automatic cross-PR caching must stay disabled"
     assert any(step.get("run") == "python scripts/ci/synthetic.py" for step in workflow["jobs"]["test-backend"]["steps"]), "Backend must use shared isolated harness"
     assert any(step.get("run") == "sh scripts/compose_rehearsal.sh --scan" for step in workflow["jobs"]["disposable-compose"]["steps"]), "Runtime and image security gates must remain required"
+    assert any(step.get("run") == "python -m scripts.release.check --require-go" for step in workflow["jobs"]["release-approval-gate"]["steps"]), "Mandatory release approval gate must not become advisory"
     return workflow
 
 

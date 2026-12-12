@@ -49,8 +49,8 @@ async def initialize():
     from app.models import Base
     c = await asyncpg.connect(host=url.host, user=url.username, password=url.password, database=url.database)
     try:
-        assert await c.fetchval("SELECT version_num FROM alembic_version") == "20261109_0006"
-        assert await c.fetchval("SELECT count(*) FROM pg_tables WHERE schemaname='public'") == len(Base.metadata.tables) + 1 == 19
+        assert await c.fetchval("SELECT version_num FROM alembic_version") == "20261119_0007"
+        assert await c.fetchval("SELECT count(*) FROM pg_tables WHERE schemaname='public'") == len(Base.metadata.tables) + 1 == 23
         for name in Base.metadata.tables:
             assert await c.fetchval('SELECT count(*) FROM public."' + name + '"') == 0
     finally:
@@ -83,7 +83,7 @@ async def initialize():
         assert await client.ping() and await client.dbsize() == 0
     finally:
         await client.aclose()
-    return {"head": "20261109_0006", "tables": 18, "synthetic_owners": 2, "synthetic_shops": 2, "ai_paused": True, "initial_regression_public_empty": True, "external_python_network_denied": True}
+    return {"head": "20261119_0007", "tables": 22, "synthetic_owners": 2, "synthetic_shops": 2, "ai_paused": True, "initial_regression_public_empty": True, "external_python_network_denied": True}
 
 
 def main():

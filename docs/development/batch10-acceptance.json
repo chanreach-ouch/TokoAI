@@ -1,0 +1,345 @@
+{
+  "schema_version": 1,
+  "batch": 10,
+  "date": "2026-11-22",
+  "status": "PARTIAL",
+  "decision": "NO-GO",
+  "counts": {
+    "PASS": 14,
+    "FAIL": 0,
+    "BLOCKED": 4,
+    "NOT_TESTED": 0
+  },
+  "prior_batches_unchanged": {
+    "6": {
+      "status": "PAUSED",
+      "PASS": 13,
+      "BLOCKED": 14
+    },
+    "7": {
+      "status": "PARTIAL",
+      "PASS": 15,
+      "BLOCKED": 2
+    },
+    "8": {
+      "status": "PARTIAL",
+      "PASS": 16,
+      "BLOCKED": 1
+    },
+    "9": {
+      "status": "PARTIAL",
+      "PASS": 17,
+      "BLOCKED": 1
+    }
+  },
+  "criteria": [
+    {
+      "id": "B10-01",
+      "criterion": "Release blocker consolidation",
+      "status": "PASS",
+      "scope": "Source/local/synthetic preparation only",
+      "evidence": {
+        "files": [
+          "docs/development/release-blockers.json"
+        ],
+        "private_artifacts": [
+          ".venv/tokoai-ci-woca4z76/proposal-review.json"
+        ]
+      },
+      "known_limitations": "Exact18 inherited blocked gates plus3 release requirements; original statuses/evidence remain unchanged.",
+      "required_next_action": "Owner reviews target-specific approvals and exact evidence; no synthetic closure."
+    },
+    {
+      "id": "B10-02",
+      "criterion": "Production configuration validation",
+      "status": "PASS",
+      "scope": "Source/local/synthetic preparation only",
+      "evidence": {
+        "files": [
+          "app/core/runtime_config.py",
+          "app/ops/validate_config.py"
+        ],
+        "private_artifacts": [
+          ".venv/tokoai-ci-woca4z76/unit5.xml",
+          ".venv/tokoai-ci-woca4z76/rehearsal/results/delta1.xml"
+        ]
+      },
+      "known_limitations": "Syntax/policy/CA-context validation and fake production ASGI startup only; no deployed TLS/ACL/model-key acceptance.",
+      "required_next_action": "Verify real target secrets, CA permissions, TLS/proxy and model authorization separately."
+    },
+    {
+      "id": "B10-03",
+      "criterion": "Security hardening",
+      "status": "PASS",
+      "scope": "Source/local/synthetic preparation only",
+      "evidence": {
+        "files": [
+          "tests/test_release_config.py"
+        ],
+        "private_artifacts": [
+          ".venv/tokoai-ci-woca4z76/rehearsal/results/regression.xml",
+          ".venv/tokoai-ci-woca4z76/rehearsal/results/delta1.xml"
+        ]
+      },
+      "known_limitations": "Current selected source/tenant/session/webhook/media/payment/tool guards; not exhaustive public-ingress certification.",
+      "required_next_action": "Retain deterministic authorization and separately verify real ingress/provider/security operations."
+    },
+    {
+      "id": "B10-04",
+      "criterion": "CI/CD preparation",
+      "status": "PASS",
+      "scope": "Source/local/synthetic preparation only",
+      "evidence": {
+        "files": [
+          ".github/workflows/ci.yml",
+          "scripts/ci/workflow_policy.py"
+        ],
+        "private_artifacts": [
+          ".venv/tokoai-ci-woca4z76/unit5.xml",
+          ".venv/tokoai-ci-woca4z76/final-policy.json"
+        ]
+      },
+      "known_limitations": "Source workflow/policy checks only. Hosted CI not executed; mandatory GO intentionally nonzero.",
+      "required_next_action": "After publication/exposure approval, inspect intended actual hosted gates; never bypass scans or GO."
+    },
+    {
+      "id": "B10-05",
+      "criterion": "Deployment candidate preparation",
+      "status": "PASS",
+      "scope": "Source/local/synthetic preparation only",
+      "evidence": {
+        "files": [
+          "ops/release/compose.proposed.yml"
+        ],
+        "private_artifacts": [
+          ".venv/tokoai-ci-woca4z76/candidate-config/verification.json",
+          ".venv/tokoai-ci-woca4z76/rehearsal/tls-remediation-source/receipt4.json",
+          ".venv/tokoai-ci-woca4z76/rehearsal/current-tls-candidate-scan/summary.json"
+        ]
+      },
+      "known_limitations": "Application-only staged Compose with illustrative placeholders; source-layer artifacts and a signed-OpenSSL test candidate with fresh zero findings. Canonical/full-stack/frontend/hosted adoption remains unverified.",
+      "required_next_action": "Review actual production image/source/scan/licensing/compatibility and topology before approved adoption."
+    },
+    {
+      "id": "B10-06",
+      "criterion": "Synthetic database migration",
+      "status": "PASS",
+      "scope": "Source/local/synthetic preparation only",
+      "evidence": {
+        "files": [
+          "tests/test_schema_reconciliation.py",
+          "tests/test_auth_identity_migration.py"
+        ],
+        "private_artifacts": [
+          ".venv/tokoai-ci-woca4z76/migrations2-summary.json",
+          ".venv/tokoai-ci-woca4z76/rehearsal/results/migrations2.xml"
+        ]
+      },
+      "known_limitations": "Fresh head0007/22, incremental/history/model/constraint/idempotence tests on a separate new clean catalog. No original migration.",
+      "required_next_action": "Inspect original base/data and approve exact backup/key/forward recovery plan before real migration."
+    },
+    {
+      "id": "B10-07",
+      "criterion": "Synthetic backup/restore",
+      "status": "PASS",
+      "scope": "Source/local/synthetic preparation only",
+      "evidence": {
+        "files": [
+          "app/ops/backup.py",
+          "tests/test_release_restore.py"
+        ],
+        "private_artifacts": [
+          ".venv/tokoai-ci-woca4z76/rehearsal/results/release-5/release-rehearsal-summary.json",
+          ".venv/tokoai-ci-woca4z76/rehearsal/results/release-5/source-fingerprint.json",
+          ".venv/tokoai-ci-woca4z76/rehearsal/results/release-5/restore-fingerprint.json"
+        ]
+      },
+      "known_limitations": "Full public-schema logical restore, checksum,22 model row/catalog/tenant/vector checks only; no original/media/roles/key/off-site/PITR proof.",
+      "required_next_action": "Complete protected original encrypted recovery and actual DR/key/media/retention gates separately."
+    },
+    {
+      "id": "B10-08",
+      "criterion": "Observability preparation",
+      "status": "PASS",
+      "scope": "Source/local/synthetic preparation only",
+      "evidence": {
+        "files": [
+          "docs/operations/incident-response.md"
+        ],
+        "private_artifacts": [
+          ".venv/tokoai-ci-woca4z76/rehearsal/results/release-5/release-rehearsal-summary.json",
+          ".venv/tokoai-ci-woca4z76/rehearsal/results/dependencies/outage.json",
+          ".venv/tokoai-ci-woca4z76/rehearsal/results/dependencies/recover.json"
+        ]
+      },
+      "known_limitations": "Actual synthetic worker/heartbeat/protected aggregate metrics and real owned Redis outage; no real receiver or production monitoring.",
+      "required_next_action": "Provision private collectors/receivers/on-call and observe real alert delivery/acknowledgement."
+    },
+    {
+      "id": "B10-09",
+      "criterion": "Incident response documentation",
+      "status": "PASS",
+      "scope": "Source/local/synthetic preparation only",
+      "evidence": {
+        "files": [
+          "docs/operations/incident-response.md"
+        ],
+        "private_artifacts": []
+      },
+      "known_limitations": "Draft severity/containment/reconciliation playbooks; roles proposed, not accepted people.",
+      "required_next_action": "Name/accept owners, thresholds and communication approvals; rehearse real approved receivers."
+    },
+    {
+      "id": "B10-10",
+      "criterion": "Merchant onboarding readiness",
+      "status": "PASS",
+      "scope": "Source/local/synthetic preparation only",
+      "evidence": {
+        "files": [
+          "docs/operations/merchant-pilot-readiness.md",
+          "frontend/src/app/dashboard/help/page.tsx"
+        ],
+        "private_artifacts": [
+          ".venv/tokoai-ci-woca4z76/rehearsal/results/pilot/summary.json",
+          ".venv/tokoai-ci-woca4z76/browser-real3.log",
+          ".venv/tokoai-ci-woca4z76/browser-help-final.log"
+        ]
+      },
+      "known_limitations": "Five fictional tenants, actual API/browser owner/staff workflows and honest help; no real consent/provider/bank readiness.",
+      "required_next_action": "Resolve B9-18/provider/model/operations/consent requirements before approved real onboarding."
+    },
+    {
+      "id": "B10-11",
+      "criterion": "Privacy and retention readiness",
+      "status": "BLOCKED",
+      "scope": "Unresolved external/approval/preservation boundary",
+      "evidence": {
+        "files": [
+          "docs/operations/privacy-and-retention.md"
+        ],
+        "private_artifacts": []
+      },
+      "known_limitations": "Draft policy only. Approved schedules/owners/request channels/general export/deletion implementation and backup limits are unresolved.",
+      "required_next_action": "Approve exact privacy/retention/holds/manual request/export/deletion/backup procedures with accepted ownership."
+    },
+    {
+      "id": "B10-12",
+      "criterion": "Release rehearsal",
+      "status": "PASS",
+      "scope": "Source/local/synthetic preparation only",
+      "evidence": {
+        "files": [
+          "scripts/release/README.md"
+        ],
+        "private_artifacts": [
+          ".venv/tokoai-ci-woca4z76/rehearsal/results/release-5/release-rehearsal-summary.json",
+          ".venv/tokoai-ci-woca4z76/host-shutdown.json"
+        ]
+      },
+      "known_limitations": "Bounded actual app/PG/Redis/ARQ/mock SDK startup/workflow/metrics/shutdown/paused recovery; not production rollout.",
+      "required_next_action": "Keep providers disabled; complete external target/operations and release approvals."
+    },
+    {
+      "id": "B10-13",
+      "criterion": "Regression verification",
+      "status": "PASS",
+      "scope": "Source/local/synthetic preparation only",
+      "evidence": {
+        "files": [
+          "docs/development/batch10-verification.json"
+        ],
+        "private_artifacts": [
+          ".venv/tokoai-ci-woca4z76/unique-test-counts.json",
+          ".venv/tokoai-ci-woca4z76/frontend3-build.json",
+          ".venv/tokoai-ci-woca4z76/browser-real3.log",
+          ".venv/tokoai-ci-woca4z76/browser-fixtures2.log"
+        ]
+      },
+      "known_limitations": "506 unique selected Linux latest PASS,97 overlapping Windows,33 frontend,13 real and13 fixture browser flows; not every repository/hosted/platform test.",
+      "required_next_action": "Review retained failures/limits and run intended hosted/current-artifact gates after separate approval."
+    },
+    {
+      "id": "B10-14",
+      "criterion": "Release manifest/provenance",
+      "status": "PASS",
+      "scope": "Source/local/synthetic preparation only",
+      "evidence": {
+        "files": [
+          "docs/development/release-manifest.json"
+        ],
+        "private_artifacts": [
+          ".venv/tokoai-ci-woca4z76/proposal-review.json",
+          ".venv/tokoai-ci-woca4z76/rehearsal/tls-remediation-source/receipt4.json",
+          ".venv/tokoai-ci-woca4z76/rehearsal/current-tls-candidate-scan/summary.json"
+        ]
+      },
+      "known_limitations": "Local source/recipe/lock/runbook hashes, private artifact receipts and fresh final-backend zero-findings scan; no trusted signed/hosted/registry or complete production-stack attestation.",
+      "required_next_action": "Obtain reviewed source-bound immutable production artifacts/current scans and independent provenance verification."
+    },
+    {
+      "id": "B10-15",
+      "criterion": "Rollback preparation",
+      "status": "PASS",
+      "scope": "Source/local/synthetic preparation only",
+      "evidence": {
+        "files": [
+          "docs/operations/rollback-runbook.md"
+        ],
+        "private_artifacts": [
+          ".venv/tokoai-ci-woca4z76/rehearsal/results/rollback-current-final.json",
+          ".venv/tokoai-ci-woca4z76/rehearsal/results/release-5/release-rehearsal-summary.json"
+        ]
+      },
+      "known_limitations": "Paused same-head baseline/current source startup on a separate restored synthetic target; no image downgrade/unknown schema reversal/real cutover.",
+      "required_next_action": "Test approved real artifact/config/data/key/media rollback boundaries and reconcile uncertain effects."
+    },
+    {
+      "id": "B10-16",
+      "criterion": "Operational ownership",
+      "status": "BLOCKED",
+      "scope": "Unresolved external/approval/preservation boundary",
+      "evidence": {
+        "files": [
+          "docs/operations/incident-response.md",
+          "docs/operations/merchant-pilot-readiness.md"
+        ],
+        "private_artifacts": []
+      },
+      "known_limitations": "No accepted named on-call/security/privacy/support/release owners or commissioned receiver/escalation coverage.",
+      "required_next_action": "Obtain explicit named primary/backup responsibility, coverage and receiver/stop-criteria acknowledgements."
+    },
+    {
+      "id": "B10-17",
+      "criterion": "Resource preservation",
+      "status": "BLOCKED",
+      "scope": "Unresolved external/approval/preservation boundary",
+      "evidence": {
+        "files": [
+          "docs/development/batch10-verification.json"
+        ],
+        "private_artifacts": [
+          ".venv/tokoai-ci-woca4z76/preservation-final.json",
+          ".venv/tokoai-ci-woca4z76/host-shutdown.json"
+        ]
+      },
+      "known_limitations": "All155 prior container IDs/core config,71 images,86 volumes and35 protected hashes retained; original backend detached network and1 prior network ID missing. Attribution across interruption unverified. All12 new containers inactive; three failed one-shot probes retained.",
+      "required_next_action": "Review original tokoai_default/network attribution and containment read-only under B6-14. Never automatically recreate/reattach/start originals."
+    },
+    {
+      "id": "B10-18",
+      "criterion": "Actual production release approval",
+      "status": "BLOCKED",
+      "scope": "Unresolved external/approval/preservation boundary",
+      "evidence": {
+        "files": [
+          "docs/development/release-readiness.md"
+        ],
+        "private_artifacts": []
+      },
+      "known_limitations": "No real deployment, live input/provider/model/payment/pilot or production migration authorization.",
+      "required_next_action": "Close all independently observed mandatory gates and obtain explicit named target/source/image/config/migration/rollback release approval."
+    }
+  ],
+  "production_release_authorized": false,
+  "next_batch_started": false
+}

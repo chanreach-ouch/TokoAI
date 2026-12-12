@@ -8,7 +8,8 @@ import api from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { OrderFulfillment } from "@/components/OrderFulfillment";
 import { makeFulfillmentSender, paymentLabel, shipmentLabel } from "@/lib/fulfillment";
-import { useToast } from "@/context/ToastContext";
+import { MerchantState } from "@/components/MerchantState";
+import { apiErrorMessage } from "@/lib/errors";
 
 const formatDateSafe = (dateStr?: string) => {
   if (!dateStr) return "Recent";
@@ -42,6 +43,9 @@ export default function OrdersPage() {
 function OrdersSession() {
   const [orders, setOrders] = useState<OrderView[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [loadStatus, setLoadStatus] = useState(0);
+  const requestSequence = useRef(0);
   const { token, user } = useAuth();
   const sendFulfillment = useMemo(() => ({ token, send: makeFulfillmentSender() }), [token]).send;
   const sessionRef = useRef(token);
@@ -53,19 +57,20 @@ function OrdersSession() {
   const [activeTab, setActiveTab] = useState<'ALL' | 'PAID' | 'PENDING' | 'COD' | 'SHIPPED'>('ALL');
   const [searchQuery, setSearchQuery] = useState("");
   const limit = 50;
-  const { error: showError } = useToast();
 
   const fetchOrders = useCallback((pageIndex: number) => {
     const requestToken = token;
-    return api.get(`/orders?skip=${pageIndex * limit}&limit=${limit}`).then(({ data }) => {
-      if (sessionRef.current !== requestToken) return;
-      const latest = data.data || [];
+    const sequence = ++requestSequence.current;
+    return api.get(`/orders/?skip=${pageIndex * limit}&limit=${limit}`).then(({ data }) => {
+      if (sessionRef.current !== requestToken || requestSequence.current !== sequence) return;
+      if (!Array.isArray(data?.data) || !Number.isInteger(data?.total) || data.total < 0) throw new Error('The order response was incomplete.');
+      const latest = data.data;
       setOrders(latest);
       setFulfillmentOrder(previous => previous ? latest.find((o: OrderView) => o.id === previous.id) || null : null);
-      setTotal(data.total || 0);
-    }).catch(() => { if (sessionRef.current === requestToken) showError('Failed to load orders'); })
-      .finally(() => { if (sessionRef.current === requestToken) setIsLoading(false); });
-  }, [token, showError]);
+      setTotal(data.total); setLoadStatus(200); setLoadError('');
+    }).catch(cause => { if (sessionRef.current === requestToken && requestSequence.current === sequence) { setLoadError(apiErrorMessage(cause, 'Orders could not be loaded. Retry to check the actual records.')); setLoadStatus((cause as { response?: { status?: number } })?.response?.status ?? 0); } })
+      .finally(() => { if (sessionRef.current === requestToken && requestSequence.current === sequence) setIsLoading(false); });
+  }, [token]);
 
   useEffect(() => { void fetchOrders(page); }, [page, fetchOrders]);
 
@@ -99,6 +104,8 @@ function OrdersSession() {
     
     return orderIdStr.includes(q) || phone.includes(q) || addr.includes(q) || itemName.includes(q);
   });
+
+  if (isLoading || loadError) return <MerchantState loading={isLoading} error={loadError} status={loadStatus} refresh={() => { setIsLoading(true); void fetchOrders(page); }}/>;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300 max-w-6xl pb-16">
@@ -183,7 +190,6 @@ function OrdersSession() {
           <div>
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Funds attested on this page</span>
             <p className="text-2xl font-extrabold text-[#0F172A] mt-1 tabular-nums">${totalVolume.toFixed(2)}</p>
-            <span className="text-[11px] text-slate-500 font-mono">៛{Math.round(totalVolume * 4100).toLocaleString()} KHR estimate</span>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center text-[#0F172A] shadow-xs">
             <QrCode size={22} />
@@ -262,7 +268,6 @@ function OrdersSession() {
                 const customerPhone = order.customer_phone || 'Phone missing';
                 const customerAddr = order.delivery_address || 'Address missing';
                 const customerCarrier = detectCarrier(customerPhone);
-                const khrAmount = (order.total_amount_usd * 4100).toLocaleString();
 
 
                 return (
@@ -318,9 +323,7 @@ function OrdersSession() {
                           <span className="text-sm font-extrabold text-[#0F172A] tabular-nums">
                             ${Number(order.total_amount_usd).toFixed(2)}
                           </span>
-                          <span className="text-[10px] text-slate-400 font-mono block">
-                            ៛{khrAmount} KHR estimate
-                          </span>
+                          
                         </div>
                       </div>
 
@@ -347,7 +350,7 @@ function OrdersSession() {
                   <th className="px-5 py-3.5">Date</th>
                   <th className="px-5 py-3.5">Customer &amp; Phone</th>
                   <th className="px-5 py-3.5">Delivery Landmark</th>
-                  <th className="px-5 py-3.5">Amount (USD / est. KHR)</th>
+                  <th className="px-5 py-3.5">Amount (USD)</th>
                   <th className="px-5 py-3.5">Status</th>
                   <th className="px-5 py-3.5">Carrier Action</th>
                 </tr>
@@ -373,7 +376,6 @@ function OrdersSession() {
                     const phone = order.customer_phone || 'Phone missing';
                     const carrier = detectCarrier(phone);
                     const addr = order.delivery_address || 'Address missing';
-                    const khrAmount = (order.total_amount_usd * 4100).toLocaleString();
 
 
                     return (
@@ -395,7 +397,6 @@ function OrdersSession() {
                         </td>
                         <td className="px-5 py-3.5 tabular-nums">
                           <span className="text-[#0F172A] font-extrabold">${Number(order.total_amount_usd).toFixed(2)}</span>
-                          <span className="text-[10px] text-slate-400 block font-mono">៛{khrAmount} KHR estimate</span>
                         </td>
                         <td className="px-5 py-3.5">
                           {getStatusBadge(order)}

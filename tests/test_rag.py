@@ -1,37 +1,42 @@
+"""Real query construction and async fallback; no live embedding request."""
+
+import uuid
+from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
+from app.models import Product, Shop
+
 
 @pytest.mark.asyncio
-async def test_retrieve_relevant_products():
+@pytest.mark.parametrize(
+    "query,expected", [("Castor Pro", 1), ("KZ-CASTOR-PRO", 1), ("helicopter", 0)]
+)
+async def test_retrieve_relevant_products(query, expected):
     from app.agent.rag import retrieve_relevant_products
-    
-    class MockProduct:
-        def __init__(self, sku):
-            self.sku = sku
-            self.name_kh = "Mock"
-            self.price_usd = 10.0
-            self.description = "Mock"
-            self.stock_qty = 1
-            
-    mock_session = AsyncMock()
-    mock_result_shop = MagicMock()
-    mock_shop = MagicMock()
-    mock_shop.owner_id = "00000000-0000-0000-0000-000000000000"
-    mock_result_shop.scalar_one_or_none.return_value = mock_shop
-    
-    mock_result_products = MagicMock()
-    mock_result_products.scalars.return_value.all.return_value = [MockProduct("KZ-CASTOR-PRO")]
-    
-    mock_session.execute.side_effect = [mock_result_shop, mock_result_products]
-    
-    with patch("app.agent.rag.client.models.embed_content") as mock_embed:
-        class MockEmbedding:
-            values = [0.1] * 768
-        class MockResponse:
-            embeddings = [MockEmbedding()]
-        
-        mock_embed.return_value = MockResponse()
-        
-        products = await retrieve_relevant_products("Castor Pro", mock_session, "00000000-0000-0000-0000-000000000000")
-        assert len(products) == 1
+
+    owner, identity = uuid.uuid4(), uuid.uuid4()
+    shop = Shop(id=identity, owner_id=owner, name="Fixture", is_active=True)
+    product = Product(
+        id=uuid.uuid4(),
+        seller_id=owner,
+        sku="KZ-CASTOR-PRO",
+        name="Castor Pro",
+        name_kh="Fixture",
+        price=10,
+        stock=1,
+        variants=[],
+    )
+    shop_result = MagicMock()
+    shop_result.scalar_one_or_none.return_value = shop
+    product_result = MagicMock()
+    product_result.scalars.return_value.all.return_value = [product]
+    session = AsyncMock()
+    session.execute.side_effect = [shop_result, product_result]
+    embedding = AsyncMock(side_effect=RuntimeError("offline fixture"))
+    with patch("app.agent.rag.client.aio.models.embed_content", embedding):
+        products = await retrieve_relevant_products(query, session, identity)
+    assert len(products) == expected
+    if expected:
         assert products[0].sku == "KZ-CASTOR-PRO"
+    if query == "KZ-CASTOR-PRO":
+        embedding.assert_not_awaited()
+    assert owner in session.execute.call_args_list[1].args[0].compile().params.values()

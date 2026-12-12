@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import String, DateTime, ForeignKey, Text, Boolean, Float, UniqueConstraint, ForeignKeyConstraint, CheckConstraint
+from sqlalchemy import String, DateTime, ForeignKey, Text, Boolean, Float, UniqueConstraint, ForeignKeyConstraint, CheckConstraint, BigInteger
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID
 from app.models.base import Base
@@ -12,7 +12,11 @@ class Conversation(Base):
         UniqueConstraint("shop_id", "channel", "customer_platform_id", name="uq_conversation_identity"),
         ForeignKeyConstraint(["seller_id", "shop_id"], ["shops.owner_id", "shops.id"], name="fk_conversation_owner_tenant"),
         ForeignKeyConstraint(["bargain_pending_product_id", "seller_id"], ["products.id", "products.seller_id"], name="fk_conversation_product_owner"),
-        CheckConstraint("channel IS NULL OR channel IN ('tiktok', 'messenger', 'instagram')", name="ck_conversation_channel"),
+        ForeignKeyConstraint(["connection_id", "shop_id", "channel"], ["channel_connections.id", "channel_connections.shop_id", "channel_connections.provider"], name="fk_conversation_connection_tenant"),
+        ForeignKeyConstraint(["assigned_to", "shop_id"], ["sellers.id", "sellers.shop_id"], name="fk_conversation_staff_tenant"),
+        CheckConstraint("connection_id IS NULL OR (shop_id IS NOT NULL AND channel IS NOT NULL)", name="ck_conversation_connection_identity"),
+        CheckConstraint("channel IS NULL OR channel IN ('tiktok', 'messenger', 'instagram', 'telegram')", name="ck_conversation_channel"),
+        CheckConstraint("unread_count >= 0", name="ck_conversation_unread"),
     )
     
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -20,6 +24,11 @@ class Conversation(Base):
     # Legacy rows without a verified channel/shop stay quarantined until reviewed.
     shop_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("shops.id"), nullable=True, index=True)
     channel: Mapped[str | None] = mapped_column(String, nullable=True)
+    connection_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    assigned_to: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    unread_count: Mapped[int] = mapped_column(default=0, server_default="0")
+    read_through_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    read_through_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
     policy_version: Mapped[int] = mapped_column(default=0, server_default="0")
     customer_platform_id: Mapped[str] = mapped_column(String, index=True) # E.g., TikTok user ID, FB PSID
     
@@ -48,6 +57,9 @@ class Message(Base):
     content: Mapped[str] = mapped_column(Text)
     is_draft: Mapped[bool] = mapped_column(default=False, server_default="false")
     delivery_status: Mapped[str] = mapped_column(String, default="received", server_default="received")
+    provider_edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    provider_edit_sequence: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    provider_deleted: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     
     # Multimodal Voice & Media Attributes
     media_type: Mapped[str] = mapped_column(String, default="text") # 'text', 'audio', 'image', 'slip'

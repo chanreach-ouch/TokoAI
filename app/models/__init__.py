@@ -11,6 +11,7 @@ from app.models.seller_persona import SellerPersonaProfile
 from app.models.payment_transaction import PaymentTransaction
 from app.models.messaging import InboundEvent, InboundTurn, OutboundMessage, DeliveryAttempt
 from app.models.fulfillment import Shipment, FulfillmentAction, CODCollection
+from app.models.channels import ChannelConnection, ChannelAudit, ProviderReceipt, MessageAttachment
 
 __all__ = [
     "Base",
@@ -27,4 +28,5 @@ __all__ = [
     "PaymentTransaction",
     "InboundEvent", "InboundTurn", "OutboundMessage", "DeliveryAttempt",
     "Shipment", "FulfillmentAction", "CODCollection",
+    "ChannelConnection", "ChannelAudit", "ProviderReceipt", "MessageAttachment",
 ]

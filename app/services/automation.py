@@ -25,11 +25,14 @@ class PolicyTicket:
     conversation_version: int
     turn_id: uuid.UUID | None = None
     run_id: uuid.UUID | None = None
+    connection_id: uuid.UUID | None = None
+    connection_version: int | None = None
 
 
 async def policy(session, shop_id, buyer_id, channel="tiktok", *, lock=False, expected=None):
     initial = (await session.execute(select(Shop).where(Shop.id == shop_id))).scalar_one_or_none()
-    if not initial or not initial.owner_id or channel != "tiktok":
+    from app.integrations.messaging.contracts import CHANNELS, ProviderError
+    if not initial or not initial.owner_id or channel not in CHANNELS:
         raise AutomationBlocked("Unsupported or unavailable channel/shop")
     try:
         shop = await authorized_shop(session, initial.owner_id, shop_id, owner_only=True, lock=lock)
@@ -45,6 +48,11 @@ async def policy(session, shop_id, buyer_id, channel="tiktok", *, lock=False, ex
     if len(conversations) != 1:
         raise AutomationBlocked("Conversation identity requires reconciliation")
     conv = conversations[0]
+    try:
+        from app.services.channels import require_connection
+        connection = await require_connection(session, conv, check_reply_window=True)
+    except ProviderError as error:
+        raise AutomationBlocked(error.code) from None
     if not owner.ai_enabled or conv.is_human_takeover or owner.ai_trust_mode not in {"CAUTIOUS", "BALANCED", "AUTOPILOT"}:
         raise AutomationBlocked("Automation is paused")
     from app.models import OutboundMessage
@@ -56,6 +64,9 @@ async def policy(session, shop_id, buyer_id, channel="tiktok", *, lock=False, ex
     ticket = PolicyTicket(shop.id, conv.id, owner.id, buyer_id, channel, owner.ai_trust_mode,
                           owner.automation_version or 0, conv.policy_version or 0,
                           expected.turn_id if expected else None, expected.run_id if expected else None)
+    if connection:
+        from dataclasses import replace
+        ticket = replace(ticket, connection_id=connection.id, connection_version=connection.version)
     if expected is not None and expected != ticket:
         raise AutomationBlocked("Automation policy changed during processing")
     if ticket.turn_id:
@@ -78,8 +89,8 @@ async def check(ticket, *, tool=False):
         raise AutomationBlocked("This trust mode permits drafts only")
 
 
-async def take_over(ticket, reason):
-    async with AsyncSessionLocal() as session, session.begin():
+async def take_over(ticket, reason, *, sessions=None):
+    async with (sessions or AsyncSessionLocal)() as session, session.begin():
         await policy(session, ticket.shop_id, ticket.buyer_id, ticket.channel, lock=True, expected=ticket)
         conv = (await session.execute(select(Conversation).where(Conversation.shop_id == ticket.shop_id,
             Conversation.id == ticket.conversation_id))).scalar_one()

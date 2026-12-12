@@ -63,6 +63,20 @@
     background-color: rgba(27, 56, 166, 0.18);
     color: #1B38A6;
   }
+  :where(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 3px;
+  }
+  input, textarea, select { caret-color: hsl(var(--primary)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ===== Custom Utilities ===== */
@@ -106,6 +120,32 @@
 }
 
 /* ===== Custom Scrollbars ===== */
+.merchant-workspace main h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+}
+.merchant-workspace main h2 { letter-spacing: -0.015em; }
+.merchant-workspace main table { font-size: 0.875rem; }
+.merchant-workspace main th {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  color: hsl(var(--muted-foreground));
+}
+.merchant-workspace main tbody tr { transition: background-color 150ms ease; }
+.merchant-workspace main tbody tr:hover { background: hsl(var(--muted)); }
+.merchant-workspace main td { font-variant-numeric: tabular-nums; }
+.merchant-workspace main .rounded-3xl { border-radius: var(--radius); }
+.merchant-workspace main .text-\[9px\],
+.merchant-workspace main .text-\[10px\],
+.merchant-workspace main .text-\[11px\] { font-size: 0.75rem; line-height: 1.5; }
+.merchant-workspace main input:not([type=checkbox]):not([type=radio]),
+.merchant-workspace main select,
+.merchant-workspace main textarea { font-size: 0.875rem; }
+
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {

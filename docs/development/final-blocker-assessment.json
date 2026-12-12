@@ -1,0 +1,1660 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "decision": "NO-GO",
+  "source_register": "docs/development/release-blockers.json",
+  "source_register_sha256": "382e618d19dbf0b93c51ed0b352234cb53c420a72506ae09502f45c5146bc057",
+  "source_requirement_count": 21,
+  "counts": {
+    "PASS": 0,
+    "FAIL": 0,
+    "BLOCKED": 21,
+    "NOT_TESTED": 0
+  },
+  "classification_definitions": {
+    "A": "Safe autonomous engineering after its phase is authorized",
+    "B": "Owner approval required",
+    "C": "External provider dependency",
+    "D": "Production infrastructure dependency",
+    "E": "Real merchant or human evaluation dependency",
+    "F": "Implemented preparation awaiting independent/target verification"
+  },
+  "multi_classification_allowed": true,
+  "count_semantics": "Release requirements only; not21 defects or F1 documentation-check results.",
+  "historical_batches_unchanged": {
+    "6": "PAUSED13PASS/14BLOCKED",
+    "7": "PARTIAL15PASS/2BLOCKED",
+    "8": "PARTIAL16PASS/1BLOCKED",
+    "9": "PARTIAL17PASS/1BLOCKED",
+    "10": "PARTIAL14PASS/0FAIL/4BLOCKED"
+  },
+  "baseline_verification": {
+    "schema": {
+      "SCHEMA_HEAD": "20261119_0007",
+      "SCHEMA_TABLE_COUNT": 22
+    },
+    "ast_model_count": 22,
+    "revision_heads": [
+      "20261119_0007"
+    ],
+    "source_claim_only": "No original or synthetic SQL executed. This does not inspect actual persisted schema.",
+    "release_checks": [
+      {
+        "command": [
+          "python",
+          "-B",
+          "-m",
+          "scripts.release.check"
+        ],
+        "exit": 0,
+        "result": {
+          "preparation_integrity": "PASS",
+          "decision": "NO-GO",
+          "blocking_ids": [
+            "B6-04",
+            "B6-06",
+            "B6-10",
+            "B6-13",
+            "B6-14",
+            "B6-15",
+            "B6-16",
+            "B6-17",
+            "B6-18",
+            "B6-19",
+            "B6-20",
+            "B6-25",
+            "B6-26",
+            "B6-27",
+            "B7-07",
+            "B7-16",
+            "B8-17",
+            "B9-18",
+            "B10-R01",
+            "B10-R02",
+            "B10-R03",
+            "artifact-and-approval-attestation"
+          ],
+          "synthetic_evidence_closes_external_gates": false,
+          "deployment_authorized": false
+        }
+      },
+      {
+        "command": [
+          "python",
+          "-B",
+          "-m",
+          "scripts.release.check",
+          "--require-go"
+        ],
+        "exit": 1,
+        "result": {
+          "preparation_integrity": "PASS",
+          "decision": "NO-GO",
+          "blocking_ids": [
+            "B6-04",
+            "B6-06",
+            "B6-10",
+            "B6-13",
+            "B6-14",
+            "B6-15",
+            "B6-16",
+            "B6-17",
+            "B6-18",
+            "B6-19",
+            "B6-20",
+            "B6-25",
+            "B6-26",
+            "B6-27",
+            "B7-07",
+            "B7-16",
+            "B8-17",
+            "B9-18",
+            "B10-R01",
+            "B10-R02",
+            "B10-R03",
+            "artifact-and-approval-attestation"
+          ],
+          "synthetic_evidence_closes_external_gates": false,
+          "deployment_authorized": false
+        }
+      }
+    ],
+    "historical_manifest_source_files": 311,
+    "historical_evidence_hashes": 597,
+    "outside_manifest_7_all_match_B10_start": true,
+    "prior_155_core_matches": 155,
+    "prior_images_retained": 71,
+    "prior_volumes_retained": 86,
+    "prior_networks_retained": 33,
+    "batch10_owned_inactive": 12,
+    "current_all_container_running": 0
+  },
+  "remaining_unique_task_engineering_hours": {
+    "min": 48.5,
+    "max": 80
+  },
+  "external_wait": "UNKNOWN; do not sum overlapping gate estimates or promise a launch date.",
+  "requirements": [
+    {
+      "id": "B6-04",
+      "requirement": "Approve Redis 8 licensing for the actual SaaS deployment",
+      "original_acceptance_criteria": {
+        "id": "B6-04",
+        "requirement": "Approve Redis 8 licensing for the actual SaaS deployment",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: Owner has not selected/approved applicable Redis8 SaaS licensing and bundled obligations.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "Owner has not selected/approved applicable Redis8 SaaS licensing and bundled obligations.",
+        "required_approval": "Owner/license review",
+        "next_action": "Record deployment-specific license choice and notices/source obligations.",
+        "reviewed_on": "2026-11-19"
+      },
+      "source_register_entry_sha256": "f77f0fe749768a892038721f817b13d028592a31fbf7c4904ef2b4d88b268943",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "B",
+      "classifications": [
+        "B"
+      ],
+      "existing_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: Owner has not selected/approved applicable Redis8 SaaS licensing and bundled obligations.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "Record deployment-specific license choice and notices/source obligations.",
+      "root_cause_or_dependency": "Deployment-specific Redis license choice and notices/obligations remain an owner decision. No new licensing opinion or SaaS grant is inferred.",
+      "required_implementation_work": "Deployment-specific Redis license choice and notices/obligations remain an owner decision. No new licensing opinion or SaaS grant is inferred.",
+      "required_verification": [
+        "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Record deployment-specific license choice and notices/source obligations.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Owner/license review",
+      "external_dependencies": "UNKNOWN; owner/legal review",
+      "estimated_active_engineering_hours": {
+        "min": 0.5,
+        "max": 1,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; owner/legal review",
+        "days": null
+      },
+      "original_dependencies": [],
+      "shared_task_ids": [
+        "F2-01"
+      ],
+      "can_run_independently": true,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    },
+    {
+      "id": "B6-06",
+      "requirement": "Verify Redis production capacity, permissions and rollback compatibility",
+      "original_acceptance_criteria": {
+        "id": "B6-06",
+        "requirement": "Verify Redis production capacity, permissions and rollback compatibility",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: Production workload/capacity, target volume/secret permissions and independent-copy compatibility/rollback from originalRedis7.4.7 remain unverified; new8.4.8 synthetic replay does not establish these.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "Production workload/capacity, target volume/secret permissions and independent-copy compatibility/rollback from originalRedis7.4.7 remain unverified; new8.4.8 synthetic replay does not establish these.",
+        "required_approval": "Approved synthetic capacity envelope; separate protected original recovery",
+        "next_action": "Measure aggregate capacity and test independent compatibility/rollback copies after recovery approval.",
+        "reviewed_on": "2026-11-19"
+      },
+      "source_register_entry_sha256": "582e290b8687e3c14013312ab3d08fa8de0d923c8ef52a8a215bdf4dd56dec16",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "D",
+      "classifications": [
+        "B",
+        "D",
+        "F"
+      ],
+      "existing_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: Production workload/capacity, target volume/secret permissions and independent-copy compatibility/rollback from originalRedis7.4.7 remain unverified; new8.4.8 synthetic replay does not establish these.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "Includes original PostgreSQL/Redis version, locale/collation, extension, volume, ACL, capacity and independent-copy rollback compatibility; synthetic new services do not prove original compatibility.",
+      "root_cause_or_dependency": "Synthetic Redis8 replay/PG fixtures exist; original-version independent-copy compatibility, limits, UID/secret permissions and rollback remain unproven.",
+      "required_implementation_work": "Synthetic Redis8 replay/PG fixtures exist; original-version independent-copy compatibility, limits, UID/secret permissions and rollback remain unproven.",
+      "required_verification": [
+        "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Measure aggregate capacity and test independent compatibility/rollback copies after recovery approval.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Approved synthetic capacity envelope; separate protected original recovery",
+      "external_dependencies": "UNKNOWN; approved encrypted clone/target access",
+      "estimated_active_engineering_hours": {
+        "min": 3,
+        "max": 5,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; approved encrypted clone/target access",
+        "days": null
+      },
+      "original_dependencies": [
+        "B6-04",
+        "B6-13"
+      ],
+      "shared_task_ids": [
+        "F2-02",
+        "F2-10"
+      ],
+      "can_run_independently": false,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    },
+    {
+      "id": "B6-10",
+      "requirement": "Adopt and verify exact production runtime images after approval",
+      "original_acceptance_criteria": {
+        "id": "B6-10",
+        "requirement": "Adopt and verify exact production runtime images after approval",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: Clean candidate images and local paired CI are verified, but production adoption remains unapplied. Exact target runtime references, fresh-volume/secret permissions, capacity/licensing and rollback need approval and real verification.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "Clean candidate images and local paired CI are verified, but production adoption remains unapplied. Exact target runtime references, fresh-volume/secret permissions, capacity/licensing and rollback need approval and real verification.",
+        "required_approval": "Exact adoption/production approvals; sufficient isolated capacity",
+        "next_action": "Review the four hashed unapplied patches and exact candidate receipts; approve a named isolated target and operational prerequisites before any production adoption.",
+        "reviewed_on": "2026-11-19"
+      },
+      "source_register_entry_sha256": "33308e5bed7cf31c078af6825c7a68af6144a98f36f2ffc08f95b8f2cb091645",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "B",
+      "classifications": [
+        "A",
+        "B",
+        "D",
+        "F"
+      ],
+      "existing_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: Clean candidate images and local paired CI are verified, but production adoption remains unapplied. Exact target runtime references, fresh-volume/secret permissions, capacity/licensing and rollback need approval and real verification.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "Exact production image adoption requires current whole-image/dependency/secret scans, source binding, permissions, migration and rollback review. Clean historical image IDs are not current application images.",
+      "root_cause_or_dependency": "Canonical runtime proposals are unapplied. Bind final source to reviewed production images, exact-target permissions and rollback; local test image is not adopted.",
+      "required_implementation_work": "Canonical runtime proposals are unapplied. Bind final source to reviewed production images, exact-target permissions and rollback; local test image is not adopted.",
+      "required_verification": [
+        "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Review the four hashed unapplied patches and exact candidate receipts; approve a named isolated target and operational prerequisites before any production adoption.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Exact adoption/production approvals; sufficient isolated capacity",
+      "external_dependencies": "UNKNOWN; target/adoption approvals",
+      "estimated_active_engineering_hours": {
+        "min": 2,
+        "max": 4,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; target/adoption approvals",
+        "days": null
+      },
+      "original_dependencies": [
+        "B6-04",
+        "B6-06",
+        "B10-R01"
+      ],
+      "shared_task_ids": [
+        "F2-05",
+        "F2-07"
+      ],
+      "can_run_independently": false,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    },
+    {
+      "id": "B6-13",
+      "requirement": "Verify encrypted original-data backup, roles, media and isolated restore",
+      "original_acceptance_criteria": {
+        "id": "B6-13",
+        "requirement": "Verify encrypted original-data backup, roles, media and isolated restore",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: No verified encrypted working destination, approved source access or original-data backup/restore/media proof.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "No verified encrypted working destination, approved source access or original-data backup/restore/media proof.",
+        "required_approval": "Exact maintenance/storage/key/RO clone/backup/restore/media approval",
+        "next_action": "Execute the protected recovery procedure only after its gates pass.",
+        "reviewed_on": "2026-11-19"
+      },
+      "source_register_entry_sha256": "5df86e29bb95d251fb4903934b148c25c66cfea83b66736c939e61a43e8adac9",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "B",
+      "classifications": [
+        "B",
+        "D"
+      ],
+      "existing_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: No verified encrypted working destination, approved source access or original-data backup/restore/media proof.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "Execute the protected recovery procedure only after its gates pass.",
+      "root_cause_or_dependency": "No authorized original recovery, encrypted working destination, independent key/role/media restore proof. F1 accesses metadata only.",
+      "required_implementation_work": "No authorized original recovery, encrypted working destination, independent key/role/media restore proof. F1 accesses metadata only.",
+      "required_verification": [
+        "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Execute the protected recovery procedure only after its gates pass.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Exact maintenance/storage/key/RO clone/backup/restore/media approval",
+      "external_dependencies": "UNKNOWN; storage/key custody/source access approval",
+      "estimated_active_engineering_hours": {
+        "min": 4,
+        "max": 6,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; storage/key custody/source access approval",
+        "days": null
+      },
+      "original_dependencies": [],
+      "shared_task_ids": [
+        "F2-02"
+      ],
+      "can_run_independently": true,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    },
+    {
+      "id": "B6-14",
+      "requirement": "Verify targeted network containment and application connectivity",
+      "original_acceptance_criteria": {
+        "id": "B6-14",
+        "requirement": "Verify targeted network containment and application connectivity",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: Originals are stopped, but effective approved deployment containment/connectivity and external reachability are unverified.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "Originals are stopped, but effective approved deployment containment/connectivity and external reachability are unverified.",
+        "required_approval": "Exact topology/targeted network change and external-test approval",
+        "next_action": "Reattribute listeners and forwarding; apply only reviewed scoped containment; verify approved consumers.",
+        "reviewed_on": "2026-11-19"
+      },
+      "source_register_entry_sha256": "d0b304f29101e912f8e3851220a57d0843e70ad2d3ada83ae4a6680475400b6d",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "B",
+      "classifications": [
+        "B",
+        "D"
+      ],
+      "existing_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: Originals are stopped, but effective approved deployment containment/connectivity and external reachability are unverified.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "Batch10 final read-only metadata differs for original /tokoai_backend: starting NetworkSettings listed tokoai_default; final lists no attached network, and its prior network ID is absent. All prior container/image/volume IDs remain. Agent did not remove networks or operate on this original. Attribution/current network state requires review without automatic recreation, reattachment or startup; preservation gate B10-17 remains BLOCKED.",
+      "root_cause_or_dependency": "Named network1d443d… is present and unchanged; backend remains detached/stopped. Separate87d4… absence has unknown cause. Effective target containment/connectivity and owner disposition remain unverified.",
+      "required_implementation_work": "Named network1d443d… is present and unchanged; backend remains detached/stopped. Separate87d4… absence has unknown cause. Effective target containment/connectivity and owner disposition remain unverified.",
+      "required_verification": [
+        "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Reattribute listeners and forwarding; apply only reviewed scoped containment; verify approved consumers.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Exact topology/targeted network change and external-test approval",
+      "external_dependencies": "UNKNOWN; owner recovery/containment decision and protected backup",
+      "estimated_active_engineering_hours": {
+        "min": 1,
+        "max": 2,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; owner recovery/containment decision and protected backup",
+        "days": null
+      },
+      "original_dependencies": [],
+      "shared_task_ids": [
+        "F1-01",
+        "F2-12",
+        "F2-07"
+      ],
+      "can_run_independently": false,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    },
+    {
+      "id": "B6-15",
+      "requirement": "Remediate credentials and invalidate exposed sessions",
+      "original_acceptance_criteria": {
+        "id": "B6-15",
+        "requirement": "Remediate credentials and invalidate exposed sessions",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: Local Gemini default/implicit SDK fallback is fixed and tested, but exposed historical credentials/session material still require real environment/account/provider rotation. Remote use remains unverified.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "Local Gemini default/implicit SDK fallback is fixed and tested, but exposed historical credentials/session material still require real environment/account/provider rotation. Remote use remains unverified.",
+        "required_approval": "Environment/account/provider-specific rotation approval",
+        "next_action": "After protected original recovery, approve exact real credential/account resets and session invalidation. Build the changed source before approved deployment; source removal is not rotation.",
+        "reviewed_on": "2026-11-19"
+      },
+      "source_register_entry_sha256": "90c47f3a9e8e5b589302c88cff6d349bbda18c21d31370d8469011d9824516e8",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "B",
+      "classifications": [
+        "B"
+      ],
+      "existing_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: Local Gemini default/implicit SDK fallback is fixed and tested, but exposed historical credentials/session material still require real environment/account/provider rotation. Remote use remains unverified.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "After protected original recovery, approve exact real credential/account resets and session invalidation. Build the changed source before approved deployment; source removal is not rotation.",
+      "root_cause_or_dependency": "Actual exposed credential/session invalidation is not proven. Preserve historical decryptability; approve exact rotations after protected recovery.",
+      "required_implementation_work": "Actual exposed credential/session invalidation is not proven. Preserve historical decryptability; approve exact rotations after protected recovery.",
+      "required_verification": [
+        "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. After protected original recovery, approve exact real credential/account resets and session invalidation. Build the changed source before approved deployment; source removal is not rotation.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Environment/account/provider-specific rotation approval",
+      "external_dependencies": "UNKNOWN; owner/provider account access and reset approvals",
+      "estimated_active_engineering_hours": {
+        "min": 2,
+        "max": 4,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; owner/provider account access and reset approvals",
+        "days": null
+      },
+      "original_dependencies": [
+        "B6-13"
+      ],
+      "shared_task_ids": [
+        "F2-03"
+      ],
+      "can_run_independently": false,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    },
+    {
+      "id": "B6-16",
+      "requirement": "Approve Git history remediation and safe publication",
+      "original_acceptance_criteria": {
+        "id": "B6-16",
+        "requirement": "Approve Git history remediation and safe publication",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: History exposure classification, rotations, all-ref/remote review and publication approval remain open.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "History exposure classification, rotations, all-ref/remote review and publication approval remain open.",
+        "required_approval": "Exact Git/history/publication approval",
+        "next_action": "Review protected independent clone/rotation evidence and exact proposed file/ref set; do not push this branch automatically.",
+        "reviewed_on": "2026-11-19"
+      },
+      "source_register_entry_sha256": "ef3b72905c27cf9c6de4c2b347fb2a9f4c7486044b8e81656726d78ce057e746",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "B",
+      "classifications": [
+        "B"
+      ],
+      "existing_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: History exposure classification, rotations, all-ref/remote review and publication approval remain open.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "Review protected independent clone/rotation evidence and exact proposed file/ref set; do not push this branch automatically.",
+      "root_cause_or_dependency": "Owner-managed all-ref/remote exposure review, history plan and publication approval are outstanding. Codex executes no Git.",
+      "required_implementation_work": "Owner-managed all-ref/remote exposure review, history plan and publication approval are outstanding. Codex executes no Git.",
+      "required_verification": [
+        "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Review protected independent clone/rotation evidence and exact proposed file/ref set; do not push this branch automatically.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Exact Git/history/publication approval",
+      "external_dependencies": "UNKNOWN; owner review/publication",
+      "estimated_active_engineering_hours": {
+        "min": 1,
+        "max": 2,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; owner review/publication",
+        "days": null
+      },
+      "original_dependencies": [
+        "B6-15"
+      ],
+      "shared_task_ids": [
+        "F2-04"
+      ],
+      "can_run_independently": false,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    },
+    {
+      "id": "B6-17",
+      "requirement": "Verify actual HTTPS, secure browser sessions and certificate renewal",
+      "original_acceptance_criteria": {
+        "id": "B6-17",
+        "requirement": "Verify actual HTTPS, secure browser sessions and certificate renewal",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: No approved deployment DNS/certificate/renewal or actual secure browser session flow.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "No approved deployment DNS/certificate/renewal or actual secure browser session flow.",
+        "required_approval": "Domain/ingress/secret/certificate deployment approval",
+        "next_action": "Deploy reviewed TLS configuration on the approved target and verify HTTPS/cookies/CSRF/expiry/renewal.",
+        "reviewed_on": "2026-11-19"
+      },
+      "source_register_entry_sha256": "e344c04912948f3dc039981de5e335a71195da8f80d055f2cfe1e3c77980156e",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "D",
+      "classifications": [
+        "B",
+        "D",
+        "F"
+      ],
+      "existing_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: No approved deployment DNS/certificate/renewal or actual secure browser session flow.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "Deploy reviewed TLS configuration on the approved target and verify HTTPS/cookies/CSRF/expiry/renewal.",
+      "root_cause_or_dependency": "Source TLS/cookie/CSRF policy exists; real DNS/cert renewal/trusted proxy and secure browser flows on the named target are unverified.",
+      "required_implementation_work": "Source TLS/cookie/CSRF policy exists; real DNS/cert renewal/trusted proxy and secure browser flows on the named target are unverified.",
+      "required_verification": [
+        "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Deploy reviewed TLS configuration on the approved target and verify HTTPS/cookies/CSRF/expiry/renewal.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Domain/ingress/secret/certificate deployment approval",
+      "external_dependencies": "UNKNOWN; domain/DNS/certificate and hosting access",
+      "estimated_active_engineering_hours": {
+        "min": 2,
+        "max": 3,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; domain/DNS/certificate and hosting access",
+        "days": null
+      },
+      "original_dependencies": [],
+      "shared_task_ids": [
+        "F2-07"
+      ],
+      "can_run_independently": true,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    },
+    {
+      "id": "B6-18",
+      "requirement": "Verify monitoring collectors, probes, safe logs and alert delivery",
+      "original_acceptance_criteria": {
+        "id": "B6-18",
+        "requirement": "Verify monitoring collectors, probes, safe logs and alert delivery",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: Parser/fixture checks pass; real collectors, per-worker/DB coverage, receiver delivery and on-call acceptance remain unverified.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "Parser/fixture checks pass; real collectors, per-worker/DB coverage, receiver delivery and on-call acceptance remain unverified.",
+        "required_approval": "Monitoring topology/credential/receiver/on-call approval",
+        "next_action": "Provision private telemetry and exercise failure, notification and resolution with real receivers.",
+        "reviewed_on": "2026-11-19"
+      },
+      "source_register_entry_sha256": "bc079d1e88bc9fa21e1569427686c22737f3f1ed3d7541fd97e14164bd054b84",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "D",
+      "classifications": [
+        "B",
+        "D",
+        "F"
+      ],
+      "existing_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: Parser/fixture checks pass; real collectors, per-worker/DB coverage, receiver delivery and on-call acceptance remain unverified.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "Provision private telemetry and exercise failure, notification and resolution with real receivers.",
+      "root_cause_or_dependency": "Existing safe metrics/probes/alerts need private collectors, per-worker coverage, approved receiver delivery/acknowledgement and accepted on-call.",
+      "required_implementation_work": "Existing safe metrics/probes/alerts need private collectors, per-worker coverage, approved receiver delivery/acknowledgement and accepted on-call.",
+      "required_verification": [
+        "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Provision private telemetry and exercise failure, notification and resolution with real receivers.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Monitoring topology/credential/receiver/on-call approval",
+      "external_dependencies": "UNKNOWN; receiver/team provisioning",
+      "estimated_active_engineering_hours": {
+        "min": 2,
+        "max": 3,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; receiver/team provisioning",
+        "days": null
+      },
+      "original_dependencies": [],
+      "shared_task_ids": [
+        "F2-09"
+      ],
+      "can_run_independently": true,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    },
+    {
+      "id": "B6-19",
+      "requirement": "Verify encrypted off-site retention and key recovery",
+      "original_acceptance_criteria": {
+        "id": "B6-19",
+        "requirement": "Verify encrypted off-site retention and key recovery",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: No approved/proven encrypted remote retention, immutable off-site copy or key recovery.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "No approved/proven encrypted remote retention, immutable off-site copy or key recovery.",
+        "required_approval": "Exact protected storage/account/key/retention approval",
+        "next_action": "Verify encrypted transfer, independent key recovery, retention and isolated restore.",
+        "reviewed_on": "2026-11-19"
+      },
+      "source_register_entry_sha256": "77cebb2c99d4496f1de26b40dbc06e12b839ced7ada72d9abf1f37948ee9ad85",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "D",
+      "classifications": [
+        "B",
+        "D",
+        "F"
+      ],
+      "existing_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: No approved/proven encrypted remote retention, immutable off-site copy or key recovery.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "Verify encrypted transfer, independent key recovery, retention and isolated restore.",
+      "root_cause_or_dependency": "Synthetic logical recovery is not encrypted immutable off-site retention or independent key/media/role recovery.",
+      "required_implementation_work": "Synthetic logical recovery is not encrypted immutable off-site retention or independent key/media/role recovery.",
+      "required_verification": [
+        "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Verify encrypted transfer, independent key recovery, retention and isolated restore.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Exact protected storage/account/key/retention approval",
+      "external_dependencies": "UNKNOWN; remote storage/key custody approval",
+      "estimated_active_engineering_hours": {
+        "min": 2,
+        "max": 3,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; remote storage/key custody approval",
+        "days": null
+      },
+      "original_dependencies": [],
+      "shared_task_ids": [
+        "F2-08"
+      ],
+      "can_run_independently": true,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    },
+    {
+      "id": "B6-20",
+      "requirement": "Verify PITR, timed disaster recovery and approved RPO/RTO",
+      "original_acceptance_criteria": {
+        "id": "B6-20",
+        "requirement": "Verify PITR, timed disaster recovery and approved RPO/RTO",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: No commissioned WAL/PITR or timed original-data DR against approved RPO/RTO.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "No commissioned WAL/PITR or timed original-data DR against approved RPO/RTO.",
+        "required_approval": "Recovery objectives/storage/WAL/DR approval",
+        "next_action": "Test WAL continuity and timed isolated recovery with business-effect reconciliation.",
+        "reviewed_on": "2026-11-19"
+      },
+      "source_register_entry_sha256": "902fcf3f9e700021b723f76c3f406076303400364f5becb615c50483a92d25d5",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "D",
+      "classifications": [
+        "B",
+        "D"
+      ],
+      "existing_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: No commissioned WAL/PITR or timed original-data DR against approved RPO/RTO.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "Test WAL continuity and timed isolated recovery with business-effect reconciliation.",
+      "root_cause_or_dependency": "WAL/PITR continuity and timed recovery/reconciliation against owner-approved RPO/RTO are uncommissioned.",
+      "required_implementation_work": "WAL/PITR continuity and timed recovery/reconciliation against owner-approved RPO/RTO are uncommissioned.",
+      "required_verification": [
+        "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Test WAL continuity and timed isolated recovery with business-effect reconciliation.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Recovery objectives/storage/WAL/DR approval",
+      "external_dependencies": "UNKNOWN; backup/PITR target and accepted objectives",
+      "estimated_active_engineering_hours": {
+        "min": 2,
+        "max": 4,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; backup/PITR target and accepted objectives",
+        "days": null
+      },
+      "original_dependencies": [],
+      "shared_task_ids": [
+        "F2-08"
+      ],
+      "can_run_independently": true,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    },
+    {
+      "id": "B6-25",
+      "requirement": "Verify actual hosted CI on the approved source revision",
+      "original_acceptance_criteria": {
+        "id": "B6-25",
+        "requirement": "Verify actual hosted CI on the approved source revision",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: No authorized publication or actual hosted Actions result for the reviewed source.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "No authorized publication or actual hosted Actions result for the reviewed source.",
+        "required_approval": "Rotation/publication/commit/push/hosted-run approval",
+        "next_action": "Review exact source set and exposure first, then execute and inspect actual hosted gates.",
+        "reviewed_on": "2026-11-19"
+      },
+      "source_register_entry_sha256": "c17efbf6224217d7c8445a7234da9b609f9b50f7eee4c7d1339845c1defb4ca8",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "F",
+      "classifications": [
+        "B",
+        "F"
+      ],
+      "existing_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: No authorized publication or actual hosted Actions result for the reviewed source.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "Review exact source set and exposure first, then execute and inspect actual hosted gates.",
+      "root_cause_or_dependency": "Workflow/policy exists and local integrity check passes; actual intended hosted revision/results require owner publication/execution and independent inspection.",
+      "required_implementation_work": "Workflow/policy exists and local integrity check passes; actual intended hosted revision/results require owner publication/execution and independent inspection.",
+      "required_verification": [
+        "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Review exact source set and exposure first, then execute and inspect actual hosted gates.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Rotation/publication/commit/push/hosted-run approval",
+      "external_dependencies": "UNKNOWN; owner publication/access plus CI queue/runtime",
+      "estimated_active_engineering_hours": {
+        "min": 1,
+        "max": 2,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; owner publication/access plus CI queue/runtime",
+        "days": null
+      },
+      "original_dependencies": [
+        "B6-16"
+      ],
+      "shared_task_ids": [
+        "F2-04",
+        "F2-06"
+      ],
+      "can_run_independently": false,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    },
+    {
+      "id": "B6-26",
+      "requirement": "Verify production-like capacity, load, outages and drain/recovery",
+      "original_acceptance_criteria": {
+        "id": "B6-26",
+        "requirement": "Verify production-like capacity, load, outages and drain/recovery",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: No agreed merchant workload/SLO, production-like capacity or measured outage/drain/load evidence.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "No agreed merchant workload/SLO, production-like capacity or measured outage/drain/load evidence.",
+        "required_approval": "Workload/SLO/budget/isolated infrastructure approval",
+        "next_action": "Agree merchant workload/SLO and an isolated capacity target, then execute the bounded measured aggregate load/outage/drain plan.",
+        "reviewed_on": "2026-11-19"
+      },
+      "source_register_entry_sha256": "6ea863685e4801561e1ab7135e59b90244f0ee4a8ff059987da88e57a19d579d",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "D",
+      "classifications": [
+        "B",
+        "D",
+        "F"
+      ],
+      "existing_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: No agreed merchant workload/SLO, production-like capacity or measured outage/drain/load evidence.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "Agree merchant workload/SLO and an isolated capacity target, then execute the bounded measured aggregate load/outage/drain plan.",
+      "root_cause_or_dependency": "Agree actual workload/SLO and target capacity; observe bounded load/outage/drain. Historical synthetic p95 excludes live Gemini/provider costs.",
+      "required_implementation_work": "Agree actual workload/SLO and target capacity; observe bounded load/outage/drain. Historical synthetic p95 excludes live Gemini/provider costs.",
+      "required_verification": [
+        "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Agree merchant workload/SLO and an isolated capacity target, then execute the bounded measured aggregate load/outage/drain plan.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Workload/SLO/budget/isolated infrastructure approval",
+      "external_dependencies": "UNKNOWN; target, workload/SLO/budget approval",
+      "estimated_active_engineering_hours": {
+        "min": 2,
+        "max": 3,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; target, workload/SLO/budget approval",
+        "days": null
+      },
+      "original_dependencies": [],
+      "shared_task_ids": [
+        "F2-10"
+      ],
+      "can_run_independently": true,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    },
+    {
+      "id": "B6-27",
+      "requirement": "Verify approved deployment and rollback rehearsal",
+      "original_acceptance_criteria": {
+        "id": "B6-27",
+        "requirement": "Verify approved deployment and rollback rehearsal",
+        "mandatory": true,
+        "status": "BLOCKED",
+        "evidence": [
+          {
+            "path": "docs/development/batch6-verification.json",
+            "kind": "current",
+            "scope": "Current boundary review; this operational gate remains unverified: No approved real deployment or environment-specific rollback rehearsal.",
+            "verified_on": "2026-11-19",
+            "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+          }
+        ],
+        "last_verification_date": "2026-11-19",
+        "remaining_blocker": "No approved real deployment or environment-specific rollback rehearsal.",
+        "required_approval": "Exact environment/image/config/migration/deployment approval",
+        "next_action": "Complete all prerequisite evidence and submit the concrete rollout/rollback package for owner review.",
+        "reviewed_on": "2026-11-19"
+      },
+      "source_register_entry_sha256": "eeb20b6acf86868dd6d921c7d03c1e53ac14c3bf3acececed88363da4ccc1a26",
+      "source_file": "docs/development/batch6-acceptance.json",
+      "source_file_sha256": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "B",
+      "classifications": [
+        "A",
+        "B",
+        "D",
+        "F"
+      ],
+      "existing_evidence": [
+        {
+          "path": "docs/development/batch6-verification.json",
+          "kind": "current",
+          "scope": "Current boundary review; this operational gate remains unverified: No approved real deployment or environment-specific rollback rehearsal.",
+          "verified_on": "2026-11-19",
+          "sha256": "2f343ee9b9a9f5d89f3410c413179107004a2245f4ee6d295acda1dff81aa8e8"
+        }
+      ],
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "Complete all prerequisite evidence and submit the concrete rollout/rollback package for owner review.",
+      "root_cause_or_dependency": "Exact target rollout/rollback evidence and final approval are absent. Current gate deliberately cannot self-promote; future current attestation support must preserve historical criteria.",
+      "required_implementation_work": "Exact target rollout/rollback evidence and final approval are absent. Current gate deliberately cannot self-promote; future current attestation support must preserve historical criteria.",
+      "required_verification": [
+        "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Complete all prerequisite evidence and submit the concrete rollout/rollback package for owner review.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Exact environment/image/config/migration/deployment approval",
+      "external_dependencies": "UNKNOWN; all mandatory prerequisite evidence and release window approval",
+      "estimated_active_engineering_hours": {
+        "min": 3,
+        "max": 5,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; all mandatory prerequisite evidence and release window approval",
+        "days": null
+      },
+      "original_dependencies": [
+        "B6-10",
+        "B6-13",
+        "B6-14",
+        "B6-17",
+        "B6-18",
+        "B6-19",
+        "B6-20",
+        "B6-25",
+        "B6-26",
+        "B10-R03"
+      ],
+      "shared_task_ids": [
+        "F2-10",
+        "F2-13",
+        "F5-01",
+        "F5-02"
+      ],
+      "can_run_independently": false,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    },
+    {
+      "id": "B7-07",
+      "requirement": "Outbound messaging",
+      "original_acceptance_criteria": {
+        "id": "B7-07",
+        "criterion": "Outbound messaging",
+        "status": "BLOCKED",
+        "evidence": [
+          "app/services/outbox.py",
+          "app/services/provider_dispatch.py",
+          "app/integrations/messaging/client.py",
+          "tests/test_channels_postgres.py"
+        ],
+        "known_limitations": "Text formatting/authentication/acceptance/rejection/window behavior is fixture-tested for Messenger/Instagram/Telegram. Runtime uses DisabledAdapter; no live transport switch. TikTok send contract and outbound attachments are not implemented.",
+        "required_next_action": "Obtain approved apps/accounts/contracts and sandbox credentials, prove sender/window/receipt semantics, then separately review live cutover. Do not enable providers from this report."
+      },
+      "source_register_entry_sha256": "19ccc93bc9362bb7e94c85224f32083f86c8a306cddb394c366caadc117888dc",
+      "source_file": "docs/development/batch7-acceptance.json",
+      "source_file_sha256": "d32efe80f5462973434073b8aeb5b271ac67567037b37899a388928708a95f20",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "A",
+      "classifications": [
+        "A",
+        "B",
+        "C",
+        "F"
+      ],
+      "existing_evidence": [
+        "app/services/outbox.py",
+        "app/services/provider_dispatch.py",
+        "app/integrations/messaging/client.py",
+        "tests/test_channels_postgres.py"
+      ],
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "Provider app/account eligibility, scopes, reply windows, actual outbound delivery/receipt evidence and separate live-adapter activation approval; TikTok exact official merchant product contract remains unverified.",
+      "root_cause_or_dependency": "Important implementation gap: runtime DisabledAdapter is unconditional; only fixture MockTransport can send. A reviewed real adapter/ingress activation boundary and actual provider receipt/failure proof are required, not just supplying credentials.",
+      "required_implementation_work": "Important implementation gap: runtime DisabledAdapter is unconditional; only fixture MockTransport can send. A reviewed real adapter/ingress activation boundary and actual provider receipt/failure proof are required, not just supplying credentials.",
+      "required_verification": [
+        "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Obtain approved apps/accounts/contracts and sandbox credentials, prove sender/window/receipt semantics, then separately review live cutover. Do not enable providers from this report.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Obtain approved apps/accounts/contracts and sandbox credentials, prove sender/window/receipt semantics, then separately review live cutover. Do not enable providers from this report.",
+      "external_dependencies": "UNKNOWN; provider contract, app eligibility and explicit sandbox/cutover approval",
+      "estimated_active_engineering_hours": {
+        "min": 6,
+        "max": 10,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; provider contract, app eligibility and explicit sandbox/cutover approval",
+        "days": null
+      },
+      "original_dependencies": [
+        "B7-16",
+        "B6-17"
+      ],
+      "shared_task_ids": [
+        "F3-01",
+        "F3-02",
+        "F3-03"
+      ],
+      "can_run_independently": false,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    },
+    {
+      "id": "B7-16",
+      "requirement": "Provider sandbox verification",
+      "original_acceptance_criteria": {
+        "id": "B7-16",
+        "criterion": "Provider sandbox verification",
+        "status": "BLOCKED",
+        "evidence": [
+          "docs/project-context/PROVIDER_READINESS.md"
+        ],
+        "known_limitations": "No real provider app/account/sandbox credentials, approved HTTPS callbacks, subscriptions, routing handoff or actual customer exchange were supplied/authorized. TikTok exact product contract unavailable.",
+        "required_next_action": "Owner selects registered Meta app/eligible Page/Instagram account, optional sandbox bot, approved domains/scopes/routing and TikTok contract; provision secrets outside chat and execute a separate approved sandbox plan."
+      },
+      "source_register_entry_sha256": "87849ba798cad0714b1eac84d3cb73adf1eb6cb1762a524bcb75dfb43a2a2d7f",
+      "source_file": "docs/development/batch7-acceptance.json",
+      "source_file_sha256": "d32efe80f5462973434073b8aeb5b271ac67567037b37899a388928708a95f20",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "C",
+      "classifications": [
+        "B",
+        "C"
+      ],
+      "existing_evidence": [
+        "docs/project-context/PROVIDER_READINESS.md"
+      ],
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "Approved app/account/domain and HTTPS callbacks, scopes, subscriptions, provider-owned sandbox exchange and routing evidence required for each selected provider.",
+      "root_cause_or_dependency": "Meta app/Page/Instagram eligibility, scopes/subscriptions/routing and approved HTTPS provider-owned sandbox exchange are missing. TikTok contract unresolved; optional Telegram must be selected explicitly.",
+      "required_implementation_work": "Meta app/Page/Instagram eligibility, scopes/subscriptions/routing and approved HTTPS provider-owned sandbox exchange are missing. TikTok contract unresolved; optional Telegram must be selected explicitly.",
+      "required_verification": [
+        "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Owner selects registered Meta app/eligible Page/Instagram account, optional sandbox bot, approved domains/scopes/routing and TikTok contract; provision secrets outside chat and execute a separate approved sandbox plan.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Owner selects registered Meta app/eligible Page/Instagram account, optional sandbox bot, approved domains/scopes/routing and TikTok contract; provision secrets outside chat and execute a separate approved sandbox plan.",
+      "external_dependencies": "UNKNOWN; no provider approval SLA or eligible account evidence supplied",
+      "estimated_active_engineering_hours": {
+        "min": 2,
+        "max": 4,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; no provider approval SLA or eligible account evidence supplied",
+        "days": null
+      },
+      "original_dependencies": [],
+      "shared_task_ids": [
+        "F3-01",
+        "F3-03"
+      ],
+      "can_run_independently": true,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    },
+    {
+      "id": "B8-17",
+      "requirement": "Live-model evaluation, if approved and available",
+      "original_acceptance_criteria": {
+        "id": "B8-17",
+        "area": "Live-model evaluation, if approved and available",
+        "status": "BLOCKED",
+        "scope_and_limit": "BLOCKED: explicit live Gemini approval was not supplied. No live request made; quality/tokens/cost/availability/native-speaker review unverified.",
+        "evidence": [
+          "live-model"
+        ]
+      },
+      "source_register_entry_sha256": "138d59b3d2a25f688d6d4c5718c7683c3dfec86b77012619759cbfb9f4511453",
+      "source_file": "docs/development/batch8-acceptance.json",
+      "source_file_sha256": "cf4e318b0998394212c3fb26a4a90cc9d40eb46a1615602e3d8baad8b5432c75",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "E",
+      "classifications": [
+        "B",
+        "E",
+        "F"
+      ],
+      "existing_evidence": [
+        "live-model"
+      ],
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "Approved bounded live Gemini model evaluation, independent held-out Khmer/Romanized cases, native-speaker review and actual latency/token/cost measurement.",
+      "root_cause_or_dependency": "No approved live Gemini request, held-out native Khmer/Romanized review or actual usage/cost/latency evidence. Existing offline authored fixtures are retained regressions.",
+      "required_implementation_work": "No approved live Gemini request, held-out native Khmer/Romanized review or actual usage/cost/latency evidence. Existing offline authored fixtures are retained regressions.",
+      "required_verification": [
+        "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Obtain separately approved live evaluation and independently review actual evidence.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Obtain separately approved live evaluation and independently review actual evidence.",
+      "external_dependencies": "UNKNOWN; API/model access/budget and independent native reviewer availability",
+      "estimated_active_engineering_hours": {
+        "min": 4,
+        "max": 6,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; API/model access/budget and independent native reviewer availability",
+        "days": null
+      },
+      "original_dependencies": [],
+      "shared_task_ids": [
+        "F3-04"
+      ],
+      "can_run_independently": true,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    },
+    {
+      "id": "B9-18",
+      "requirement": "Real merchant pilot",
+      "original_acceptance_criteria": {
+        "id": "B9-18",
+        "criterion": "Real merchant pilot",
+        "status": "BLOCKED",
+        "scope": "real merchant approval",
+        "evidence": {
+          "scenario_report": "docs/development/batch9-scenario-results.json",
+          "assertion_ids": [],
+          "record_ids": [],
+          "files": [],
+          "source": "See linked scenario/test artifacts"
+        },
+        "known_limitations": "Not authorized/performed. Synthetic success cannot approve real merchants/providers/payments/deployment.",
+        "required_next_action": "Separate explicit pilot approval, consent, provider/model/operations gates and reviewed rollback/support/retention plan are required."
+      },
+      "source_register_entry_sha256": "82201cd3a46487cbe36491cd19d09b72c377eaa67e8206bd4e44ea344c868261",
+      "source_file": "docs/development/batch9-acceptance.json",
+      "source_file_sha256": "aae08d27d01d3e70740fd4319369ce106458a9d9df93e51fc87eec7afd6dcdc4",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "E",
+      "classifications": [
+        "B",
+        "E"
+      ],
+      "existing_evidence": {
+        "scenario_report": "docs/development/batch9-scenario-results.json",
+        "assertion_ids": [],
+        "record_ids": [],
+        "files": [],
+        "source": "See linked scenario/test artifacts"
+      },
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "Merchant consent/authorization, approved real-data handling, controlled onboarding, support/incident owners and agreed measurable pilot stop criteria.",
+      "root_cause_or_dependency": "Real consent, approved data handling/onboarding, accepted support/incident owners and measured stop criteria plus observed pilot are absent.",
+      "required_implementation_work": "Real consent, approved data handling/onboarding, accepted support/incident owners and measured stop criteria plus observed pilot are absent.",
+      "required_verification": [
+        "Follow the reconciled deployment/rollback/incident/pilot runbooks; verify exact target, independently observed evidence and owner approval. Separate explicit pilot approval, consent, provider/model/operations gates and reviewed rollback/support/retention plan are required.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Separate explicit pilot approval, consent, provider/model/operations gates and reviewed rollback/support/retention plan are required.",
+      "external_dependencies": "UNKNOWN; merchant recruitment/consent and owner-agreed observation/sample period",
+      "estimated_active_engineering_hours": {
+        "min": 4,
+        "max": 7,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; merchant recruitment/consent and owner-agreed observation/sample period",
+        "days": null
+      },
+      "original_dependencies": [
+        "B8-17",
+        "B7-07",
+        "B7-16",
+        "B6-27",
+        "B10-R02",
+        "B10-R03"
+      ],
+      "shared_task_ids": [
+        "F4-01",
+        "F4-02"
+      ],
+      "can_run_independently": false,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    },
+    {
+      "id": "B10-R01",
+      "requirement": "Current source-bound production images, fresh all-severity vulnerability/secret scans and reviewed artifact provenance",
+      "original_acceptance_criteria": {
+        "requirement": "Current source-bound production images, fresh all-severity vulnerability/secret scans and reviewed artifact provenance",
+        "required_completion_evidence": "Independently reviewed target-specific observations and recorded owner acceptance; drafts/local receipts alone are insufficient.",
+        "status": "BLOCKED"
+      },
+      "source_register_entry_sha256": "a197f25111a1fcf144d9956df641188290abfa7e7515f85158efe8c4d93560b0",
+      "source_file": "docs/development/release-blockers.json",
+      "source_file_sha256": "382e618d19dbf0b93c51ed0b352234cb53c420a72506ae09502f45c5146bc057",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "F",
+      "classifications": [
+        "A",
+        "B",
+        "D",
+        "F"
+      ],
+      "existing_evidence": [],
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "Independently reviewed target-specific observations and recorded owner acceptance; drafts/local receipts alone are insufficient.",
+      "root_cause_or_dependency": "311 manifest sources match and final test backend scanned clean onNov22; that advisory snapshot is historical onDec1, not a current full-stack production scan. Need final artifacts/fresh scans/source binding/current accepted approvals.",
+      "required_implementation_work": "311 manifest sources match and final test backend scanned clean onNov22; that advisory snapshot is historical onDec1, not a current full-stack production scan. Need final artifacts/fresh scans/source binding/current accepted approvals.",
+      "required_verification": [
+        "Use the release-readiness framework and named runbooks; inspect actual evidence, not only report status.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Explicit target-specific review/approval and accepted operational ownership.",
+      "external_dependencies": "UNKNOWN; approved publication/registry/target and independent review",
+      "estimated_active_engineering_hours": {
+        "min": 3,
+        "max": 5,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; approved publication/registry/target and independent review",
+        "days": null
+      },
+      "original_dependencies": [
+        "B6-25"
+      ],
+      "shared_task_ids": [
+        "F2-05",
+        "F2-06",
+        "F2-13",
+        "F5-01"
+      ],
+      "can_run_independently": false,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    },
+    {
+      "id": "B10-R02",
+      "requirement": "Approved privacy/retention/deletion/export policy, authorized manual handling and backup deletion limits",
+      "original_acceptance_criteria": {
+        "requirement": "Approved privacy/retention/deletion/export policy, authorized manual handling and backup deletion limits",
+        "required_completion_evidence": "Independently reviewed target-specific observations and recorded owner acceptance; drafts/local receipts alone are insufficient.",
+        "status": "BLOCKED"
+      },
+      "source_register_entry_sha256": "5c40e3d06894ca32e85f1d6ba8fd46c707d08618fc17d0be495704f4d297d762",
+      "source_file": "docs/development/release-blockers.json",
+      "source_file_sha256": "382e618d19dbf0b93c51ed0b352234cb53c420a72506ae09502f45c5146bc057",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "B",
+      "classifications": [
+        "B",
+        "E",
+        "F"
+      ],
+      "existing_evidence": [],
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "Independently reviewed target-specific observations and recorded owner acceptance; drafts/local receipts alone are insufficient.",
+      "root_cause_or_dependency": "Draft privacy/manual workflow exists; actual schedules/holds/export/erasure authority/support channel/backup expiry/processor handling lack acceptance. No general erasure/export endpoint exists.",
+      "required_implementation_work": "Draft privacy/manual workflow exists; actual schedules/holds/export/erasure authority/support channel/backup expiry/processor handling lack acceptance. No general erasure/export endpoint exists.",
+      "required_verification": [
+        "Use the release-readiness framework and named runbooks; inspect actual evidence, not only report status.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Explicit target-specific review/approval and accepted operational ownership.",
+      "external_dependencies": "UNKNOWN; named privacy owner, policy/processor/legal review",
+      "estimated_active_engineering_hours": {
+        "min": 1,
+        "max": 2,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; named privacy owner, policy/processor/legal review",
+        "days": null
+      },
+      "original_dependencies": [
+        "B6-19"
+      ],
+      "shared_task_ids": [
+        "F2-11",
+        "F2-08"
+      ],
+      "can_run_independently": true,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    },
+    {
+      "id": "B10-R03",
+      "requirement": "Accepted named release, security, privacy, support and on-call owners with receiver/escalation/stop-criteria acknowledgement",
+      "original_acceptance_criteria": {
+        "requirement": "Accepted named release, security, privacy, support and on-call owners with receiver/escalation/stop-criteria acknowledgement",
+        "required_completion_evidence": "Independently reviewed target-specific observations and recorded owner acceptance; drafts/local receipts alone are insufficient.",
+        "status": "BLOCKED"
+      },
+      "source_register_entry_sha256": "93faa807df4302d9506ef3097d8ce6ef718a12ec3a927865e78518cbcb5209a9",
+      "source_file": "docs/development/release-blockers.json",
+      "source_file_sha256": "382e618d19dbf0b93c51ed0b352234cb53c420a72506ae09502f45c5146bc057",
+      "current_status": "BLOCKED",
+      "original_status": "BLOCKED",
+      "primary_classification": "B",
+      "classifications": [
+        "B",
+        "D",
+        "E"
+      ],
+      "existing_evidence": [],
+      "supplemental_verified_evidence": [
+        "docs/development/batch10-verification.json",
+        ".venv/phase-f1-20261201-evidence/source-verification.json"
+      ],
+      "missing_evidence": "Independently reviewed target-specific observations and recorded owner acceptance; drafts/local receipts alone are insufficient.",
+      "root_cause_or_dependency": "No named accepted primary/backup release/security/privacy/support/on-call owners, coverage/escalation/receiver and pause/resume acceptance.",
+      "required_implementation_work": "No named accepted primary/backup release/security/privacy/support/on-call owners, coverage/escalation/receiver and pause/resume acceptance.",
+      "required_verification": [
+        "Use the release-readiness framework and named runbooks; inspect actual evidence, not only report status.",
+        "Independent named reviewer checks exact target/source/images/current observations and preserves original acceptance."
+      ],
+      "owner_approval_requirements": "Explicit target-specific review/approval and accepted operational ownership.",
+      "external_dependencies": "UNKNOWN; owner/team acceptance and coverage",
+      "estimated_active_engineering_hours": {
+        "min": 1,
+        "max": 2,
+        "overlaps_shared_tasks": true
+      },
+      "estimated_external_wait": {
+        "status": "UNKNOWN",
+        "basis": "UNKNOWN; owner/team acceptance and coverage",
+        "days": null
+      },
+      "original_dependencies": [],
+      "shared_task_ids": [
+        "F2-01",
+        "F2-09",
+        "F2-11",
+        "F4-01"
+      ],
+      "can_run_independently": true,
+      "independence_limit": "Planning/approval intake and independent new-target work can overlap; operation-level permissions and task dependencies still apply.",
+      "gate_closed_by_f1": false
+    }
+  ],
+  "shared_dependencies": {
+    "original_recovery_and_credential_publication": [
+      "B6-06",
+      "B6-13",
+      "B6-14",
+      "B6-15",
+      "B6-16",
+      "B6-25"
+    ],
+    "source_bound_artifacts_and_hosted_ci": [
+      "B6-10",
+      "B6-25",
+      "B10-R01",
+      "B6-27"
+    ],
+    "target_operations": [
+      "B6-14",
+      "B6-17",
+      "B6-18",
+      "B6-19",
+      "B6-20",
+      "B6-26",
+      "B6-27"
+    ],
+    "provider_and_model_evidence": [
+      "B7-07",
+      "B7-16",
+      "B8-17",
+      "B9-18"
+    ],
+    "accepted_human_policy_ownership": [
+      "B10-R02",
+      "B10-R03",
+      "B9-18"
+    ]
+  },
+  "no_gate_deferred_or_deleted": true
+}

@@ -1,4 +1,7 @@
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.responses import JSONResponse
 from app.api.v1.tiktok_webhook import router as tiktok_router
 from app.api.v1.webhooks_bakong import router as bakong_router
 from app.api.v1.products import router as products_router
@@ -15,6 +18,7 @@ from app.api.v1.social_comments import router as social_comments_router
 from app.api.v1.consultant import router as consultant_router
 from app.api.v1.payments import router as payments_router
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from app.core.rate_limit import limiter
@@ -24,6 +28,8 @@ from app.core.auth import get_signing_key
 from app.config import settings
 from app.core.observability import RequestObservability
 from app.api.v1.operations import router as operations_router
+from app.api.v1.channels import router as channels_router
+from app.api.v1.messaging_webhooks import router as messaging_webhooks_router
 
 
 @asynccontextmanager
@@ -31,8 +37,8 @@ async def lifespan(app):
     from app.core.observability import configure_logging
     configure_logging()
     get_signing_key()
-    from app.core.runtime_config import validate_test_controls
-    validate_test_controls(settings.APP_ENV)
+    from app.core.runtime_config import validate_runtime
+    validate_runtime(settings)
     from app.core.browser_session import validate_session_config
     validate_session_config()
     try:
@@ -61,6 +67,9 @@ app = FastAPI(
     title="TokoAI Commerce Agent",
     description=description,
     version="2.0.0",
+    docs_url=None if settings.APP_ENV in {"production", "staging"} else "/docs",
+    redoc_url=None if settings.APP_ENV in {"production", "staging"} else "/redoc",
+    openapi_url=None if settings.APP_ENV in {"production", "staging"} else "/openapi.json",
     contact={
         "name": "TokoAI Engineering Team",
         "email": "admin@tokoai.com",
@@ -75,12 +84,30 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Total-Count"],
 )
 
 app.state.limiter = limiter
+
+
+@app.exception_handler(RequestValidationError)
+async def safe_integration_validation(request, error):
+    if request.method == 'PATCH' and request.url.path.startswith('/api/v1/products/'):
+        # Validation payloads can contain nonfinite numbers or accidentally
+        # submitted secrets. Neither belongs in a JSON error response.
+        return JSONResponse(status_code=422, content={'detail':'Invalid product update. Review USD amounts, whole stock counts and exact variants.'})
+    if request.url.path in {"/api/v1/seller/shop", "/api/v1/seller/integrations", "/api/v1/seller/settings", "/api/v1/seller/settings/simulate"}:
+        # Legacy callers must not receive submitted provider secrets in 422 bodies.
+        return JSONResponse(status_code=422, content={"detail": "Invalid shop configuration. Store provider credentials through encrypted channel configuration."})
+    return await request_validation_exception_handler(request, error)
+
+
 app.add_middleware(UploadBodyLimit)
 app.add_middleware(RequestObservability)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.API_ALLOWED_HOSTS or ["*"])
 app.include_router(operations_router)
+app.include_router(channels_router, prefix="/api/v1")
+app.include_router(messaging_webhooks_router, prefix="/api/v1")
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 # Legacy uploads remain on disk, but are not exposed through a public static mount.

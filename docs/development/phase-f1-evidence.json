@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "client_date": "2026-12-01",
+  "recorded_utc": "2026-11-30T17:39:40.573726+00:00",
+  "scope": "Metadata/source/documentation only; no application source/runtime change, tests or live activity.",
+  "baseline": {
+    "branch": "refs/heads/feature/batch-7-development",
+    "commit": "a455ad320f92ce308dc96528205e36f16a7d6eea",
+    "git_commands": 0
+  },
+  "observations": {
+    "initial_docker_counts": {
+      "containers": 167,
+      "unique_images": 74,
+      "volumes": 89,
+      "networks": 35
+    },
+    "tokoai_default_exists": true,
+    "tokoai_default_id": "1d443d45adb642f8491f57b98e7fdc0161029c9dddae0e38d93ede3a846da0c5",
+    "missing_separate_prior_id": "87d4b6f6b5691e15b758250968fc086ee27782d5e4d0ac5aef636466b9f62a2a",
+    "backend_detached": true,
+    "originals_stopped": true,
+    "cause_operator": "UNKNOWN",
+    "events_queries": "TIMEOUT40s/TIMEOUT10s",
+    "candidate_new_default_bridge_id": "d1154c54b8e3c9d19825ac8151b190a20e96e4571c43ed977deb448615320ad6",
+    "candidate_replacement_attribution": "UNKNOWN; previous missing ID has no established named identity"
+  },
+  "source_evidence_verification": {
+    "schema": {
+      "SCHEMA_HEAD": "20261119_0007",
+      "SCHEMA_TABLE_COUNT": 22
+    },
+    "ast_model_count": 22,
+    "revision_heads": [
+      "20261119_0007"
+    ],
+    "source_claim_only": "No original or synthetic SQL executed. This does not inspect actual persisted schema.",
+    "release_checks": [
+      {
+        "command": [
+          "python",
+          "-B",
+          "-m",
+          "scripts.release.check"
+        ],
+        "exit": 0,
+        "result": {
+          "preparation_integrity": "PASS",
+          "decision": "NO-GO",
+          "blocking_ids": [
+            "B6-04",
+            "B6-06",
+            "B6-10",
+            "B6-13",
+            "B6-14",
+            "B6-15",
+            "B6-16",
+            "B6-17",
+            "B6-18",
+            "B6-19",
+            "B6-20",
+            "B6-25",
+            "B6-26",
+            "B6-27",
+            "B7-07",
+            "B7-16",
+            "B8-17",
+            "B9-18",
+            "B10-R01",
+            "B10-R02",
+            "B10-R03",
+            "artifact-and-approval-attestation"
+          ],
+          "synthetic_evidence_closes_external_gates": false,
+          "deployment_authorized": false
+        }
+      },
+      {
+        "command": [
+          "python",
+          "-B",
+          "-m",
+          "scripts.release.check",
+          "--require-go"
+        ],
+        "exit": 1,
+        "result": {
+          "preparation_integrity": "PASS",
+          "decision": "NO-GO",
+          "blocking_ids": [
+            "B6-04",
+            "B6-06",
+            "B6-10",
+            "B6-13",
+            "B6-14",
+            "B6-15",
+            "B6-16",
+            "B6-17",
+            "B6-18",
+            "B6-19",
+            "B6-20",
+            "B6-25",
+            "B6-26",
+            "B6-27",
+            "B7-07",
+            "B7-16",
+            "B8-17",
+            "B9-18",
+            "B10-R01",
+            "B10-R02",
+            "B10-R03",
+            "artifact-and-approval-attestation"
+          ],
+          "synthetic_evidence_closes_external_gates": false,
+          "deployment_authorized": false
+        }
+      }
+    ],
+    "historical_manifest_source_files": 311,
+    "historical_evidence_hashes": 597,
+    "outside_manifest_7_all_match_B10_start": true,
+    "prior_155_core_matches": 155,
+    "prior_images_retained": 71,
+    "prior_volumes_retained": 86,
+    "prior_networks_retained": 33,
+    "batch10_owned_inactive": 12,
+    "current_all_container_running": 0
+  },
+  "preservation": {
+    "date": "2026-12-01",
+    "finished_utc": "2026-11-30T17:37:22.830571+00:00",
+    "elapsed_since_initial_snapshot_seconds": 668.06,
+    "elapsed_limit": "Excludes a few minutes of initial context recovery before the snapshot; includes documentation and final comparison.",
+    "container_count": 167,
+    "container_metadata_changed": [],
+    "network_metadata_changed": [],
+    "all_inventory_id_sets_match": true,
+    "all_containers_stopped": true,
+    "source_files_checked": 307,
+    "source_changed": [],
+    "historical_development_files_checked": 46,
+    "historical_development_files_changed": [],
+    "git_ref_commit_index_unchanged": true,
+    "original_data_byte_integrity": "NOT_ACCESSED_NOT_CLAIMED",
+    "original_runtime_operations": 0,
+    "new_containers": 0,
+    "new_networks": 0,
+    "new_volumes": 0,
+    "F1_image_builds_pulls": 0,
+    "live_requests": 0,
+    "F2_started": false,
+    "initial_C_free_bytes": 46327279616,
+    "closing_C_free_bytes": 46348566528,
+    "remaining_documentation_allowance_bytes": 67108864,
+    "projected_closing_C_free_bytes": 46281457664,
+    "minimum_reserve_bytes": 32212254720,
+    "networks_not_in_B10_initial_id_inventory": [
+      {
+        "Id": "d1154c54b8e3c9d19825ac8151b190a20e96e4571c43ed977deb448615320ad6",
+        "Name": "bridge",
+        "Created": "2026-11-30T17:04:38.044332056Z"
+      },
+      {
+        "Id": "b6b7251d50c2956637e9cd9748e034c1d779d77e3f4002581131a8f42f22a5b5",
+        "Name": "tokoai-batch10-d6d76bb8f564-private",
+        "Created": "2026-11-20T17:42:11.01103832Z"
+      }
+    ]
+  },
+  "time": {
+    "started_snapshot_utc": "2026-11-30T17:26:14.768176+00:00",
+    "metadata_closing_utc": "2026-11-30T17:37:22.830571+00:00",
+    "documentation_validation_utc": "2026-11-30T17:39:40.573726+00:00",
+    "elapsed_since_snapshot_seconds": 805.81,
+    "initial_context_recovery_excluded": true,
+    "bounded_events_wait_seconds": 50,
+    "external_provider_waits_not_started": true
+  },
+  "commands_executed": {
+    "source_and_docs": [
+      "Get-Content; rg --files; targeted rg searches",
+      "Existing Python SHA256/JSON/AST and documentation-only generation/validation",
+      "Read .git/HEAD, current ref and index hashes directly; no Git executable"
+    ],
+    "runtime_metadata": [
+      "docker --context desktop-linux version --format server-version-fields",
+      "docker --context desktop-linux ps -aq",
+      "docker --context desktop-linux inspect <existing IDs>, retain allowlisted metadata only",
+      "docker --context desktop-linux network ls -q --no-trunc",
+      "docker --context desktop-linux network inspect <existing IDs/name>",
+      "docker --context desktop-linux image ls -q --no-trunc",
+      "docker --context desktop-linux volume ls -q",
+      "docker --context desktop-linux events --since 2026-11-21T00:00:00Z --until <bounded UTC> --format json (40s timeout)",
+      "docker --context desktop-linux events --since 2026-11-21T00:00:00Z --until 2026-11-23T00:00:00Z --filter type=network --format json (10s timeout)",
+      "wsl.exe --list --verbose; read-only process and Desktop log-file metadata"
+    ],
+    "capacity": [
+      "Get-CimInstance Win32_LogicalDisk: ordinary sandbox access denied; no escalation of CIM needed",
+      "Python shutil.disk_usage(C: workspace)"
+    ],
+    "read_only_report_gates": [
+      "python -B -m scripts.release.check =>0/NO-GO",
+      "python -B -m scripts.release.check --require-go =>1/NO-GO"
+    ],
+    "official_reference_lookup": [
+      "https://docs.docker.com/reference/cli/docker/system/events/",
+      "https://docs.docker.com/engine/daemon/logs/"
+    ],
+    "never_executed": [
+      "Application tests/builds, install/download/pull/build, Docker exec/application logs, SQL/Redis/client connections, source migrations, original or unrelated resource signals, Git operations, provider/Gemini/payment/merchant calls, cleanup, firewall/WSL configuration changes, F2/task-queue execution"
+    ]
+  },
+  "private_evidence_root": ".venv/phase-f1-20261201-evidence",
+  "private_evidence_sha256": {
+    ".venv/phase-f1-20261201-evidence/commands-continuation.json": "3885c861c62fac75eff382e1d9fcd78cc8db41500c750a27fe666ef719d8a787",
+    ".venv/phase-f1-20261201-evidence/containers-before.json": "d693c0a51719047fd07f0644b4e934a424307ba9df53882ec7748c2cf955471e",
+    ".venv/phase-f1-20261201-evidence/desktop-log-metadata.json": "21f352072d9c5080771393ba7b0838205b0399565a442e681081e47c8c09e661",
+    ".venv/phase-f1-20261201-evidence/events.json": "5f623616be257c832590a3063184535eeba4a03202a71d4cafefc4c9fd135e6f",
+    ".venv/phase-f1-20261201-evidence/host-status.json": "d4d721f37e357c5b7e621300aff4d56d7aeab4c0aa20f2ce53f5f4d0cb345408",
+    ".venv/phase-f1-20261201-evidence/initial.json": "b07583d8040386dc8b302025b3d11fdb35a46a7e6777fa3ecf22358dd85ca8bc",
+    ".venv/phase-f1-20261201-evidence/inventory-before.json": "60116515d0baf93ebb42604986fdd574a3cf43495cc8d034af1308373db8ead5",
+    ".venv/phase-f1-20261201-evidence/investigation.json": "094dc16f61c899d757c2a0209b7e3b74e17e24acafba01e644a517f9bd11dc57",
+    ".venv/phase-f1-20261201-evidence/missing-id-log-identity.json": "64d4c04ac49921e1103b31721eb3d70740eb7b88ee677af6598044ab04373b27",
+    ".venv/phase-f1-20261201-evidence/network-log-facts.json": "804d886123e9bd55bfa6a1ae1bc9712ac56c4899835024355c81dcacc89fa295",
+    ".venv/phase-f1-20261201-evidence/networks-before.json": "96b86469945f676964b6b81eff2b7bd8316308e92563b55a01d0654ac3345321",
+    ".venv/phase-f1-20261201-evidence/preservation-final.json": "3715c3ac1644a18f55d6d05e7f952113ddfa137e3925737510bccbc8e47e6ea4",
+    ".venv/phase-f1-20261201-evidence/source-verification.json": "916c250c8ba56cde6983bc436e54b6ba27476e97d8a386619f9c6d8adf89b03b",
+    ".venv/phase-f1-20261201-evidence/write-docs.py": "80535398563ab256bf26bb776ae99263a289fc118b7fcf08f5152b30818613a6"
+  },
+  "deliverable_sha256": {
+    "docs/development/original-network-investigation.md": "fb5afb094ea19f15066c264bdc82dd816512e4793fd288cb7e083ace3ba34266",
+    "docs/development/final-blocker-assessment.json": "f0f46fcc003d59709d361b7c352a69fb3b6f02709e3053bfa304d2c98fb8ce7a",
+    "docs/development/final-release-roadmap.md": "b3c5ac034118bad0d4eba2c1c8b4daf313077948a12300078d92b8525f896d19",
+    "docs/development/autonomous-task-queue.json": "0d05970b5ecc9b0e1f294620495eeab20323c98a03fd487d55687516c2b02fc4",
+    "docs/development/phase-f1-report.md": "ca5f72411ae507da12982af4a9bc4250b379ce1ded8384daa13c87ede2585fcd"
+  },
+  "context_sha256": {
+    "docs/project-context/CURRENT_STATE.md": "dea3b2426567b56293719a12c640f3c402ec687b8b4e465f66d1d31397dc7f65",
+    "docs/project-context/CONTEXT_INDEX.md": "03b4aa95cf8e8ea5deeccdcc46eb34b1a7ebd1e096f0556be9caa0e9f4899794"
+  },
+  "historical_report_preservation_count": 46,
+  "current_f1_source_preservation_count": 307,
+  "historical_B10_deliverable_hash_changes_expected": [
+    "docs/project-context/CURRENT_STATE.md",
+    "docs/project-context/CONTEXT_INDEX.md"
+  ],
+  "F2_started": false,
+  "orchestrator_implemented": false,
+  "self_hash_excluded": true
+}

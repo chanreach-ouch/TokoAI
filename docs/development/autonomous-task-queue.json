@@ -1,0 +1,1828 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "scope": "Planning data only; no executor, scheduler, credentials, provider activation or orchestration system is built or started.",
+  "current_authorized_phase": "F1",
+  "future_phase_auto_start": false,
+  "default_maximum_repair_attempts": 3,
+  "operation_approval_and_phase_authorization_are_separate": true,
+  "classes": {
+    "A": "Safe autonomous engineering after its phase is authorized",
+    "B": "Owner approval required",
+    "C": "External provider dependency",
+    "D": "Production infrastructure dependency",
+    "E": "Real merchant or human evaluation dependency",
+    "F": "Implemented preparation awaiting independent/target verification"
+  },
+  "time_estimates": {
+    "remaining_unique_task_engineering_hours": {
+      "min": 48.5,
+      "max": 80
+    },
+    "focused_days_at_8_hours": {
+      "min": 6.06,
+      "max": 10.0
+    },
+    "external_wait": "UNKNOWN; contract/account review, approval/provisioning, native review and pilot observation are not included.",
+    "warning": "The5–7-day target overlaps the optimistic range; it is not a security waiver or launch date. Do not add per-gate overlapping estimates to task totals."
+  },
+  "execution_contract": {
+    "roles": [
+      "Architect proposes scope and dependency/acceptance changes",
+      "Codex executes only separately authorized ready tasks",
+      "Independent reviewer validates evidence; owner approves sensitive/external operations"
+    ],
+    "completion_rule": "COMPLETED_F1 is scoped documentation completion; no original release gate is closed. Future tasks cannot become RUNNING without recorded phase authorization and all operation approvals.",
+    "failure_rule": "Preserve every failure. At most3 targeted repair attempts; then BLOCKED with exact cause. Never broaden authority or suppress tests.",
+    "approval_storage": "Use separately controlled approval/evidence records; do not put secrets or real merchant data in this queue.",
+    "orchestrator_implemented": false
+  },
+  "tasks": [
+    {
+      "task_id": "F1-01",
+      "phase": "F1",
+      "title": "Read-only infrastructure and provenance investigation",
+      "description": "Complete metadata-only Docker identity/attachment/event/Desktop-log investigation and unchanged source/evidence checks. No repair.",
+      "priority": "P0",
+      "dependencies": [],
+      "estimated_engineering_hours": {
+        "min": 0,
+        "max": 0,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "A"
+      ],
+      "release_requirement_ids": [
+        "B6-14"
+      ],
+      "authorized_scope": "Completed F1 read-only investigation/documentation only",
+      "phase_authorization_required": false,
+      "permitted_operations": [
+        "Read-only metadata/source/evidence inspection",
+        "Write only requested F1 documentation and sanitized evidence"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B6-14; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "docker --context desktop-linux network inspect tokoai_default",
+        "docker --context desktop-linux inspect --format \"{{json .NetworkSettings.Networks}}\" tokoai_backend",
+        "wsl.exe --list --verbose"
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": false,
+      "approval_reason": "No additional operation-level approval for this safe scope once its future phase is explicitly authorized; F1 alone authorizes no future execution.",
+      "external_dependency": null,
+      "maximum_repair_attempts": 3,
+      "status": "COMPLETED_F1",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F1-02",
+      "phase": "F1",
+      "title": "Assess all gates and prepare reviewable execution queue",
+      "description": "Preserve exact 21 requirements, distinguish human/external/engineering dependencies, and validate documentation/queue only.",
+      "priority": "P0",
+      "dependencies": [
+        "F1-01"
+      ],
+      "estimated_engineering_hours": {
+        "min": 0,
+        "max": 0,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "A"
+      ],
+      "release_requirement_ids": [
+        "B6-04",
+        "B6-06",
+        "B6-10",
+        "B6-13",
+        "B6-14",
+        "B6-15",
+        "B6-16",
+        "B6-17",
+        "B6-18",
+        "B6-19",
+        "B6-20",
+        "B6-25",
+        "B6-26",
+        "B6-27",
+        "B7-07",
+        "B7-16",
+        "B8-17",
+        "B9-18",
+        "B10-R01",
+        "B10-R02",
+        "B10-R03"
+      ],
+      "authorized_scope": "Completed F1 read-only investigation/documentation only",
+      "phase_authorization_required": false,
+      "permitted_operations": [
+        "Read-only metadata/source/evidence inspection",
+        "Write only requested F1 documentation and sanitized evidence"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B6-04; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-06; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-10; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-13; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-14; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-15; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-16; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-17; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-18; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-19; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-20; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-25; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-26; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-27; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B7-07; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B7-16; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B8-17; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B9-18; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B10-R01; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B10-R02; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B10-R03; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "python -B -m scripts.release.check",
+        "python -B -m scripts.release.check --require-go"
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": false,
+      "approval_reason": "No additional operation-level approval for this safe scope once its future phase is explicitly authorized; F1 alone authorizes no future execution.",
+      "external_dependency": null,
+      "maximum_repair_attempts": 3,
+      "status": "COMPLETED_F1",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F2-01",
+      "phase": "F2",
+      "title": "Owner accepts target, licensing, budgets and responsibilities",
+      "description": "Select the deployment target and Redis licensing/obligations; accept named release/security/data/privacy/support/on-call primaries and backups; approve maintenance, spend, workload/SLO/RPO/RTO and narrowly bounded phase permissions. No purchase is implied.",
+      "priority": "P0",
+      "dependencies": [
+        "F1-02"
+      ],
+      "estimated_engineering_hours": {
+        "min": 1,
+        "max": 2,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "B",
+        "D"
+      ],
+      "release_requirement_ids": [
+        "B6-04",
+        "B10-R03"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "Only exact operations explicitly approved for this task in a later session; all other F1 restrictions persist"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B6-04; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B10-R03; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "MANUAL/OBSERVATIONAL: follow the linked existing runbooks and exact approved task plan; no generic production command is authorized."
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": true,
+      "approval_reason": "Real accounts/data/target/owner decisions or independent acceptance require explicit authorization.",
+      "external_dependency": "Approved hosting/DNS/storage/receiver and access; waiting UNKNOWN",
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F2-02",
+      "phase": "F2",
+      "title": "Protected original encrypted recovery and independent-copy compatibility",
+      "description": "Review existing recovery gates, encrypted destination/key custody, source access and roles/media scope; perform only the separately approved protected backup and isolated-copy restore/compatibility plan. Never trial newer binaries or permissions on original volumes. Verify PG locale/vector and Redis7-to-8/ACL/rollback on independent copies.",
+      "priority": "P0",
+      "dependencies": [
+        "F2-01"
+      ],
+      "estimated_engineering_hours": {
+        "min": 4,
+        "max": 6,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "B",
+        "D"
+      ],
+      "release_requirement_ids": [
+        "B6-13",
+        "B6-06"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "Only exact operations explicitly approved for this task in a later session; all other F1 restrictions persist"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B6-13; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-06; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "MANUAL/OBSERVATIONAL: follow the linked existing runbooks and exact approved task plan; no generic production command is authorized."
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": true,
+      "approval_reason": "Real accounts/data/target/owner decisions or independent acceptance require explicit authorization.",
+      "external_dependency": "Approved hosting/DNS/storage/receiver and access; waiting UNKNOWN",
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F2-03",
+      "phase": "F2",
+      "title": "Approved credential and session remediation",
+      "description": "Rotate the exact approved real account/environment/provider secrets and invalidate exposed sessions after protected recovery. Preserve old decryption keys under custody where required. Verify actual old-credential rejection; source removal alone does not close the gate.",
+      "priority": "P0",
+      "dependencies": [
+        "F2-02"
+      ],
+      "estimated_engineering_hours": {
+        "min": 2,
+        "max": 4,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "B"
+      ],
+      "release_requirement_ids": [
+        "B6-15"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "Only exact operations explicitly approved for this task in a later session; all other F1 restrictions persist"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B6-15; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "MANUAL/OBSERVATIONAL: follow the linked existing runbooks and exact approved task plan; no generic production command is authorized."
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": true,
+      "approval_reason": "Real accounts/data/target/owner decisions or independent acceptance require explicit authorization.",
+      "external_dependency": null,
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F2-04",
+      "phase": "F2",
+      "title": "Owner-only Git exposure and publication review",
+      "description": "Owner or explicitly commissioned independent reviewer performs protected all-ref/remote exposure review, history decision and exact source publication. Codex does not execute Git operations. Record reviewed scope and receipts without secret values.",
+      "priority": "P0",
+      "dependencies": [
+        "F2-03"
+      ],
+      "estimated_engineering_hours": {
+        "min": 1,
+        "max": 2,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "B"
+      ],
+      "release_requirement_ids": [
+        "B6-16"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "Only exact operations explicitly approved for this task in a later session; all other F1 restrictions persist"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B6-16; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "MANUAL/OBSERVATIONAL: follow the linked existing runbooks and exact approved task plan; no generic production command is authorized."
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": true,
+      "approval_reason": "Real accounts/data/target/owner decisions or independent acceptance require explicit authorization.",
+      "external_dependency": null,
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F3-01",
+      "phase": "F3",
+      "title": "Provider eligibility and exact contract decision",
+      "description": "Owner supplies eligible Meta app/Page/professional Instagram account, exact current official product contracts, scope/subscription/routing plan and approved callback domain. Assess TikTok separately. Telegram is optional. Securely provision sandbox credentials outside the queue; obtain explicit restricted sandbox authorization.",
+      "priority": "P0",
+      "dependencies": [
+        "F1-02"
+      ],
+      "estimated_engineering_hours": {
+        "min": 1,
+        "max": 2,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "B",
+        "C"
+      ],
+      "release_requirement_ids": [
+        "B7-16"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "Only exact operations explicitly approved for this task in a later session; all other F1 restrictions persist"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B7-16; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "MANUAL/OBSERVATIONAL: follow the linked existing runbooks and exact approved task plan; no generic production command is authorized."
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": true,
+      "approval_reason": "Real accounts/data/target/owner decisions or independent acceptance require explicit authorization.",
+      "external_dependency": "Provider app eligibility/contracts/review/sandbox accounts; waiting UNKNOWN",
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F3-02",
+      "phase": "F3",
+      "title": "Implement reviewed provider transport and activation boundary",
+      "description": "Existing runtime is DisabledAdapter and ProviderClient.send_text accepts MockTransport only. After separate source-work authorization, implement a narrowly authorized provider adapter/ingress control using the existing durable outbox and current policy locks. Preserve ambiguous outcomes/rejection limits/receipt authority. Test fixture contracts and failure races before any approved sandbox activation. Do not simply remove the transport guard. No new pipeline, OAuth framework or general attachment feature.",
+      "priority": "P1",
+      "dependencies": [
+        "F3-01"
+      ],
+      "estimated_engineering_hours": {
+        "min": 6,
+        "max": 10,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "A",
+        "C"
+      ],
+      "release_requirement_ids": [
+        "B7-07"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "After separate phase authorization: scoped source/template work and targeted isolated synthetic verification; no original/live/production operations"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B7-07; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review.",
+        "Default remains disabled; real transport is inaccessible without narrowly reviewed activation.",
+        "Actual provider contract mapping and conservative unknown-outcome behavior pass targeted fixture/race tests."
+      ],
+      "verification_commands": [
+        "MANUAL/OBSERVATIONAL: follow the linked existing runbooks and exact approved task plan; no generic production command is authorized."
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": false,
+      "approval_reason": "No additional operation-level approval for this safe scope once its future phase is explicitly authorized; F1 alone authorizes no future execution.",
+      "external_dependency": "Provider app eligibility/contracts/review/sandbox accounts; waiting UNKNOWN",
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F2-05",
+      "phase": "F2",
+      "title": "Current canonical artifacts and unsuppressed security verification",
+      "description": "Review unapplied proposals without Git; bind approved source and hashed locks to canonical application/frontend/worker/PG/Redis images. Use only new disposable resources and forecast combined Docker/WSL growth before builds. Current all-severity vulnerability/secret scans, SBOM/inventories/native imports and exact-image targeted tests are required. Reuse unchanged test evidence; refresh after provider/evidence-gate source changes. Never suppress findings.",
+      "priority": "P0",
+      "dependencies": [
+        "F2-01",
+        "F3-02",
+        "F2-13"
+      ],
+      "estimated_engineering_hours": {
+        "min": 4,
+        "max": 6,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "A",
+        "F"
+      ],
+      "release_requirement_ids": [
+        "B6-10",
+        "B10-R01"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "After separate phase authorization: scoped source/template work and targeted isolated synthetic verification; no original/live/production operations"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B6-10; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B10-R01; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "npm.cmd run typecheck",
+        "npm.cmd run lint",
+        "npm.cmd test",
+        "npm.cmd run build",
+        "npm.cmd audit --audit-level=low (all severities retained)"
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval",
+        "Current Python hashed-lock/dependency advisory verification as well as complete runtime image/SBOM/secret scans; no advisory suppression."
+      ],
+      "approval_required": false,
+      "approval_reason": "No additional operation-level approval for this safe scope once its future phase is explicitly authorized; F1 alone authorizes no future execution.",
+      "external_dependency": null,
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F2-13",
+      "phase": "F2",
+      "title": "Evidence-aware final release gate design and targeted implementation",
+      "description": "Current manifest/check intentionally remain DRAFT-NO-GO and compare against historical blocked records; they cannot promote a real release. In separately approved source work, add independently reviewed current completion/approval records referencing immutable historical criteria, source/images/evidence hashes and named target/approvers. Fail closed on missing/stale/mismatched evidence. Never rewrite old acceptance or self-approve. Keep preparation CI separate from explicit final approval.",
+      "priority": "P0",
+      "dependencies": [
+        "F2-01"
+      ],
+      "estimated_engineering_hours": {
+        "min": 2,
+        "max": 3,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "A"
+      ],
+      "release_requirement_ids": [
+        "B10-R01",
+        "B6-27"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "After separate phase authorization: scoped source/template work and targeted isolated synthetic verification; no original/live/production operations"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B10-R01; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-27; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review.",
+        "Missing/stale/changed/unapproved evidence never produces GO.",
+        "Current review records reference, and never replace, exact original historical gate criteria.",
+        "Executor-produced status alone cannot authorize release."
+      ],
+      "verification_commands": [
+        "python -B -m scripts.release.check",
+        "python -B -m scripts.release.check --require-go",
+        "python -m pytest tests/test_release_readiness.py -q (future isolated runner only; extend meaningful denial/approval tests first)"
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": false,
+      "approval_reason": "No additional operation-level approval for this safe scope once its future phase is explicitly authorized; F1 alone authorizes no future execution.",
+      "external_dependency": null,
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F2-06",
+      "phase": "F2",
+      "title": "Intended hosted CI on owner-published source",
+      "description": "After owner publication, inspect the intended actual hosted backend/frontend/type/lint/audit/image/migration/security jobs and exact revision/artifacts. Preparation success is distinct from final NO-GO. Do not weaken required jobs or treat a local run as hosted evidence. Owner controls publication and workflow initiation.",
+      "priority": "P0",
+      "dependencies": [
+        "F2-04",
+        "F2-05",
+        "F2-13"
+      ],
+      "estimated_engineering_hours": {
+        "min": 1,
+        "max": 2,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "B",
+        "F"
+      ],
+      "release_requirement_ids": [
+        "B6-25"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "Only exact operations explicitly approved for this task in a later session; all other F1 restrictions persist"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B6-25; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "MANUAL/OBSERVATIONAL: follow the linked existing runbooks and exact approved task plan; no generic production command is authorized."
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": true,
+      "approval_reason": "Real accounts/data/target/owner decisions or independent acceptance require explicit authorization.",
+      "external_dependency": null,
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F2-07",
+      "phase": "F2",
+      "title": "Approved private application and data infrastructure with HTTPS",
+      "description": "Provision a separately approved new target: same-origin HTTPS ingress, private API/worker/PG+pgvector/named-ACL Redis, private media, explicit secrets/CAs, trusted proxies and exact current artifacts. Verify firewall/reachability, real TLS/hostname rejection, secure cookie/CSRF/login/revocation and certificate renewal. No original network/volume is reused. Target migration requires its own approved base/backup/forward plan.",
+      "priority": "P0",
+      "dependencies": [
+        "F2-01",
+        "F2-03",
+        "F2-05"
+      ],
+      "estimated_engineering_hours": {
+        "min": 4,
+        "max": 6,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "B",
+        "D"
+      ],
+      "release_requirement_ids": [
+        "B6-14",
+        "B6-17"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "Only exact operations explicitly approved for this task in a later session; all other F1 restrictions persist"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B6-14; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-17; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "python -m app.ops.validate_config (inside exact approved artifact with private secret injection; no DSNs in argv)",
+        "python -m app.ops.probe (approved target only)"
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": true,
+      "approval_reason": "Real accounts/data/target/owner decisions or independent acceptance require explicit authorization.",
+      "external_dependency": "Approved hosting/DNS/storage/receiver and access; waiting UNKNOWN",
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F2-08",
+      "phase": "F2",
+      "title": "Off-site encrypted backup, WAL/PITR and timed recovery",
+      "description": "Commission reviewed encrypted off-site retention/immutability and independent key/media/role recovery. Verify WAL continuity and timed isolated point-in-time restore against owner-approved RPO/RTO, preserving/reconciling uncertain external effects. Synthetic logical restore is reused evidence, not PITR proof.",
+      "priority": "P0",
+      "dependencies": [
+        "F2-01",
+        "F2-02",
+        "F2-07"
+      ],
+      "estimated_engineering_hours": {
+        "min": 3,
+        "max": 5,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "B",
+        "D"
+      ],
+      "release_requirement_ids": [
+        "B6-19",
+        "B6-20"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "Only exact operations explicitly approved for this task in a later session; all other F1 restrictions persist"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B6-19; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-20; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "MANUAL/OBSERVATIONAL: follow the linked existing runbooks and exact approved task plan; no generic production command is authorized."
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": true,
+      "approval_reason": "Real accounts/data/target/owner decisions or independent acceptance require explicit authorization.",
+      "external_dependency": "Approved hosting/DNS/storage/receiver and access; waiting UNKNOWN",
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F2-09",
+      "phase": "F2",
+      "title": "Private monitoring and accepted receiver/on-call drill",
+      "description": "Use existing probes/aggregate metrics/alerts. Commission private collectors and per-worker/data coverage, accepted primary/backup on-call and real approved receiver; observe fault notification, acknowledgement, escalation and resolution. No customer labels or raw job arguments.",
+      "priority": "P0",
+      "dependencies": [
+        "F2-01",
+        "F2-07"
+      ],
+      "estimated_engineering_hours": {
+        "min": 2,
+        "max": 3,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "B",
+        "D"
+      ],
+      "release_requirement_ids": [
+        "B6-18",
+        "B10-R03"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "Only exact operations explicitly approved for this task in a later session; all other F1 restrictions persist"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B6-18; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B10-R03; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "MANUAL/OBSERVATIONAL: follow the linked existing runbooks and exact approved task plan; no generic production command is authorized."
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": true,
+      "approval_reason": "Real accounts/data/target/owner decisions or independent acceptance require explicit authorization.",
+      "external_dependency": "Approved hosting/DNS/storage/receiver and access; waiting UNKNOWN",
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F2-10",
+      "phase": "F2",
+      "title": "Bounded capacity, drain and target rollback rehearsal",
+      "description": "Execute agreed bounded workload, outage/drain and exact-image/config/forward-schema rollback on the approved isolated target with providers disabled. Measure p95/resource limits/recovery against accepted SLO/RPO/RTO. No destructive SQL downgrade or restored automatic replay/cutover.",
+      "priority": "P0",
+      "dependencies": [
+        "F2-06",
+        "F2-07",
+        "F2-08",
+        "F2-09"
+      ],
+      "estimated_engineering_hours": {
+        "min": 3,
+        "max": 4,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "B",
+        "D"
+      ],
+      "release_requirement_ids": [
+        "B6-26",
+        "B6-27"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "Only exact operations explicitly approved for this task in a later session; all other F1 restrictions persist"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B6-26; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-27; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "MANUAL/OBSERVATIONAL: follow the linked existing runbooks and exact approved task plan; no generic production command is authorized."
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": true,
+      "approval_reason": "Real accounts/data/target/owner decisions or independent acceptance require explicit authorization.",
+      "external_dependency": "Approved hosting/DNS/storage/receiver and access; waiting UNKNOWN",
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F2-11",
+      "phase": "F2",
+      "title": "Approve privacy, retention and manual support handling",
+      "description": "Reconcile draft privacy policy with approved processor terms, support request channel, verification/holds/export/erasure and backup deletion limits. Named privacy owner approves the actual manual process and schedules. Generic export/account erasure is not shipped; do not advertise it. Technical export/deletion work is separately scoped if approved manual handling is insufficient.",
+      "priority": "P0",
+      "dependencies": [
+        "F2-01"
+      ],
+      "estimated_engineering_hours": {
+        "min": 1,
+        "max": 2,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "B",
+        "E"
+      ],
+      "release_requirement_ids": [
+        "B10-R02"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "Only exact operations explicitly approved for this task in a later session; all other F1 restrictions persist"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B10-R02; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "MANUAL/OBSERVATIONAL: follow the linked existing runbooks and exact approved task plan; no generic production command is authorized."
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": true,
+      "approval_reason": "Real accounts/data/target/owner decisions or independent acceptance require explicit authorization.",
+      "external_dependency": "Consent, native-language/human/privacy review or observation period; waiting UNKNOWN",
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F2-12",
+      "phase": "F2",
+      "title": "Owner disposition of detached original and containment",
+      "description": "Owner chooses preserve-offline versus separately authorized recovery after protected backup and desired topology/containment review. tokoai_default already exists: do not recreate it. If reconnection/start is necessary, require exact container+network IDs, aliases, backup, maintenance and rollback authorization, recheck identity, then verify only that approved scope. No automatic repair or broad Compose up.",
+      "priority": "P0",
+      "dependencies": [
+        "F2-02"
+      ],
+      "estimated_engineering_hours": {
+        "min": 0.5,
+        "max": 1,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "B",
+        "D"
+      ],
+      "release_requirement_ids": [
+        "B6-14"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "Only exact operations explicitly approved for this task in a later session; all other F1 restrictions persist"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B6-14; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "MANUAL/OBSERVATIONAL: follow the linked existing runbooks and exact approved task plan; no generic production command is authorized."
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": true,
+      "approval_reason": "Real accounts/data/target/owner decisions or independent acceptance require explicit authorization.",
+      "external_dependency": "Approved hosting/DNS/storage/receiver and access; waiting UNKNOWN",
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F3-03",
+      "phase": "F3",
+      "title": "Approved Meta sandbox send, inbound and receipts verification",
+      "description": "With provider-owned test accounts only, verify Messenger and Instagram signatures, account/tenant routing, subscriptions, reply windows, actual text send/receipt, rate/revocation failures and uncertain-send no-replay. Optional Telegram only if selected. Obtain separate ingress/adapter cutover approval; sandbox pass never authorizes customer messages.",
+      "priority": "P1",
+      "dependencies": [
+        "F3-01",
+        "F3-02",
+        "F2-06",
+        "F2-07"
+      ],
+      "estimated_engineering_hours": {
+        "min": 2,
+        "max": 4,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "B",
+        "C"
+      ],
+      "release_requirement_ids": [
+        "B7-16",
+        "B7-07"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "Only exact operations explicitly approved for this task in a later session; all other F1 restrictions persist"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B7-16; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B7-07; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "MANUAL/OBSERVATIONAL: follow the linked existing runbooks and exact approved task plan; no generic production command is authorized."
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": true,
+      "approval_reason": "Real accounts/data/target/owner decisions or independent acceptance require explicit authorization.",
+      "external_dependency": "Provider app eligibility/contracts/review/sandbox accounts; waiting UNKNOWN",
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F3-04",
+      "phase": "F3",
+      "title": "Approved held-out live Gemini and native Khmer evaluation",
+      "description": "Approve exact model/version, fictional held-out Khmer/Romanized corpus, quota/cost caps and secret injection. Keep evaluation isolated from business actions. Record real latency/token/cost/availability and independent native-speaker safety/fluency review, plus prompt injection/grounding/takeover failure cases. Existing authored datasets are regressions, not held-out evidence.",
+      "priority": "P1",
+      "dependencies": [
+        "F2-01"
+      ],
+      "estimated_engineering_hours": {
+        "min": 4,
+        "max": 6,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "B",
+        "E"
+      ],
+      "release_requirement_ids": [
+        "B8-17"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "Only exact operations explicitly approved for this task in a later session; all other F1 restrictions persist"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B8-17; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "MANUAL/OBSERVATIONAL: follow the linked existing runbooks and exact approved task plan; no generic production command is authorized."
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": true,
+      "approval_reason": "Real accounts/data/target/owner decisions or independent acceptance require explicit authorization.",
+      "external_dependency": "Consent, native-language/human/privacy review or observation period; waiting UNKNOWN",
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F4-01",
+      "phase": "F4",
+      "title": "Merchant consent and controlled pilot preflight",
+      "description": "Select each real merchant/channel, consent/data purpose/retention, owner/staff responsibilities, support coverage, manual payment authority and measurable stop criteria. Reconfirm all mandatory pre-pilot gates and accept the exact target/artifact/rollback plan before any real data or input.",
+      "priority": "P1",
+      "dependencies": [
+        "F2-10",
+        "F2-11",
+        "F2-12",
+        "F3-03",
+        "F3-04"
+      ],
+      "estimated_engineering_hours": {
+        "min": 1,
+        "max": 2,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "B",
+        "E"
+      ],
+      "release_requirement_ids": [
+        "B9-18"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "Only exact operations explicitly approved for this task in a later session; all other F1 restrictions persist"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B9-18; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "MANUAL/OBSERVATIONAL: follow the linked existing runbooks and exact approved task plan; no generic production command is authorized."
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": true,
+      "approval_reason": "Real accounts/data/target/owner decisions or independent acceptance require explicit authorization.",
+      "external_dependency": "Consent, native-language/human/privacy review or observation period; waiting UNKNOWN",
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F4-02",
+      "phase": "F4",
+      "title": "Observed controlled merchant pilot",
+      "description": "Run only the explicitly authorized limited merchant/channel/time/volume scope with real support, privacy handling and stop authority. Observe sales/takeover/inventory/payment truth, incidents and feedback. Duration/sample/thresholds are owner-approved before start; synthetic success is insufficient.",
+      "priority": "P1",
+      "dependencies": [
+        "F4-01"
+      ],
+      "estimated_engineering_hours": {
+        "min": 3,
+        "max": 5,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "B",
+        "E"
+      ],
+      "release_requirement_ids": [
+        "B9-18"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "Only exact operations explicitly approved for this task in a later session; all other F1 restrictions persist"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B9-18; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "MANUAL/OBSERVATIONAL: follow the linked existing runbooks and exact approved task plan; no generic production command is authorized."
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": true,
+      "approval_reason": "Real accounts/data/target/owner decisions or independent acceptance require explicit authorization.",
+      "external_dependency": "Consent, native-language/human/privacy review or observation period; waiting UNKNOWN",
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F5-01",
+      "phase": "F5",
+      "title": "Independent final evidence and security review",
+      "description": "Independent reviewer checks all 21 exact criteria plus B10-11/16/17/18, provenance/fresh scans/hosted results, rollback/operations and actual privacy/provider/model/pilot evidence. Verify historical records remain unchanged. Any missing mandatory gate means NO-GO; the executor cannot be its own approval.",
+      "priority": "P1",
+      "dependencies": [
+        "F4-02",
+        "F2-13"
+      ],
+      "estimated_engineering_hours": {
+        "min": 1,
+        "max": 2,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "B",
+        "F"
+      ],
+      "release_requirement_ids": [
+        "B6-04",
+        "B6-06",
+        "B6-10",
+        "B6-13",
+        "B6-14",
+        "B6-15",
+        "B6-16",
+        "B6-17",
+        "B6-18",
+        "B6-19",
+        "B6-20",
+        "B6-25",
+        "B6-26",
+        "B6-27",
+        "B7-07",
+        "B7-16",
+        "B8-17",
+        "B9-18",
+        "B10-R01",
+        "B10-R02",
+        "B10-R03"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "Only exact operations explicitly approved for this task in a later session; all other F1 restrictions persist"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B6-04; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-06; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-10; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-13; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-14; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-15; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-16; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-17; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-18; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-19; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-20; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-25; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-26; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B6-27; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B7-07; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B7-16; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B8-17; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B9-18; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B10-R01; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B10-R02; no synthetic-only closure.",
+        "Address the exact recorded acceptance for B10-R03; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "python -B -m scripts.release.check",
+        "python -B -m scripts.release.check --require-go"
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": true,
+      "approval_reason": "Real accounts/data/target/owner decisions or independent acceptance require explicit authorization.",
+      "external_dependency": null,
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    },
+    {
+      "task_id": "F5-02",
+      "phase": "F5",
+      "title": "Explicit owner-approved final release and observation",
+      "description": "Only after explicit named source/images/target/config/migration/window/rollback approval, execute the separately authorized rollout and immediate checks. Keep consent/channel/model/payment scope explicit, observe agreed stop criteria and preserve rollback/reconciliation evidence. F1 grants none of these permissions.",
+      "priority": "P1",
+      "dependencies": [
+        "F5-01"
+      ],
+      "estimated_engineering_hours": {
+        "min": 2,
+        "max": 3,
+        "basis": "Planning estimate, not a measured promise; F1 completed effort recorded separately."
+      },
+      "classification": [
+        "B",
+        "D"
+      ],
+      "release_requirement_ids": [
+        "B6-27"
+      ],
+      "authorized_scope": "PROPOSED ONLY; future phase/task execution is not authorized by F1.",
+      "phase_authorization_required": true,
+      "permitted_operations": [
+        "Only exact operations explicitly approved for this task in a later session; all other F1 restrictions persist"
+      ],
+      "prohibited_operations": [
+        "Git commands or branch/ref/index/history operations by Codex",
+        "Docera/unrelated resource changes",
+        "Original DB/Redis/customer/media access without separate exact approval",
+        "Original restart/reconnect/recreate/delete or network/volume changes without separate exact approval",
+        "Global prune, cleanup or evidence deletion",
+        "Firewall/WSL changes without separate exact approval",
+        "Credential exposure or implicit rotation",
+        "Live provider/Gemini/payment/real-merchant activity without separate exact approval",
+        "Production deployment without explicit final approval",
+        "Unreviewed migrations or reduced security gates",
+        "Automatic F2 start from F1",
+        "Automatic orchestrator activation"
+      ],
+      "acceptance_criteria": [
+        "Address the exact recorded acceptance for B6-27; no synthetic-only closure.",
+        "Preserve immutable historical evidence and current security/business fences.",
+        "Record command outcomes, source/artifact identity, failed attempts, scope and independent review."
+      ],
+      "verification_commands": [
+        "MANUAL/OBSERVATIONAL: follow the linked existing runbooks and exact approved task plan; no generic production command is authorized."
+      ],
+      "verification_command_policy": "Future-phase examples are plans, not instructions to execute now. Replace placeholders under reviewed scope; never use workstation .env/original services. Existing GO is expected exit1.",
+      "required_evidence": [
+        "Exact linked original gate criteria and hashes",
+        "Target/source/artifact/command/result/failed-attempt receipts without secrets",
+        "Named independent review and any required owner approval"
+      ],
+      "approval_required": true,
+      "approval_reason": "Real accounts/data/target/owner decisions or independent acceptance require explicit authorization.",
+      "external_dependency": "Approved hosting/DNS/storage/receiver and access; waiting UNKNOWN",
+      "maximum_repair_attempts": 3,
+      "status": "BLOCKED_PHASE_AUTHORIZATION",
+      "stopping_conditions": [
+        "No valid phase/task authorization",
+        "Missing prerequisite or approval",
+        "Projected C: free below30GiB after combined Docker/WSL growth",
+        "Source/artifact/tenant/credential/ownership mismatch",
+        "Confirmed tenant leak or unauthorized payment/inventory effect",
+        "Ambiguous external business outcome: preserve evidence and review, never replay",
+        "Three failed repair attempts or widening scope required",
+        "Missing provider terms/account eligibility/budget or unapproved real input"
+      ],
+      "parallel_execution_notes": "Independent planning, approvals, provider eligibility and held-out preparation may overlap. Final binding/activation waits for all dependencies; do not run simultaneous builds that violate disk forecasts.",
+      "verification_working_directory": "frontend for npm commands; repository root for Python; exact approved container/target where explicitly stated"
+    }
+  ]
+}

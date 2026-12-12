@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint src --max-warnings 0",
     "typecheck": "tsc --noEmit --incremental false",
-    "test": "node --test tests/product-image.test.cjs tests/manual-reply.test.cjs tests/fulfillment.test.cjs tests/lint-policy.test.cjs tests/merchant-report.test.cjs tests/browser-interception.test.cjs",
+    "test": "node --test tests/product-image.test.cjs tests/manual-reply.test.cjs tests/fulfillment.test.cjs tests/lint-policy.test.cjs tests/merchant-report.test.cjs tests/browser-interception.test.cjs tests/channels.test.cjs tests/product-draft.test.cjs",
     "test:browser": "node --test tests/browser-smoke.cjs",
     "audit:security": "npm audit --audit-level=low"
   },

@@ -195,7 +195,8 @@ async def test_settlement_racing_cancellation_cannot_credit_and_restore(commerce
 @pytest.mark.asyncio
 async def test_additive_action_migration_preserves_existing_order(payment_database):
     sessions, _, _ = payment_database
-    spec = importlib.util.spec_from_file_location("order_action_revision", "alembic/versions/20261109_0002_order_actions.py")
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("order_action_revision", Path(__file__).resolve().parents[1] / "alembic/versions/20261109_0002_order_actions.py")
     revision = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(revision)
     from alembic.operations import Operations
@@ -226,7 +227,7 @@ async def test_persona_checks_real_database_ownership_and_current_roles(payment_
     async def call(actor, target):
         async with sessions() as session:
             if write:
-                return await update_shop_persona(target, PersonaUpdateRequest(selling_signature_summary="Private shop persona"), session, str(actor))
+                return await update_shop_persona(target, PersonaUpdateRequest(selling_signature_summary="Private shop persona"), session, str(actor), auth_payload={"ver":0})
             return await get_shop_persona(target, session, str(actor))
     for actor, target, code in [(owners[0], shops[1][0], 404), (staff_id, shops[0][0], 403), (staff_id, shops[1][0], 403)]:
         with pytest.raises(HTTPException) as error:

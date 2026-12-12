@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import api from "@/lib/api";
 import { useMerchantQuery } from "@/lib/merchant-query";
 import { MerchantState } from "@/components/MerchantState";
+import { Button } from "@/components/ui/design-system";
 import { useAuth } from "@/context/AuthContext";
 import { Bot, Sparkles, AlertTriangle, TrendingUp, DollarSign, Send, RefreshCw, BarChart2 } from "lucide-react";
 
@@ -49,6 +50,12 @@ export default function ConsultantPage() {
   return token ? <ConsultantSession key={token}/> : null;
 }
 function ConsultantSession() {
+  const { token } = useAuth();
+  const sessionRef = useRef(token);
+  useLayoutEffect(() => {
+    sessionRef.current = token;
+    return () => { sessionRef.current = null; };
+  }, [token]);
   const report = useMerchantQuery<BIReport>('/seller/analytics/business-intelligence', true);
   // Chat State
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
@@ -67,6 +74,7 @@ function ConsultantSession() {
   const handleSendMessage = async (textToSend?: string) => {
     const text = (textToSend || inputMessage).trim();
     if (!text || sending) return;
+    const sessionToken = token;
 
     const userMsg: ChatMessage = {
       id: Date.now().toString(),
@@ -79,6 +87,7 @@ function ConsultantSession() {
 
     try {
       const res = await api.post("/consultant/chat", { message: text });
+      if (sessionRef.current !== sessionToken) return;
       const advisorMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
         role: "advisor",
@@ -87,7 +96,8 @@ function ConsultantSession() {
         data: res.data.data
       };
       setChatMessages(prev => [...prev, advisorMsg]);
-    } catch  {
+    } catch {
+      if (sessionRef.current !== sessionToken) return;
       setChatMessages(prev => [
         ...prev,
         {
@@ -97,261 +107,280 @@ function ConsultantSession() {
         }
       ]);
     } finally {
-      setSending(false);
+      if (sessionRef.current === sessionToken) setSending(false);
     }
   };
 
   if (!report.data) return <MerchantState {...report}/>;
   const { products_forecast: forecasts, pnl_summary: pnl, critical_stockouts_count: criticalCount, drop_off_metrics: dropOffs } = report.data;
   return (
-    <div className="flex-1 flex flex-col h-screen overflow-hidden bg-[#F1F5F9]">
+    <div className="space-y-6 pb-8">
       {/* Top Header */}
-      <div className="h-16 bg-white border-b border-slate-200 px-8 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-blue-50 text-[#1B38A6] rounded-xl border border-blue-100">
-            <Bot size={22} className="stroke-[2.5]" />
+      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
+        <div className="flex items-start gap-3.5 min-w-0">
+          <div className="p-2.5 bg-blue-50 text-[#1B38A6] rounded-xl border border-blue-200/80 shrink-0 mt-0.5">
+            <Bot size={22} className="stroke-[2.2]" aria-hidden="true" />
           </div>
-          <div>
-            <h1 className="text-base font-black text-slate-900 tracking-tight flex items-center gap-2">
-              Executive AI Consultant & Predictive BI
-              <span className="text-[10px] bg-blue-100 text-[#1B38A6] font-bold px-2 py-0.5 rounded-full border border-blue-200">
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight">
+                Business assistant
+              </h1>
+              <span className="inline-flex items-center rounded-full bg-blue-50 text-[#1B38A6] text-xs font-semibold px-2.5 py-0.5 border border-blue-200/80">
                 Recorded data
               </span>
-            </h1>
-            <p className="text-xs text-slate-500 font-medium font-khmer">
+            </div>
+            <p className="text-sm text-slate-600 font-khmer leading-relaxed">
               ប្រព័ន្ធវិភាគស្តុក ព្យាករណ៍ការដាច់ស្តុក និងទីប្រឹក្សាយុទ្ធសាស្ត្រលក់ស្វ័យប្រវត្ត
             </p>
           </div>
         </div>
 
-        <button
+        <Button
+          type="button"
+          variant="secondary"
           onClick={report.refresh}
           disabled={report.loading}
-          className="flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 px-3.5 py-2 rounded-xl border border-slate-200 transition-colors cursor-pointer"
+          className="min-h-11 px-4 rounded-xl shrink-0"
         >
-          <RefreshCw size={13} className={report.loading ? "animate-spin" : ""} />
-          Refresh Intelligence
-        </button>
-      </div>
+          <RefreshCw size={15} className={report.loading ? "animate-spin" : ""} aria-hidden="true" />
+          <span>Refresh insights</span>
+        </Button>
+      </header>
 
-      {/* Main Split Layout: Left BI Dashboard, Right AI Consultant Drawer */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Left Side: Real-Time BI & Stockout Forecasting */}
-        <div className="flex-1 overflow-y-auto p-8 space-y-6">
-          {/* KPI Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            {/* Critical Stockouts Alert */}
-            <div className={`p-5 rounded-2xl border ${criticalCount > 0 ? 'bg-amber-50/60 border-amber-200' : 'bg-white border-slate-200/80'} shadow-xs`}>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Critical Restock</span>
-                <div className={`p-2 rounded-xl ${criticalCount > 0 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'}`}>
-                  <AlertTriangle size={16} />
-                </div>
-              </div>
-              <div className="mt-2 text-2xl font-black text-slate-900 tracking-tight">
-                {criticalCount} <span className="text-xs font-bold text-slate-500">SKUs</span>
-              </div>
-              <p className="text-[11px] text-slate-500 mt-1 font-medium font-khmer">
-                {criticalCount > 0 ? "ទំនិញជិតអស់ក្នុងរយៈពេល ≤ ៥ ថ្ងៃ" : "No recorded critical stock alerts"}
-              </p>
-            </div>
-
-            {/* Owner-attested funds (30d) */}
-            <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Owner-attested funds (30d)</span>
-                <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
-                  <DollarSign size={16} />
-                </div>
-              </div>
-              <div className="mt-2 text-2xl font-black text-slate-900 tracking-tight">
-                ${pnl.gross_revenue_usd.toLocaleString("en-US", { minimumFractionDigits: 2 })}
-              </div>
-              <p className="text-[11px] text-slate-500 mt-1 font-medium">
-                ≈ {pnl.gross_revenue_khr.toLocaleString()} ៛ (display estimate at 4,100 KHR/USD)
-              </p>
-            </div>
-
-            {/* Total COGS & Margin */}
-            <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Gross Profit (Margin)</span>
-                <div className="p-2 rounded-xl bg-blue-50 text-[#1B38A6]">
-                  <TrendingUp size={16} />
-                </div>
-              </div>
-              <div className="mt-2 text-2xl font-black text-slate-900 tracking-tight">
-                {pnl.gross_profit_usd === null ? 'Unknown' : `$${pnl.gross_profit_usd.toLocaleString("en-US", { minimumFractionDigits: 2 })}`}
-              </div>
-              <p className="text-[11px] text-emerald-600 font-bold mt-1">
-                Historical cost evidence is unavailable; profit is not inferred.
-              </p>
-            </div>
-
-            {/* Drop-Off Health */}
-            <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Checkout Health</span>
-                <div className="p-2 rounded-xl bg-purple-50 text-purple-600">
-                  <BarChart2 size={16} />
-                </div>
-              </div>
-              <div className="mt-2 text-2xl font-black text-slate-900 tracking-tight">
-                {dropOffs.payment_pending} <span className="text-xs font-bold text-slate-500">Unpaid orders</span>
-              </div>
-              <p className="text-[11px] text-slate-500 mt-1 font-medium">
-                Abandonment and negotiation exit causes are unknown.
-              </p>
+      {/* KPI Summary Strip */}
+      <section aria-label="Recorded shop metrics" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Critical Stockouts Alert */}
+        <div className={`p-5 rounded-2xl border shadow-2xs space-y-2 ${criticalCount > 0 ? 'bg-amber-50/70 border-amber-200' : 'bg-white border-slate-200'}`}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-600">Stock alerts</span>
+            <div className={`p-2 rounded-xl shrink-0 ${criticalCount > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}`}>
+              <AlertTriangle size={16} aria-hidden="true" />
             </div>
           </div>
-
-          {/* Predictive SKU Stockout Forecast Table */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-black text-slate-900">Automated SKU Restock Forecast</h3>
-                <p className="text-xs text-slate-500 font-medium">
-                  Estimates from exact products on owner-attested receipts. No sales history means no forecast.
-                </p>
-              </div>
-              <span className="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full">
-                {forecasts.length} Products Monitored
-              </span>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50/70 border-b border-slate-100 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
-                  <tr>
-                    <th className="py-3 px-6">Product / SKU</th>
-                    <th className="py-3 px-4">Current Stock</th>
-                    <th className="py-3 px-4">Sales Velocity</th>
-                    <th className="py-3 px-4">Unit Margin</th>
-                    <th className="py-3 px-4">Depletion Forecast</th>
-                    <th className="py-3 px-4">Status & Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
-                  {forecasts.length === 0 ? (
-                    <tr>
-                      <td colSpan={6} className="text-center py-10 text-slate-400 font-medium">
-                        No product data yet. Add products to activate predictive intelligence.
-                      </td>
-                    </tr>
-                  ) : (
-                    forecasts.map(f => (
-                      <tr key={f.product_id} className="hover:bg-slate-50/50 transition-colors">
-                        <td className="py-3.5 px-6">
-                          <div className="font-bold text-slate-900 text-xs font-khmer">{f.name}</div>
-                          <div className="text-[11px] text-slate-400 font-mono">{f.sku}</div>
-                        </td>
-                        <td className="py-3.5 px-4 font-bold text-slate-900">
-                          {f.current_stock} units
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <div className="font-bold text-slate-800">{f.daily_velocity} / day</div>
-                          <div className="text-[10px] text-slate-400">{f.units_sold_30d} sold (30d)</div>
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <div className="font-bold text-emerald-600">{f.unit_margin_usd === null ? 'Unknown' : `$${f.unit_margin_usd.toFixed(2)}`}</div>
-                          <div className="text-[10px] text-slate-400">Catalog cost estimate; legacy defaults may be unverified</div>
-                        </td>
-                        <td className="py-3.5 px-4 font-bold">
-                          {f.days_until_stockout !== null && f.days_until_stockout <= 5.0 && f.current_stock > 0 ? (
-                            <span className="text-amber-600 flex items-center gap-1">
-                              <AlertTriangle size={13} /> {f.days_until_stockout} days left
-                            </span>
-                          ) : f.current_stock === 0 ? (
-                            <span className="text-rose-600">0 days (Out of Stock)</span>
-                          ) : (
-                            <span className="text-slate-600">{f.days_until_stockout === null ? 'No forecast' : `${f.days_until_stockout} days left`}</span>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-4">
-                          {f.stock_status === "CRITICAL_RESTOCK" && (
-                            <span className="bg-amber-100 text-amber-800 font-bold px-2.5 py-1 rounded-full text-[10px] border border-amber-200">
-                              Order +{f.recommended_reorder_qty} units
-                            </span>
-                          )}
-                          {f.stock_status === "OUT_OF_STOCK" && (
-                            <span className="bg-rose-100 text-rose-800 font-bold px-2.5 py-1 rounded-full text-[10px] border border-rose-200">
-                              Restock Urgently
-                            </span>
-                          )}
-                          {f.stock_status === "HEALTHY" && (
-                            <span className="bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full text-[10px]">
-                              Healthy
-                            </span>
-                          )}
-                          {f.stock_status === "LOW_VELOCITY" && (
-                            <span className="bg-slate-100 text-slate-600 font-bold px-2.5 py-1 rounded-full text-[10px]">
-                              Low Velocity
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+          <div className="text-2xl font-bold text-[#0F172A] tracking-tight tabular-nums">
+            {criticalCount} <span className="text-xs font-semibold text-slate-500">SKUs</span>
           </div>
+          <p className="text-xs text-slate-600 font-khmer leading-relaxed">
+            {criticalCount > 0 ? "ទំនិញជិតអស់ក្នុងរយៈពេល ≤ ៥ ថ្ងៃ" : "No recorded critical stock alerts"}
+          </p>
         </div>
 
-        {/* Right Side: AI Executive Advisor Chat Console */}
-        <div className="w-[420px] bg-white border-l border-slate-200 flex flex-col h-full shrink-0 shadow-sm">
+        {/* Owner-attested funds (30d) */}
+        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-600">Owner-attested funds (30d)</span>
+            <div className="p-2 rounded-xl bg-emerald-50 text-emerald-700 shrink-0">
+              <DollarSign size={16} aria-hidden="true" />
+            </div>
+          </div>
+          <div className="text-2xl font-bold text-[#0F172A] tracking-tight tabular-nums">
+            ${pnl.gross_revenue_usd.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+          </div>
+          <p className="text-xs text-slate-500 leading-relaxed">
+            Recorded from owner-attested receipts.
+          </p>
+        </div>
+
+        {/* Total COGS & Margin */}
+        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-600">Gross profit (margin)</span>
+            <div className="p-2 rounded-xl bg-blue-50 text-[#1B38A6] shrink-0">
+              <TrendingUp size={16} aria-hidden="true" />
+            </div>
+          </div>
+          <div className="text-2xl font-bold text-[#0F172A] tracking-tight tabular-nums">
+            {pnl.gross_profit_usd === null ? 'Unknown' : `$${pnl.gross_profit_usd.toLocaleString("en-US", { minimumFractionDigits: 2 })}`}
+          </div>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            Historical cost evidence is unavailable; profit is not inferred.
+          </p>
+        </div>
+
+        {/* Drop-Off Health */}
+        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-600">Checkout health</span>
+            <div className="p-2 rounded-xl bg-slate-100 text-slate-700 shrink-0">
+              <BarChart2 size={16} aria-hidden="true" />
+            </div>
+          </div>
+          <div className="text-2xl font-bold text-[#0F172A] tracking-tight tabular-nums">
+            {dropOffs.payment_pending} <span className="text-xs font-semibold text-slate-500">Unpaid orders</span>
+          </div>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            Abandonment and negotiation exit causes are unknown.
+          </p>
+        </div>
+      </section>
+
+      {/* Main Responsive Split: Stock Planning Table + Advisor Console */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        {/* Left: Predictive SKU Stockout Forecast Table */}
+        <section aria-labelledby="stock-planning-heading" className="xl:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden min-w-0">
+          <div className="px-5 py-4 sm:px-6 border-b border-slate-200/80 flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1 min-w-0">
+              <h2 id="stock-planning-heading" className="text-base font-bold text-[#0F172A]">
+                Stock planning estimates
+              </h2>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Estimates from exact products on owner-attested receipts. No sales history means no forecast.
+              </p>
+            </div>
+            <span className="text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200/80 px-3 py-1 rounded-full shrink-0 tabular-nums">
+              {forecasts.length} {forecasts.length === 1 ? 'product' : 'products'} monitored
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-slate-50 border-b border-slate-200/80 text-slate-600">
+                <tr>
+                  <th className="py-3.5 px-5 sm:px-6 font-semibold">Product / SKU</th>
+                  <th className="py-3.5 px-4 font-semibold">Stock</th>
+                  <th className="py-3.5 px-4 font-semibold">Velocity</th>
+                  <th className="py-3.5 px-4 font-semibold">Unit margin</th>
+                  <th className="py-3.5 px-4 font-semibold">Forecast</th>
+                  <th className="py-3.5 px-4 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-slate-700">
+                {forecasts.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="text-center py-12 px-6 text-sm text-slate-500 leading-relaxed">
+                      No product data yet. Add products to activate predictive intelligence.
+                    </td>
+                  </tr>
+                ) : (
+                  forecasts.map(f => (
+                    <tr key={f.product_id} className="hover:bg-slate-50/70 transition-colors">
+                      <td className="py-4 px-5 sm:px-6 align-top">
+                        <div className="font-semibold text-[#0F172A] text-sm font-khmer leading-relaxed">{f.name}</div>
+                        <div className="text-xs text-slate-500 font-mono mt-0.5">{f.sku}</div>
+                      </td>
+                      <td className="py-4 px-4 align-top font-semibold text-[#0F172A] whitespace-nowrap">
+                        {f.current_stock} units
+                      </td>
+                      <td className="py-4 px-4 align-top whitespace-nowrap">
+                        <div className="font-semibold text-slate-800">{f.daily_velocity} / day</div>
+                        <div className="text-xs text-slate-500 mt-0.5">{f.units_sold_30d} sold (30d)</div>
+                      </td>
+                      <td className="py-4 px-4 align-top min-w-[10rem]">
+                        <div className={`font-semibold ${f.unit_margin_usd === null ? 'text-slate-600' : 'text-emerald-700'}`}>
+                          {f.unit_margin_usd === null ? 'Unknown' : `$${f.unit_margin_usd.toFixed(2)}`}
+                        </div>
+                        <div className="text-xs text-slate-500 leading-relaxed mt-0.5">
+                          Catalog cost estimate; legacy defaults may be unverified
+                        </div>
+                      </td>
+                      <td className="py-4 px-4 align-top font-semibold whitespace-nowrap">
+                        {f.days_until_stockout !== null && f.days_until_stockout <= 5.0 && f.current_stock > 0 ? (
+                          <span className="text-amber-700 inline-flex items-center gap-1.5">
+                            <AlertTriangle size={14} aria-hidden="true" /> {f.days_until_stockout} days left
+                          </span>
+                        ) : f.current_stock === 0 ? (
+                          <span className="text-rose-700">0 days (Out of stock)</span>
+                        ) : (
+                          <span className="text-slate-600">{f.days_until_stockout === null ? 'No forecast' : `${f.days_until_stockout} days left`}</span>
+                        )}
+                      </td>
+                      <td className="py-4 px-4 align-top whitespace-nowrap">
+                        {f.stock_status === "CRITICAL_RESTOCK" && (
+                          <span className="inline-flex items-center bg-amber-50 text-amber-900 font-semibold px-2.5 py-1 rounded-full text-xs border border-amber-200">
+                            Order +{f.recommended_reorder_qty} units
+                          </span>
+                        )}
+                        {f.stock_status === "OUT_OF_STOCK" && (
+                          <span className="inline-flex items-center bg-rose-50 text-rose-800 font-semibold px-2.5 py-1 rounded-full text-xs border border-rose-200">
+                            Restock urgently
+                          </span>
+                        )}
+                        {f.stock_status === "HEALTHY" && (
+                          <span className="inline-flex items-center bg-emerald-50 text-emerald-800 font-semibold px-2.5 py-1 rounded-full text-xs border border-emerald-200">
+                            Healthy
+                          </span>
+                        )}
+                        {f.stock_status === "LOW_VELOCITY" && (
+                          <span className="inline-flex items-center bg-slate-100 text-slate-700 font-semibold px-2.5 py-1 rounded-full text-xs border border-slate-200">
+                            Low velocity
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Right: Business Advisor Chat Console */}
+        <section
+          aria-labelledby="advisor-heading"
+          className="xl:col-span-5 bg-white rounded-2xl border border-slate-200 flex flex-col h-[34rem] xl:h-[40rem] xl:sticky xl:top-20 shadow-2xs overflow-hidden min-w-0"
+        >
           {/* Advisor Header */}
-          <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[#1B38A6] text-white flex items-center justify-center shadow-xs">
-                <Sparkles size={16} />
+          <div className="p-4 sm:px-5 border-b border-slate-200 bg-slate-50/70 space-y-2 shrink-0">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#1B38A6] text-white flex items-center justify-center shadow-2xs shrink-0">
+                <Sparkles size={16} aria-hidden="true" />
               </div>
-              <div>
-                <h3 className="text-xs font-black text-slate-900">TokoAI Executive Advisor</h3>
-                <p className="text-[10px] text-slate-500 font-medium">Real-Time Autonomous Store Consultant</p>
+              <div className="min-w-0">
+                <h2 id="advisor-heading" className="text-sm font-bold text-[#0F172A]">Ask about your shop</h2>
+                <p className="text-xs text-slate-600">Use recorded shop information</p>
               </div>
             </div>
+            <p className="text-xs text-slate-500 leading-relaxed">
+              Answers use recorded store data only and do not send buyer messages, place orders, or change stock.
+            </p>
           </div>
 
           {/* Quick Questions Pills */}
-          <div className="p-3 bg-slate-50/80 border-b border-slate-100 flex gap-1.5 overflow-x-auto text-[11px] font-medium no-scrollbar">
+          <div className="px-4 py-3 bg-white border-b border-slate-200/80 flex flex-wrap gap-2 shrink-0">
             <button
+              type="button"
+              disabled={sending}
               onClick={() => handleSendMessage("What items will run out of stock this week?")}
-              className="whitespace-nowrap px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-blue-400 hover:text-[#1B38A6] transition-colors cursor-pointer"
+              className="min-h-11 sm:min-h-10 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 hover:border-[#1B38A6] hover:bg-blue-50/60 hover:text-[#1B38A6] disabled:opacity-50 transition-colors cursor-pointer"
             >
-              ⚠️ Low Stock Check
+              Low stock check
             </button>
             <button
+              type="button"
+              disabled={sending}
               onClick={() => handleSendMessage("What is my gross profit margin and revenue?")}
-              className="whitespace-nowrap px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-blue-400 hover:text-[#1B38A6] transition-colors cursor-pointer"
+              className="min-h-11 sm:min-h-10 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 hover:border-[#1B38A6] hover:bg-blue-50/60 hover:text-[#1B38A6] disabled:opacity-50 transition-colors cursor-pointer"
             >
-              💵 P&L Margin
+              P&amp;L margin
             </button>
             <button
+              type="button"
+              disabled={sending}
               onClick={() => handleSendMessage("Why are customers dropping off before paying?")}
-              className="whitespace-nowrap px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-blue-400 hover:text-[#1B38A6] transition-colors cursor-pointer"
+              className="min-h-11 sm:min-h-10 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 hover:border-[#1B38A6] hover:bg-blue-50/60 hover:text-[#1B38A6] disabled:opacity-50 transition-colors cursor-pointer"
             >
-              📉 Drop-Off Audit
+              Drop-off audit
             </button>
           </div>
 
           {/* Chat Messages Stream */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div role="log" aria-live="polite" className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-slate-50/40">
             {chatMessages.map(msg => (
               <div
                 key={msg.id}
                 className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
               >
                 {msg.toolCalled && (
-                  <div className="mb-1 flex items-center gap-1 text-[10px] font-bold text-[#1B38A6] bg-blue-50 border border-blue-200/60 px-2 py-0.5 rounded-md">
-                    <Sparkles size={10} /> Executed tool: {msg.toolCalled}
+                  <div className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1B38A6] bg-blue-50 border border-blue-200/70 px-2.5 py-0.5 rounded-lg">
+                    <Sparkles size={11} aria-hidden="true" /> Executed tool: {msg.toolCalled}
                   </div>
                 )}
                 <div
-                  className={`max-w-[88%] p-3.5 rounded-2xl text-xs leading-relaxed font-khmer ${
+                  className={`max-w-[90%] p-3.5 rounded-2xl text-sm leading-relaxed font-khmer whitespace-pre-wrap break-words ${
                     msg.role === "user"
-                      ? "bg-[#1B38A6] text-white rounded-br-xs"
-                      : "bg-slate-100 text-slate-800 rounded-bl-xs border border-slate-200/60 font-medium"
+                      ? "bg-[#1B38A6] text-white rounded-br-sm shadow-2xs"
+                      : "bg-white text-slate-800 rounded-bl-sm border border-slate-200 shadow-2xs"
                   }`}
                 >
                   {msg.content}
@@ -359,40 +388,44 @@ function ConsultantSession() {
               </div>
             ))}
             {sending && (
-              <div className="flex items-center gap-2 text-xs text-slate-500 font-medium p-2">
-                <RefreshCw size={12} className="animate-spin text-[#1B38A6]" />
-                TokoAI is analyzing real-time store metrics...
+              <div role="status" className="flex items-center gap-2 text-xs text-slate-600 font-medium p-2">
+                <RefreshCw size={13} className="animate-spin text-[#1B38A6]" aria-hidden="true" />
+                <span>Reviewing recorded store data...</span>
               </div>
             )}
             <div ref={chatBottomRef} />
           </div>
 
           {/* Input Box */}
-          <div className="p-4 border-t border-slate-200 bg-white">
+          <div className="p-3.5 sm:p-4 border-t border-slate-200 bg-white shrink-0">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 handleSendMessage();
               }}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2.5"
             >
               <input
                 type="text"
+                aria-label="Ask about your shop"
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
-                placeholder="Ask advice on restocks, pricing, margins... (Khmer / English)"
-                className="flex-1 text-xs border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#1B38A6] text-slate-800 font-khmer placeholder:text-slate-400"
+                placeholder="Ask about stock, margins, or orders (Khmer / English)..."
+                className="flex-1 min-w-0 min-h-11 h-11 text-sm border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:border-[#1B38A6] focus:ring-2 focus:ring-[#1B38A6]/15 text-slate-900 font-khmer leading-relaxed placeholder:text-slate-500"
               />
-              <button
+              <Button
                 type="submit"
                 disabled={!inputMessage.trim() || sending}
-                className="p-2.5 bg-[#1B38A6] text-white rounded-xl hover:bg-blue-700 transition-colors disabled:opacity-40 cursor-pointer shrink-0"
+                aria-label="Send question"
+                variant="primary"
+                className="min-h-11 h-11 px-4 rounded-xl shrink-0 gap-2"
               >
-                <Send size={15} />
-              </button>
+                <Send size={15} aria-hidden="true" />
+                <span>Send</span>
+              </Button>
             </form>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );

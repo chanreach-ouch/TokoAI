@@ -1,4 +1,4 @@
-from arq.connections import RedisSettings
+from app.core.transport import arq_settings
 from arq.cron import cron
 from app.config import settings
 from app.worker.tasks import process_tiktok_message, process_inbound_lane, dispatch_outbound, recover_messaging
@@ -16,8 +16,8 @@ async def startup(ctx):
     configure_logging()
     from app.core.auth import get_signing_key
     get_signing_key()
-    from app.core.runtime_config import validate_test_controls
-    validate_test_controls(settings.APP_ENV)
+    from app.core.runtime_config import validate_runtime
+    validate_runtime(settings)
     async with asyncio.timeout(5):
         if not await database_ready():
             raise RuntimeError("Worker schema is not ready; reviewed migrations are required")
@@ -43,4 +43,4 @@ class WorkerSettings:
     max_jobs = 10
     job_timeout = 300
     cron_jobs = [cron(recover_messaging, second=set(range(0, 60, 5)), run_at_startup=True)]
-    redis_settings = RedisSettings.from_dsn(settings.REDIS_URL)
+    redis_settings = arq_settings(settings)

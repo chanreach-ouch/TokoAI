@@ -1,7 +1,7 @@
 "use client";
 import Link from 'next/link';
 import ProductImage from '@/components/ProductImage';
-import { Button, Card } from '@/components/ui/design-system';
+import { Button, Card, MetricStrip } from '@/components/ui/design-system';
 import { MerchantState } from '@/components/MerchantState';
 import { useMerchantQuery } from '@/lib/merchant-query';
 import { MerchantSummary, usd } from '@/lib/merchant-report';
@@ -10,8 +10,8 @@ import type { Product, OrderView } from '@/lib/types';
 
 export default function DashboardPage() {
   const metrics = useMerchantQuery<MerchantSummary>('/seller/analytics', true);
-  const products = useMerchantQuery<Product[]>('/products', true);
-  const orders = useMerchantQuery<{data: OrderView[]}>('/orders?limit=6', true);
+  const products = useMerchantQuery<Product[]>('/products?limit=5', true);
+  const orders = useMerchantQuery<{data: OrderView[]}>('/orders/?limit=6', true);
   const data = metrics.data;
   return <div className="space-y-6 max-w-6xl pb-12">
     <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
@@ -20,14 +20,18 @@ export default function DashboardPage() {
       <Button variant="secondary" onClick={() => { metrics.refresh(); products.refresh(); orders.refresh(); }}>Refresh dashboard</Button>
     </div>
     {!data ? <MerchantState {...metrics} /> : <>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
+      <MetricStrip items={[
           ['Owner-attested funds', usd(data.total_sales_usd)], ['Recorded orders', data.total_orders],
           ['Conversations', data.total_chats], ['Customers', data.total_customers],
-        ].map(([label, value]) => <Card key={label} className="bg-white p-5 rounded-2xl border border-slate-200">
-          <p className="text-sm text-slate-600">{label}</p><p className="mt-2 text-2xl font-bold tabular-nums">{value}</p>
-        </Card>)}
-      </div>
+        ].map(([label,value]) => ({label: String(label), value}))}/>
+      <section aria-labelledby="next-actions" className="border-y border-slate-200 py-5">
+        <h2 id="next-actions" className="text-base font-semibold text-slate-900">Your next steps</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <Link href="/dashboard/orders" className="rounded-xl p-3 text-sm hover:bg-white"><strong className="block font-semibold text-primary">Review {data.pending_orders} unpaid orders</strong><span className="mt-1 block text-slate-600">Check details and prepare the next action.</span></Link>
+          <Link href="/dashboard/inbox" className="rounded-xl p-3 text-sm hover:bg-white"><strong className="block font-semibold text-primary">Open your inbox</strong><span className="mt-1 block text-slate-600">Find customer questions and human takeovers.</span></Link>
+          <Link href="/dashboard/ai-setup" className="rounded-xl p-3 text-sm hover:bg-white"><strong className="block font-semibold text-primary">Try your assistant</strong><span className="mt-1 block text-slate-600">Check answers with your saved products.</span></Link>
+        </div>
+      </section>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="p-6 bg-white rounded-2xl border border-slate-200 space-y-3">
           <h2 className="text-lg font-bold">Funds and pending work</h2>

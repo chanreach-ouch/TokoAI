@@ -1,5 +1,44 @@
 # Database and API reference
 
+## Batch 10 deployment/restore boundary — 2026-11-22
+
+Head remains20261119_0007/22 application model tables, no migration. `database_options` supplies a certificate/hostname-verifying SSLContext for ssl=verify-full to both async sessions and online Alembic. Production requires this exact TLS contract and explicit credentials; actual server/key/CA permissions remain external deployment checks. API/worker share strict runtime validation, exact allowed hosts and independent secret requirements. Existing tenant/session/CSRF/payment/inventory/outbox contracts are unchanged.
+
+`app.ops.backup.restore_disposable` retains its dedicated loopback tokoai_payment_test/checksum/new-target guard. It now inventories the archive and omits only duplicate SCHEMA public creation; tables/data/ledger/extension entries stay present, and the generated restore list is retained. No --clean/drop/default-schema recreation. Synthetic row/catalog/constraints/vector comparison and tenant violations pass, with CHECK SQL reparsed by the same server. This does not establish original roles/media/key/off-site/PITR recovery or authorize restored cutover. Clean-catalog migration fixtures are separate from the populated pilot DB.
+
+## Batch 9 catalog write safeguards — 2026-11-20
+
+Application head remains **20261119_0007 /22 model tables**, no new migration/model. The pilot creates fresh servers only and adds an explicit test-only `synthetic_pilot_guard` table alongside Alembic metadata. Never apply this fixture bootstrap to an original/unknown database.
+
+Owner product PATCH (`app/api/v1/products.py`) validates bounded positive prices/nonnegative whole stock and reviewed unique variants; invalid UUIDs return404. It rechecks current token version under existing owner/shop/product locks. Optional `expected_stock` is an optimistic comparison, returning409 after another inventory change; it is not inventory authority by itself. A single variant stays aligned with total stock. Multi-variant total changes require explicit reviewed variants; total mismatch returns422, omission returns409. Name/price edits can retain existing stock/variants. Hostile nonfinite validation errors on this route return a static422 without echoing raw input or secrets (`app/main.py`).
+
+Frontend quick stock adjustment sends expected_stock and disables multi-variant shortcuts; full variant editing is available through reviewed API writes, not a new UI editor. Create UI requires explicit price/variant/stock review and leaves cost unknown. Existing product-create API semantics outside this UI/PATCH scope are not broadly rewritten. Exact source/tests/evidence: [Batch9 report](../development/batch9-report.md), `tests/test_pilot_postgres.py`. Current order/payment/fulfillment/channel/cookie contracts remain unchanged.
+
+## Batch 7 channel and inbox contracts ? 2026-11-19
+
+Current source head: **20261119_0007 / 22 model tables**. Adds channel_connections, channel_audits, provider_receipts and message_attachments, plus nullable channel/version/provider chronology, receipt timestamps, private attachment references, assignment/unread cursor and edit/deletion projections. Composite tenant/provider FKs and a confirmed-account partial unique index enforce bindings. Legacy rows and payment/shipping history are unchanged. TikTok page ID is optional for a new non-TikTok shop. Downgrade refuses automatic loss of credential/receipt history. Original databases were not migrated.
+
+All seller routes require current DB-authorized membership; cookie clients retain exact-Origin/session/CSRF requirements. Only owners manage connections or assignment. Neither JWT role/shop claims nor webhook tenant fields authorize.
+
+| Method and path (prefix /api/v1) | Contract |
+| --- | --- |
+| GET /seller/channels | Curated channel status/capabilities, owner-management permission and active shop staff; no secrets/ciphertext |
+| POST /seller/channels | provider, numeric account_id, label, webhook_mode (merchant/platform), credentials, optional future timezone-aware expires_at; one channel/provider/shop; generic bounded validation errors |
+| POST /seller/channels/{id}/verify | Read-only provider identity validation; does not activate/register/subscribe or prove permission/sandbox readiness |
+| POST /seller/channels/{id}/credentials | expected_version, replacement credentials, optional expires_at; increments epoch, disables ingress and pauses queued work |
+| POST /seller/channels/{id}/disconnect | expected_version; idempotent local credential removal/pause, history retained, remote_revoked=false |
+| GET /seller/channels/{id}/audit | Last 100 owner-visible action/version records; no secrets |
+| GET/POST /webhooks/messaging/{id} | Merchant-owned Meta challenge/raw HMAC, or Telegram secret header; confirmed tenant binding required before persistence |
+| GET/POST /webhooks/messaging/meta/{messenger\|instagram} | Operator shared-app challenge/raw HMAC; exact confirmed external-account routing |
+| POST /seller/inbox/{id}/takeover | Prefer explicit enabled boolean; repeated same desired state preserves epoch; resume checks current binding/window and uncertain-send review |
+| POST /seller/inbox/{id}/assignment | assigned_to UUID or null; active shop AGENT only; assignment change pauses AI and fences previous work |
+| POST /seller/inbox/{id}/read | through_message_id of a loaded inbound message; monotonic shared-shop read cursor, no provider read-receipt claim |
+| GET /seller/inbox/{id}/attachments/{id} | Tenant/conversation-bound private bytes, no-store/nosniff, bounded fetch/cache; deleted messages return 410 |
+
+Channel credentials contain access_token plus Telegram webhook_secret (32?256 URL-safe characters), or merchant Meta app_secret/verify_token (32+ characters). Platform mode forbids merchant-supplied app secrets and uses operator secrets. No activation field is accepted. Replies keep UUID Idempotency-Key and exact stored intent. Inbox exposes actual provider delivered/read timestamps separately from acceptance, unread_count, assigned_to, provider edits/deletion and private attachment metadata. Existing history has no inferred read state.
+
+Legacy /seller/shop and /seller/integrations now reject new plaintext provider-token fields without echoing input; existing stored values are retained and never silently imported. Shop creation no longer requires a fabricated TikTok identifier. API credentials never appear in GET responses or URLs.
+
 ## Batch 6 session and operations contracts - 2026-11-10
 
 Schema remains **20261109_0006 / 18 model tables**. No revision or existing migration changed. Actual fresh/incremental and synthetic pg_dump/pg_restore checks run in retained disposable databases/schemas; no merchant database migration occurred.

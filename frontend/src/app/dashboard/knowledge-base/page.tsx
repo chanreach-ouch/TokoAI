@@ -1,19 +1,50 @@
 "use client";
 import type { Product, FAQ } from "@/lib/types";
+import { reviewedProductDraft, manualCatalogDraft, stockAdjustment } from "@/lib/product-draft";
+import { useMerchantQuery } from "@/lib/merchant-query";
+import { MerchantState } from "@/components/MerchantState";
 import { apiErrorMessage } from "@/lib/errors";
 import ProductImage from "@/components/ProductImage";
+import { ProductEditor } from "@/components/ProductEditor";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { UploadCloud, Trash2, Bot, Plus, Sparkles, HelpCircle, Search, X, Package } from "lucide-react";
 import { Button, Input, Card, Modal } from "@/components/ui/design-system";
 import api from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
 
+const CATALOG_PAGE_SIZE = 24;
+
 export default function KnowledgeBasePage() {
   const [activeTab, setActiveTab] = useState<'products' | 'faqs'>('products');
-  const [products, setProducts] = useState<Product[]>([]);
-  const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [catalogPage, setCatalogPage] = useState(0);
+
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    const delayMs = trimmed === "" ? 0 : 150;
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(trimmed);
+    }, delayMs);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery]);
+
+  const catalogPath = useMemo(() => {
+    const params = new URLSearchParams({
+      limit: String(CATALOG_PAGE_SIZE),
+      offset: String(catalogPage * CATALOG_PAGE_SIZE),
+    });
+    if (debouncedSearch) params.set("q", debouncedSearch);
+    return `/products?${params.toString()}`;
+  }, [catalogPage, debouncedSearch]);
+
+  const productQuery = useMerchantQuery<Product[]>(catalogPath, true, true);
+  const faqQuery = useMerchantQuery<FAQ[]>('/seller/faqs', true);
+  const products = useMemo(() => productQuery.data ?? [], [productQuery.data]);
+  const faqs = faqQuery.data ?? [];
+  const fetchProducts = productQuery.refresh, fetchFaqs = faqQuery.refresh;
   
   // Vision Upload state
   const [isUploading, setIsUploading] = useState(false);
@@ -24,14 +55,15 @@ export default function KnowledgeBasePage() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [manualName, setManualName] = useState("");
   const [manualNameKh, setManualNameKh] = useState("");
-  const [manualPrice, setManualPrice] = useState("18.00");
-  const [manualMinBargain, setManualMinBargain] = useState("15.00");
-  const [manualCostPrice, setManualCostPrice] = useState("10.00");
-  const [manualStock, setManualStock] = useState("30");
-  const [manualCategory, setManualCategory] = useState("Streetwear");
+  const [manualPrice, setManualPrice] = useState("");
+  const [manualMinBargain, setManualMinBargain] = useState("");
+  const [manualCostPrice, setManualCostPrice] = useState("");
+  const [manualStock, setManualStock] = useState("0");
+  const [manualCategory, setManualCategory] = useState("");
   const [manualSku, setManualSku] = useState("");
   const [manualDesc, setManualDesc] = useState("");
-  const [manualVariants, setManualVariants] = useState("S: 10, M: 25, L: 0, XL: 15");
+  const [manualVariants, setManualVariants] = useState("");
+  const stockRequests = useRef(new Set<string>());
   const [isSavingManual, setIsSavingManual] = useState(false);
 
   // FAQ Form state
@@ -39,11 +71,23 @@ export default function KnowledgeBasePage() {
   const [newAnswer, setNewAnswer] = useState("");
   const toast = useToast();
 
-  const fetchProducts = useCallback(() => api.get('/products')
-    .then(({ data }) => setProducts(data || [])).catch(console.error), []);
-  const fetchFaqs = useCallback(() => api.get('/seller/faqs')
-    .then(({ data }) => setFaqs(data || [])).catch(console.error), []);
-  useEffect(() => { void fetchProducts(); void fetchFaqs(); }, [fetchProducts, fetchFaqs]);
+  useEffect(() => {
+    if (!isAddModalOpen) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const dialog = document.querySelector<HTMLElement>('[aria-labelledby="manual-product-heading"]');
+    const controls = () => Array.from(dialog?.querySelectorAll<HTMLElement>('button, input, [tabindex="0"]') || []).filter(el => !el.hasAttribute('disabled'));
+    controls().find(el => el.tagName === 'INPUT')?.focus();
+    const key = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsAddModalOpen(false);
+      if (event.key === 'Tab') {
+        const items = controls(), first = items[0], last = items.at(-1);
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }
+    };
+    document.addEventListener('keydown', key);
+    return () => { document.removeEventListener('keydown', key); previous?.focus(); };
+  }, [isAddModalOpen]);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -57,11 +101,10 @@ export default function KnowledgeBasePage() {
       const res = await api.post("/products/extract-vision", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      setDraftProduct(res.data);
-      toast.success("Gemini Vision extracted product metadata! Please review draft.");
-    } catch  {
-      console.error(e);
-      toast.error("Vision AI extraction failed. Try a clearer product image.");
+      setDraftProduct({ ...res.data, stock: 0 });
+      toast.success("Image draft ready. Review visible details and enter price and stock.");
+    } catch (cause: unknown) {
+      toast.error(apiErrorMessage(cause, "Image extraction is unavailable. You can enter product details manually."));
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -70,11 +113,15 @@ export default function KnowledgeBasePage() {
 
   const handleSaveProduct = async () => {
     if (!draftProduct) return;
+    if (!reviewedProductDraft(draftProduct)) {
+      toast.warning("Enter a product name, positive USD price and whole available stock before saving.");
+      return;
+    }
     try {
       await api.post("/products", draftProduct);
       setDraftProduct(null);
       fetchProducts();
-      toast.success(`"${draftProduct.name}" added to AI catalog! Embeddings synced.`);
+      toast.success(`"${draftProduct.name}" saved to your catalog.`);
     } catch (e)  {
       console.error(e);
       toast.error("Failed to save product to database.");
@@ -90,64 +137,60 @@ export default function KnowledgeBasePage() {
 
     setIsSavingManual(true);
     try {
-      const parsedVariants = manualVariants
-        .split(',')
-        .map(item => {
-          const parts = item.split(':').map(s => s.trim());
-          if (parts.length >= 2) {
-            return { size: parts[0], stock: parseInt(parts[1], 10) || 0 };
-          }
-          return null;
-        })
-        .filter(Boolean);
+      const reviewed = manualCatalogDraft({ name: manualName, price: manualPrice, stock: manualStock, floor: manualMinBargain, cost: manualCostPrice, variants: manualVariants });
 
       await api.post("/products", {
         name: manualName,
         name_kh: manualNameKh || undefined,
         category: manualCategory,
-        price: parseFloat(manualPrice) || 0.0,
-        min_negotiation_price: parseFloat(manualMinBargain) || parseFloat(manualPrice) || 0.0,
-        cost_price_usd: parseFloat(manualCostPrice) || (parseFloat(manualPrice) * 0.55),
+        ...reviewed,
         reorder_threshold: 10,
-        stock: parseInt(manualStock, 10) || 0,
         sku: manualSku || undefined,
-        description: manualDesc || "Authentic quality merchandise.",
-        variants: parsedVariants
+        description: manualDesc || undefined,
       });
-      toast.success(`"${manualName}" added with bargain floor! AI embeddings synced.`);
+      toast.success(`"${manualName}" saved to your catalog.`);
       setIsAddModalOpen(false);
       
       setManualName("");
       setManualNameKh("");
-      setManualPrice("18.00");
-      setManualMinBargain("15.00");
-      setManualCostPrice("10.00");
-      setManualStock("30");
+      setManualPrice("");
+      setManualMinBargain("");
+      setManualCostPrice("");
+      setManualStock("0");
+      setManualVariants("");
       setManualSku("");
       setManualDesc("");
       fetchProducts();
-    } catch  {
-      toast.error(apiErrorMessage(e, "Failed to create product"));
+    } catch (cause: unknown) {
+      toast.error(apiErrorMessage(cause, cause instanceof Error ? cause.message : "Failed to create product"));
     } finally {
       setIsSavingManual(false);
     }
   };
 
   const handleAdjustStock = async (product: Product, delta: number) => {
-    const newStock = Math.max(0, product.stock + delta);
+    if (stockRequests.current.has(product.id)) return;
+    stockRequests.current.add(product.id);
+    const adjustment = stockAdjustment(product, delta);
     try {
-      await api.patch(`/products/${product.id}`, { stock: newStock });
-      setProducts(prev => prev.map(p => p.id === product.id ? { ...p, stock: newStock } : p));
-      toast.info(`Stock updated: ${product.name} (${newStock} units remaining)`);
-    } catch  {
-      toast.error("Failed to update stock");
-    }
+      await api.patch(`/products/${product.id}`, adjustment);
+      fetchProducts();
+      toast.info(`Stock updated: ${product.name} (${adjustment.stock} units remaining)`);
+    } catch (cause: unknown) {
+      toast.error(apiErrorMessage(cause, "Stock was not saved. Refresh and review each variant count."));
+      fetchProducts();
+    } finally { stockRequests.current.delete(product.id); }
   };
 
   const handleDeleteProduct = async (productId: string, productName: string) => {
+    if (!window.confirm(`Remove "${productName}" from the catalog?`)) return;
     try {
       await api.delete(`/products/${productId}`);
-      setProducts(prev => prev.filter(p => p.id !== productId));
+      if (visibleProducts.length <= 1 && catalogPage > 0) {
+        setCatalogPage(prev => Math.max(0, prev - 1));
+      } else {
+        fetchProducts();
+      }
       toast.info(`"${productName}" removed from store catalog.`);
     } catch  {
       toast.error("Failed to delete product");
@@ -164,7 +207,7 @@ export default function KnowledgeBasePage() {
       setNewQuestion("");
       setNewAnswer("");
       fetchFaqs();
-      toast.success("Custom conversational rule learned by AI!");
+      toast.success("Saved answer added. Exact matching questions can use it.");
     } catch (e) {
       console.error(e);
       toast.error("Failed to save conversational rule.");
@@ -182,16 +225,48 @@ export default function KnowledgeBasePage() {
     }
   };
 
-  const filteredProducts = products.filter(p => 
-    p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (p.name_kh && p.name_kh.includes(searchQuery)) ||
-    (p.sku && p.sku.toLowerCase().includes(searchQuery.toLowerCase()))
+  const isServerPaginated = productQuery.totalCount !== null;
+  const clientFilteredProducts = useMemo(() => {
+    if (isServerPaginated) return products;
+    const lowered = searchQuery.toLowerCase();
+    return products.filter(p =>
+      p.name.toLowerCase().includes(lowered) ||
+      (p.name_kh && p.name_kh.includes(searchQuery)) ||
+      (p.sku && p.sku.toLowerCase().includes(lowered)) ||
+      (p.category && p.category.toLowerCase().includes(lowered))
+    );
+  }, [isServerPaginated, products, searchQuery]);
+
+  const totalMatching = isServerPaginated ? (productQuery.totalCount ?? products.length) : clientFilteredProducts.length;
+  const pageCount = Math.max(1, Math.ceil(totalMatching / CATALOG_PAGE_SIZE));
+  const page = Math.min(catalogPage, pageCount - 1);
+  const visibleProducts = isServerPaginated
+    ? products
+    : clientFilteredProducts.slice(page * CATALOG_PAGE_SIZE, (page + 1) * CATALOG_PAGE_SIZE);
+
+  const productPager = (
+    totalMatching > CATALOG_PAGE_SIZE && (
+      <nav aria-label="Product pages" className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 text-sm text-slate-600">
+        <p>
+          Showing {page * CATALOG_PAGE_SIZE + 1}–{Math.min((page + 1) * CATALOG_PAGE_SIZE, totalMatching)} of {totalMatching} products
+          {productQuery.loading && <span className="ml-2 text-xs text-slate-400">Updating...</span>}
+        </p>
+        <div className="flex items-center gap-3">
+          <Button variant="secondary" disabled={page === 0 || productQuery.loading} onClick={() => setCatalogPage(page - 1)}>Previous</Button>
+          <span>Page {page + 1} of {pageCount}</span>
+          <Button variant="secondary" disabled={page + 1 >= pageCount || productQuery.loading} onClick={() => setCatalogPage(page + 1)}>Next</Button>
+        </div>
+      </nav>
+    )
   );
 
   const filteredFaqs = faqs.filter(f => 
     f.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
     f.answer.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  if (activeTab === 'products' && (productQuery.error || !productQuery.data)) return <MerchantState {...productQuery}/>;
+  if (activeTab === 'faqs' && !faqQuery.data) return <MerchantState {...faqQuery}/>;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300 pb-12">
@@ -200,10 +275,7 @@ export default function KnowledgeBasePage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl md:text-2xl font-black text-[#0F172A] tracking-tight flex items-center gap-2">
-            AI Brain &amp; Knowledge Base
-            <span className="text-xs bg-blue-50 text-[#1B38A6] font-bold px-2 py-0.5 rounded-full border border-blue-200">
-              pgvector 768d
-            </span>
+            Products &amp; saved answers
           </h1>
           <p className="text-xs text-slate-500 font-medium">
             Manage product catalog, bargaining price floors, stock levels, and custom conversational rules.
@@ -224,8 +296,8 @@ export default function KnowledgeBasePage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center justify-between border-b border-slate-200 pb-px">
-        <div className="flex gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+        <div className="flex min-w-0 flex-wrap gap-2">
           <button
             onClick={() => setActiveTab('products')}
             className={`px-4 py-2 text-xs font-bold rounded-t-xl transition-all flex items-center gap-2 border-b-2 ${
@@ -235,7 +307,7 @@ export default function KnowledgeBasePage() {
             }`}
           >
             <Package size={14} />
-            <span>Product Catalog ({products.length})</span>
+            <span>Product Catalog ({totalMatching})</span>
           </button>
 
           <button
@@ -251,12 +323,12 @@ export default function KnowledgeBasePage() {
           </button>
         </div>
 
-        <div className="relative w-64 hidden sm:block">
+        <div className="relative w-full sm:w-64">
           <Search className="absolute left-3 top-2 h-3.5 w-3.5 text-slate-400" />
           <Input 
             placeholder={activeTab === 'products' ? "Search SKU or name..." : "Search QA rules..."}
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => { setSearchQuery(e.target.value); setCatalogPage(0); }}
             className="pl-9 h-8 text-xs bg-white border-slate-200 rounded-xl"
           />
         </div>
@@ -284,14 +356,14 @@ export default function KnowledgeBasePage() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <h3 className="text-sm md:text-base font-extrabold text-[#0F172A]">
-                      {isUploading ? "Gemini Vision Scanning Product Photo..." : "Multimodal Vision Catalog Ingestion"}
+                      {isUploading ? "Preparing image draft..." : "Image draft and merchant review"}
                     </h3>
                     <span className="text-[10px] font-bold bg-teal-50 text-[#00938C] px-2 py-0.5 rounded-full border border-teal-200">
-                      OCR + 768d Vector
+                      Review required
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 max-w-xl leading-relaxed">
-                    Upload live stream screenshots or product photos. Vision AI automatically extracts product title, size options, and prices in USD or KHR, then indexes 768d vector embeddings.
+                    Create an unverified image draft, then review details and enter USD prices and available stock. An image does not establish prices, materials or delivery terms.
                   </p>
                 </div>
               </div>
@@ -306,22 +378,33 @@ export default function KnowledgeBasePage() {
           </div>
 
           {/* Product Grid */}
-          {filteredProducts.length === 0 ? (
+          {productPager}
+          {totalMatching === 0 ? (
             <div className="p-12 text-center text-xs text-slate-400 bg-white rounded-3xl border border-slate-200 space-y-2">
               <Package size={32} className="mx-auto text-slate-300" />
-              <p className="font-bold text-sm text-[#0F172A]">No Products in Catalog</p>
+              <p className="font-bold text-sm text-[#0F172A]">
+                {debouncedSearch ? "No Matching Products" : "No Products in Catalog"}
+              </p>
               <p className="text-slate-400 max-w-sm mx-auto">
-                Add your first product manually or upload a product photo to train your AI sales bot.
+                {debouncedSearch
+                  ? `No catalog products matched "${debouncedSearch}". Try a different name, Khmer title, SKU, or category.`
+                  : "Add your first product manually or upload a product photo to train your AI sales bot."}
               </p>
               <div className="pt-2">
-                <Button variant="brand" className="text-xs font-bold" onClick={() => setIsAddModalOpen(true)}>
-                  Add First Product
-                </Button>
+                {debouncedSearch ? (
+                  <Button variant="secondary" className="text-xs font-bold" onClick={() => { setSearchQuery(""); setCatalogPage(0); }}>
+                    Clear Search
+                  </Button>
+                ) : (
+                  <Button variant="brand" className="text-xs font-bold" onClick={() => setIsAddModalOpen(true)}>
+                    Add First Product
+                  </Button>
+                )}
               </div>
             </div>
           ) : (
             <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
-              {filteredProducts.map(p => (
+              {visibleProducts.map(p => (
                 <Card key={p.id} className="relative overflow-hidden group border border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm transition-all rounded-2xl flex flex-col justify-between">
                   {p.stock === 0 ? (
                     <div className="absolute top-2 left-2 z-10">
@@ -331,14 +414,14 @@ export default function KnowledgeBasePage() {
                     </div>
                   ) : p.stock <= 5 ? (
                     <div className="absolute top-2 left-2 z-10">
-                      <span className="px-2 py-0.5 rounded-md text-[9px] font-extrabold bg-amber-500 text-white shadow-xs animate-pulse">
-                        ⚠️ Critical Restock
+                      <span className="px-2 py-0.5 rounded-md text-[9px] font-extrabold bg-amber-500 text-white shadow-xs">
+                        Low stock
                       </span>
                     </div>
                   ) : null}
 
                   <div>
-                    <div className="h-36 bg-slate-50 flex items-center justify-center overflow-hidden border-b border-slate-100 relative">
+                    <div className="h-28 bg-slate-50 flex items-center justify-center overflow-hidden border-b border-slate-100 relative">
                       {p.image_url ? (
                         <ProductImage
                           src={p.image_url}
@@ -346,12 +429,12 @@ export default function KnowledgeBasePage() {
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
                         />
                       ) : (
-                        <span className="text-3xl opacity-40">🛍️</span>
+                        <Package size={28} strokeWidth={1.5} className="text-slate-400" aria-hidden="true"/>
                       )}
                       
                       <button
                         onClick={() => handleDeleteProduct(p.id, p.name)}
-                        className="absolute top-2 right-2 p-1.5 rounded-lg bg-white/90 text-slate-400 hover:text-rose-600 hover:bg-white shadow-xs opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute top-2 right-2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg bg-white/90 text-slate-400 hover:text-rose-600 hover:bg-white shadow-xs opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
                         title="Delete Product"
                       >
                         <Trash2 size={13} />
@@ -359,15 +442,13 @@ export default function KnowledgeBasePage() {
                     </div>
 
                     <div className="p-3.5 space-y-1">
-                      <p className="text-xs font-bold text-[#0F172A] truncate font-khmer" title={p.name}>
+                      <p className="text-sm font-semibold text-[#0F172A] truncate font-khmer leading-relaxed" title={p.name}>
                         {p.name_kh || p.name}
                       </p>
                       {p.sku && <p className="text-[10px] font-mono text-slate-400">{p.sku}</p>}
                       <div className="flex items-baseline gap-1 pt-1">
                         <span className="text-xs font-black text-[#1B38A6] tabular-nums">${Number(p.price).toFixed(2)}</span>
-                        <span className="text-[9px] text-slate-400 font-mono">
-                          (៛{Math.round(Number(p.price) * 4100).toLocaleString()})
-                        </span>
+                        <span className="text-[9px] text-slate-400">USD</span>
                       </div>
 
                       {/* Cultural Bargaining Floor & COGS attribution */}
@@ -408,46 +489,53 @@ export default function KnowledgeBasePage() {
                   </div>
 
                   {/* Inline Stock Quick-Controls */}
-                  <div className="px-3.5 pb-3 pt-1 border-t border-[#F5F2ED] flex items-center justify-between text-xs">
+                  <div className="px-3.5 pb-3 pt-1 border-t border-[#F5F2ED] flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="text-[11px] font-medium text-slate-500">
                       Stock: <span className="font-bold text-[#0F172A] tabular-nums">{p.stock}</span>
                     </span>
                     <div className="flex items-center gap-1">
                       <button 
                         onClick={() => handleAdjustStock(p, -1)}
-                        className="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center transition-colors"
+                        className="w-11 h-11 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center transition-colors disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-blue-600"
                         title="Reduce Stock"
+                        aria-label={`Reduce stock for ${p.name}`}
+                        disabled={p.stock === 0 || (p.variants?.length ?? 0) > 1}
                       >
                         -
                       </button>
                       <button 
                         onClick={() => handleAdjustStock(p, 1)}
-                        className="w-6 h-6 rounded-md bg-blue-50 hover:bg-blue-100 text-[#1B38A6] font-bold flex items-center justify-center transition-colors border border-blue-200/80"
+                        className="w-11 h-11 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#1B38A6] font-bold flex items-center justify-center transition-colors border border-blue-200/80 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-blue-600"
                         title="Add Stock"
+                        aria-label={`Add stock for ${p.name}`}
+                        disabled={(p.variants?.length ?? 0) > 1}
                       >
                         +
                       </button>
                     </div>
                   </div>
 
+                  <ProductEditor product={p} onSaved={() => { fetchProducts(); toast.success("Product changes saved."); }}/>
                 </Card>
               ))}
             </div>
           )}
 
+          {productPager}
+
         </div>
       )}
 
       {/* Manual Product Creation Modal */}
-      {isAddModalOpen && (
+      {isAddModalOpen && createPortal(
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 shadow-xl animate-in zoom-in-95 duration-200 space-y-5">
+          <div role="dialog" aria-modal="true" aria-labelledby="manual-product-heading" className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 shadow-xl animate-in zoom-in-95 duration-200 space-y-5 max-h-[calc(100dvh-2rem)] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h3 className="text-base font-extrabold text-[#0F172A]">Add Product to Catalog</h3>
-                <p className="text-xs text-slate-500">Configure retail pricing, bargaining floor, and vector embeddings.</p>
+                <h3 id="manual-product-heading" className="text-base font-extrabold text-[#0F172A]">Add Product to Catalog</h3>
+                <p className="text-xs text-slate-500">Enter reviewed prices and available stock. Leave unknown cost blank.</p>
               </div>
-              <button onClick={() => setIsAddModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button aria-label="Close product form" onClick={() => setIsAddModalOpen(false)} className="text-slate-400 hover:text-slate-600">
                 <X size={18} />
               </button>
             </div>
@@ -458,6 +546,7 @@ export default function KnowledgeBasePage() {
                   <label className="text-xs font-bold text-slate-700">Product Name (English) *</label>
                   <Input 
                     placeholder="e.g. Vintage Acid Wash Tee" 
+                    aria-label="Product name"
                     value={manualName}
                     onChange={(e) => setManualName(e.target.value)}
                     required
@@ -468,6 +557,7 @@ export default function KnowledgeBasePage() {
                   <label className="text-xs font-bold text-slate-700 font-khmer">ឈ្មោះជាភាសាខ្មែរ (Khmer)</label>
                   <Input 
                     placeholder="e.g. អាវយឺត Vintage ពេញនិយម" 
+                    aria-label="Khmer product name"
                     value={manualNameKh}
                     onChange={(e) => setManualNameKh(e.target.value)}
                     className="text-xs bg-slate-50 border-slate-200 h-9 font-khmer"
@@ -481,7 +571,8 @@ export default function KnowledgeBasePage() {
                   <Input 
                     type="number"
                     step="0.01"
-                    placeholder="18.00" 
+                    aria-label="Retail price USD"
+                    min="0.01"
                     value={manualPrice}
                     onChange={(e) => setManualPrice(e.target.value)}
                     required
@@ -493,7 +584,9 @@ export default function KnowledgeBasePage() {
                   <Input 
                     type="number"
                     step="0.01"
-                    placeholder="15.00" 
+                    aria-label="Minimum negotiation price USD"
+                    placeholder="Defaults to retail price"
+                    min="0"
                     value={manualMinBargain}
                     onChange={(e) => setManualMinBargain(e.target.value)}
                     className="text-xs bg-amber-50/50 border-amber-200 text-amber-800 font-bold h-9"
@@ -504,7 +597,9 @@ export default function KnowledgeBasePage() {
                   <Input 
                     type="number"
                     step="0.01"
-                    placeholder="10.00" 
+                    aria-label="Cost price USD"
+                    placeholder="Unknown"
+                    min="0"
                     value={manualCostPrice}
                     onChange={(e) => setManualCostPrice(e.target.value)}
                     className="text-xs bg-slate-50 border-slate-200 h-9"
@@ -517,7 +612,8 @@ export default function KnowledgeBasePage() {
                   <label className="text-xs font-bold text-slate-700">Stock Units *</label>
                   <Input 
                     type="number"
-                    placeholder="30" 
+                    aria-label="Available stock"
+                    min="0" step="1"
                     value={manualStock}
                     onChange={(e) => setManualStock(e.target.value)}
                     required
@@ -528,6 +624,7 @@ export default function KnowledgeBasePage() {
                   <label className="text-xs font-bold text-slate-700">Category</label>
                   <Input 
                     placeholder="Streetwear" 
+                    aria-label="Product category"
                     value={manualCategory}
                     onChange={(e) => setManualCategory(e.target.value)}
                     className="text-xs bg-slate-50 border-slate-200 h-9"
@@ -539,6 +636,7 @@ export default function KnowledgeBasePage() {
                 <label className="text-xs font-bold text-slate-700">Custom SKU Code (Optional)</label>
                 <Input 
                   placeholder="e.g. TEE-ACID-01" 
+                  aria-label="Product SKU"
                   value={manualSku}
                   onChange={(e) => setManualSku(e.target.value)}
                   className="text-xs bg-slate-50 border-slate-200 h-9 font-mono"
@@ -548,7 +646,8 @@ export default function KnowledgeBasePage() {
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-700">Description / Highlights</label>
                 <Input 
-                  placeholder="Key details (fabric quality, size chart, guarantee)" 
+                  placeholder="Only known product details"
+                  aria-label="Product description"
                   value={manualDesc}
                   onChange={(e) => setManualDesc(e.target.value)}
                   className="text-xs bg-slate-50 border-slate-200 h-9"
@@ -562,6 +661,7 @@ export default function KnowledgeBasePage() {
                 </div>
                 <Input 
                   placeholder="S: 10, M: 25, L: 0, XL: 15" 
+                  aria-label="Product variants"
                   value={manualVariants}
                   onChange={(e) => setManualVariants(e.target.value)}
                   className="text-xs bg-slate-50 border-slate-200 h-9 font-mono"
@@ -573,12 +673,12 @@ export default function KnowledgeBasePage() {
                   Cancel
                 </Button>
                 <Button type="submit" variant="brand" disabled={isSavingManual} className="text-xs font-bold">
-                  {isSavingManual ? "Indexing Vector..." : "Add to Catalog"}
+                  {isSavingManual ? "Saving product..." : "Add to Catalog"}
                 </Button>
               </div>
             </form>
           </div>
-        </div>
+        </div>, document.body
       )}
 
       {/* Vision AI Review Modal */}
@@ -606,7 +706,8 @@ export default function KnowledgeBasePage() {
                 <label className="font-bold text-slate-700">Price (USD)</label>
                 <Input 
                   type="number" 
-                  value={draftProduct.price || 18.00} 
+                  value={draftProduct.price ?? ''}
+                  min="0.01" step="0.01"
                   onChange={(e) => setDraftProduct({...draftProduct, price: parseFloat(e.target.value)})}
                   className="text-xs font-bold"
                 />
@@ -615,13 +716,18 @@ export default function KnowledgeBasePage() {
                 <label className="font-bold text-amber-700">Min Bargain Floor (USD)</label>
                 <Input 
                   type="number" 
-                  value={draftProduct.min_negotiation_price || 15.00} 
+                  value={draftProduct.min_negotiation_price ?? ''}
+                  min="0.01" step="0.01" placeholder="Defaults to retail price"
                   onChange={(e) => setDraftProduct({...draftProduct, min_negotiation_price: parseFloat(e.target.value)})}
                   className="text-xs text-amber-800 font-bold bg-amber-50"
                 />
               </div>
             </div>
 
+            <label className="block space-y-1 font-bold text-slate-700">Available stock
+              <Input aria-label="Draft available stock" type="number" min="0" step="1" value={draftProduct.stock ?? ''} onChange={e => setDraftProduct({ ...draftProduct, stock: Number(e.target.value) })}/>
+            </label>
+            <p className="text-slate-500 leading-relaxed">The image does not establish price, stock, materials or guarantees. Confirm all draft details before saving.</p>
             <div className="space-y-1">
               <label className="font-bold text-slate-700">Description</label>
               <Input 

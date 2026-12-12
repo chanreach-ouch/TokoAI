@@ -1,0 +1,172 @@
+{
+  "batch": 8,
+  "date": "2026-11-20",
+  "status": "PARTIAL",
+  "counts": {
+    "PASS": 16,
+    "FAIL": 0,
+    "BLOCKED": 1,
+    "NOT_TESTED": 0
+  },
+  "interpretation": "PASS is limited to actual local deterministic/mocked/synthetic scope described for each criterion. It does not assert generalized Khmer fluency, live model quality, pilot or production readiness.",
+  "prior_batches": {
+    "6": "PAUSED:13 PASS/14 BLOCKED (unchanged)",
+    "7": "PARTIAL:15 PASS/2 BLOCKED (unchanged)"
+  },
+  "criteria": [
+    {
+      "id": "B8-01",
+      "area": "Khmer script understanding",
+      "status": "PASS",
+      "scope_and_limit": "Original-preserving NFC/Khmer digits/ZWSP and curated script terms; fixed Khmer responses. Native fluency is unverified.",
+      "evidence": [
+        "language-fixtures"
+      ]
+    },
+    {
+      "id": "B8-02",
+      "area": "Romanized Khmer understanding",
+      "status": "PASS",
+      "scope_and_limit": "Curated Romanized shopping expressions/explicit typos; ambiguous man asks clarification. No generalized transliteration claim.",
+      "evidence": [
+        "language-fixtures"
+      ]
+    },
+    {
+      "id": "B8-03",
+      "area": "English and mixed-language handling",
+      "status": "PASS",
+      "scope_and_limit": "English/mixed fixtures and explicit language preference; script compliance is not naturalness.",
+      "evidence": [
+        "language-fixtures"
+      ]
+    },
+    {
+      "id": "B8-04",
+      "area": "Product retrieval quality",
+      "status": "PASS",
+      "scope_and_limit": "Real tenant-first PostgreSQL lexical/attribute results:43 retrieval cases; independent frozen baseline reproduced. No live vector quality.",
+      "evidence": [
+        "quality-evaluation"
+      ]
+    },
+    {
+      "id": "B8-05",
+      "area": "Tenant isolation",
+      "status": "PASS",
+      "scope_and_limit": "Cross-shop/channel/buyer retrieval/context/status and existing auth/tenant tests; zero fixture leaks.",
+      "evidence": [
+        "backend-linux"
+      ]
+    },
+    {
+      "id": "B8-06",
+      "area": "Product/variant correctness",
+      "status": "PASS",
+      "scope_and_limit": "Exact SKU, duplicate ambiguity, current variants/stock/budget and separately labeled alternatives; trusted checkout revalidates.",
+      "evidence": [
+        "backend-linux"
+      ]
+    },
+    {
+      "id": "B8-07",
+      "area": "Multi-turn context",
+      "status": "PASS",
+      "scope_and_limit": "Chronological bounded source messages, exclusions/deletion and conservative exact reference; extractive summaries not transaction authority.",
+      "evidence": [
+        "backend-linux"
+      ]
+    },
+    {
+      "id": "B8-08",
+      "area": "Sales conversation workflows",
+      "status": "PASS",
+      "scope_and_limit": "Local discovery/comparison/detail collection/review confirmation/status/handoff; one trusted checkout and no second model rewrite. Unknown policies/specs defer.",
+      "evidence": [
+        "backend-linux"
+      ]
+    },
+    {
+      "id": "B8-09",
+      "area": "Grounded generation",
+      "status": "PASS",
+      "scope_and_limit": "Independent limited fixture card/claim oracle and adversarial fake SDK; free-form model prose discarded. Live grounding remains untested.",
+      "evidence": [
+        "quality-evaluation"
+      ]
+    },
+    {
+      "id": "B8-10",
+      "area": "Prompt-injection resistance",
+      "status": "PASS",
+      "scope_and_limit": "Descriptions excluded, low-trust persona/policy JSON, malformed/foreign structured plans rejected; no universal injection immunity claim.",
+      "evidence": [
+        "backend-linux"
+      ]
+    },
+    {
+      "id": "B8-11",
+      "area": "Trusted tool actions",
+      "status": "PASS",
+      "scope_and_limit": "Source offer amounts and checkout selectors/quantity/details, strict argument parsing, existing policy/idempotency/financial guards.",
+      "evidence": [
+        "backend-linux-final-delta"
+      ]
+    },
+    {
+      "id": "B8-12",
+      "area": "Human handoff",
+      "status": "PASS",
+      "scope_and_limit": "Explicit and bulk human handoff precede paid calls; existing race/takeover guards remain tested.",
+      "evidence": [
+        "backend-linux"
+      ]
+    },
+    {
+      "id": "B8-13",
+      "area": "Merchant AI configuration",
+      "status": "PASS",
+      "scope_and_limit": "Current-owner version-fenced persisted preferences, atomic quota tests and saved UI controls; failure does not assert save success.",
+      "evidence": [
+        "frontend-browser"
+      ]
+    },
+    {
+      "id": "B8-14",
+      "area": "Model efficiency and cost controls",
+      "status": "PASS",
+      "scope_and_limit": "Async reachable merchant SDK paths, single bounded generation, explicit tools, timeouts/errors/preview/no-call gates. Work quota is not actual billing; live cost unmeasured.",
+      "evidence": [
+        "backend-linux-final-delta"
+      ]
+    },
+    {
+      "id": "B8-15",
+      "area": "Automated regression coverage",
+      "status": "PASS",
+      "scope_and_limit": "360 unique Linux/289 Windows final selected backend cases;31 frontend/13 browser and type/lint/build; overlap not additive, hosted/full production gates not claimed.",
+      "evidence": [
+        "backend-linux"
+      ]
+    },
+    {
+      "id": "B8-16",
+      "area": "Reproducible quality evaluation",
+      "status": "PASS",
+      "scope_and_limit": "67 exact versioned fixtures, seed/SHA/source versions, original baseline before edits and AST/per-case reproduction; offline tool probes7/7.",
+      "evidence": [
+        "quality-evaluation"
+      ]
+    },
+    {
+      "id": "B8-17",
+      "area": "Live-model evaluation, if approved and available",
+      "status": "BLOCKED",
+      "scope_and_limit": "BLOCKED: explicit live Gemini approval was not supplied. No live request made; quality/tokens/cost/availability/native-speaker review unverified.",
+      "evidence": [
+        "live-model"
+      ]
+    }
+  ],
+  "batch9_started": false
+}

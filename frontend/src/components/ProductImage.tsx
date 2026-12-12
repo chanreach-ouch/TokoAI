@@ -23,5 +23,5 @@ export default function ProductImage({ src, alt, className }: { src: string; alt
     return <span role="img" aria-label={`${alt}: image unavailable`} className={className} />;
   }
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={url} alt={alt} className={className} referrerPolicy="no-referrer" onError={() => setFailed({ source: src, token })} />;
+  return <img src={url} alt={alt} className={className} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed({ source: src, token })} />;
 }

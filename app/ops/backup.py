@@ -38,11 +38,19 @@ def pg_environment(dsn):
     allowed = {"sslmode", "ssl", "sslrootcert", "sslcert", "sslkey"}
     if set(url.query) - allowed:
         raise ValueError("Unsupported or ambiguous PostgreSQL connection option")
-    if "sslmode" in url.query and "ssl" in url.query and url.query["sslmode"] != url.query["ssl"]:
+    if (
+        "sslmode" in url.query
+        and "ssl" in url.query
+        and url.query["sslmode"] != url.query["ssl"]
+    ):
         raise ValueError("Conflicting PostgreSQL TLS modes")
     # Inherited libpq service/passfile/TLS settings must not select a different
     # target or silently reuse a prior environment's connection configuration.
-    env = {key: value for key, value in os.environ.items() if not key.upper().startswith("PG")}
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if not key.upper().startswith("PG")
+    }
     env.update(
         PGHOST=url.host,
         PGPORT=str(url.port or 5432),
@@ -90,7 +98,7 @@ async def run_tool(name, args, dsn, output=None, timeout=3600):
     )
     try:
         async with asyncio.timeout(timeout):
-            _, _ = await child.communicate()
+            captured, _ = await child.communicate()
     except BaseException:
         if child.returncode is None:
             child.kill()
@@ -100,6 +108,19 @@ async def run_tool(name, args, dsn, output=None, timeout=3600):
         raise RuntimeError(
             f"{name} failed; inspect the private backup environment (exit {child.returncode})"
         )
+    return captured
+
+
+def disposable_restore_list(listing):
+    """A new database already owns public; retain every table/data/ledger entry."""
+    if not isinstance(listing, bytes) or len(listing) > 8 * 1024 * 1024:
+        raise ValueError("Invalid or oversized archive inventory")
+    lines = listing.decode("utf-8").splitlines(keepends=True)
+    return "".join(
+        line
+        for line in lines
+        if not re.match(r"^\d+;\s+\d+\s+\d+\s+SCHEMA\s+-\s+public(?:\s|$)", line)
+    ).encode("utf-8")
 
 
 async def backup(dsn, destination, schemas=()):
@@ -110,7 +131,9 @@ async def backup(dsn, destination, schemas=()):
     destination.parent.mkdir(parents=True, exist_ok=True)
     manifest_path = destination.with_suffix(destination.suffix + ".json")
     if manifest_path.exists() or manifest_path.is_symlink():
-        raise FileExistsError("Backup manifest already exists; choose a new destination")
+        raise FileExistsError(
+            "Backup manifest already exists; choose a new destination"
+        )
     args = ["--format=custom", "--no-owner", "--no-acl"]
     for schema in schemas:
         args.extend(["--schema", schema])
@@ -152,7 +175,13 @@ async def restore_disposable(dsn, source):
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
     if manifest.get("sha256") != digest or manifest.get("file") != source.name:
         raise ValueError("Backup manifest or checksum does not match")
+    listing = await run_tool("pg_restore", ["--list", str(source.resolve())], dsn)
+    restore_list = disposable_restore_list(listing)
     target = "tokoai_restore_test_" + uuid.uuid4().hex
+    list_path = source.parent / (target + ".restore-list")
+    fd = os.open(list_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    with os.fdopen(fd, "wb") as output:
+        output.write(restore_list)
     connection = await asyncpg.connect(
         str(url.set(drivername="postgresql").render_as_string(hide_password=False))
     )
@@ -172,6 +201,8 @@ async def restore_disposable(dsn, source):
             "--exit-on-error",
             "--no-owner",
             "--no-acl",
+            "--use-list",
+            str(list_path.resolve()),
             "--dbname",
             target,
             str(source.resolve()),

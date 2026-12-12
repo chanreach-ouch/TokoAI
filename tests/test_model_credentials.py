@@ -41,4 +41,4 @@ def test_explicit_key_preserves_native_sdk_configuration(monkeypatch):
     constructor = Mock(return_value=client)
     monkeypatch.setattr(genai, "Client", constructor)
     assert load_rag().client is client
-    constructor.assert_called_once_with(api_key=key, http_options={"api_version": "v1beta"})
+    constructor.assert_called_once_with(api_key=key, http_options={"api_version": "v1beta", "timeout": 12000, "retry_options": {"attempts": 1}})

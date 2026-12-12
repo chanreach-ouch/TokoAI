@@ -15,6 +15,8 @@ if (!appURL || !binary) {
   test('real Chromium UI smoke', { skip: 'Set TOKOAI_BROWSER_URL and TOKOAI_BROWSER_BINARY; start the local frontend first' }, () => {});
 } else {
   const origin = new URL(appURL);
+  const fixtureAPI = new URL(process.env.TOKOAI_BROWSER_API_URL || 'http://localhost:8000/api/v1');
+  assert.ok(fixtureAPI.protocol==='http:' && ['127.0.0.1','localhost'].includes(fixtureAPI.hostname));
   assert.ok(origin.protocol === 'http:' && ['127.0.0.1','localhost'].includes(origin.hostname) && origin.port === '3100');
   const artifacts = path.resolve(process.env.TOKOAI_BROWSER_ARTIFACTS || '../.venv/batch6-browser');
   const token = Buffer.from('{"alg":"HS256"}').toString('base64url') + '.' + Buffer.from(JSON.stringify({
@@ -27,6 +29,9 @@ if (!appURL || !binary) {
     delivery_address:'Fixture Street, Phnom Penh',items:{name:'Fixture tee',sku:'FIXTURE',qty:1,inventory_version:1},created_at:'2026-11-09T12:00:00Z' };
   const messages = [{id:'incoming',role:'user',content:'Fixture buyer inquiry',delivery_status:'received',created_at:'2026-11-09T12:00:00Z'}];
   const requests = [], faults = [], replies = [];
+  let fixtureChannels = [];
+  let fixtureAssigned = null, fixtureUnread = 1;
+  let aiPreferences = {preferred_language:'auto',greeting:'once',recommendation_policy:'relevant',bulk_handoff_quantity:10,business_information:'',shipping_policy_reference:'',payment_policy_reference:''};
   let child, ws, cdp, imageAvailable=true, id=0;
   let merchantMode='commerce', failWrite=false, newShop=false, role='OWNER';
   const integration = () => ({shop_exists:!newShop,shop_id:newShop?null:'fixture-shop',shop_name:'Fixture shop',tiktok_page_id:'saved-page',bakong_merchant_id:'saved-bank',
@@ -38,9 +43,10 @@ if (!appURL || !binary) {
   const pending = new Map();
   const canceled = new Set();
   const loaders = new Map();
+  const requestDocuments = new Map();
   const domReady = new Set();
   const conv = () => ({id:conversation,customer_id:'fixture-buyer',customer_name:'Fixture buyer',channel:'tiktok',updated_at:'2026-11-09T12:00:00Z',
-    is_human_takeover:replies.length>0,last_message:messages.at(-1).content,last_delivery_status:messages.at(-1).delivery_status});
+    unread_count:fixtureUnread,assigned_to:fixtureAssigned,is_human_takeover:replies.length>0,last_message:messages.at(-1).content,last_delivery_status:messages.at(-1).delivery_status});
 
   before(async () => {
     await mkdir(artifacts,{recursive:true});
@@ -65,11 +71,16 @@ if (!appURL || !binary) {
       if(data.id){const p=pending.get(data.id);pending.delete(data.id);if(data.error)p?.reject(new Error(data.error.message));else p?.resolve(data.result);}
       if(data.method==='Network.loadingFailed' && data.params.canceled) canceled.add(data.params.requestId);
       if(data.method==='Page.frameNavigated') loaders.set(data.params.frame.id,data.params.frame.loaderId);
+      if(data.method==='Network.requestWillBeSent') requestDocuments.set(data.params.requestId,{loaderId:data.params.loaderId,frameId:data.params.frameId});
       if(data.method==='Page.lifecycleEvent' && data.params.name==='DOMContentLoaded')domReady.add(data.params.loaderId);
       if(data.method==='Fetch.requestPaused') {
-        const previousLoader=loaders.get(data.params.frameId);
+        // A paused request can arrive after its old document was replaced.
+        // Bind cancellation evidence to that request's actual originating loader.
+        const document=requestDocuments.get(data.params.networkId);
+        const frameId=document?.frameId || data.params.frameId;
+        const previousLoader=document?.loaderId || loaders.get(frameId);
         void intercept(data.params).catch(async error=>{
-          if(!await confirmedCancellation(error,data.params.networkId,canceled,{previousLoader,currentLoader:()=>loaders.get(data.params.frameId)}))faults.push(error.message);
+          if(!await confirmedCancellation(error,data.params.networkId,canceled,{previousLoader,currentLoader:()=>loaders.get(frameId)}))faults.push(error.message);
         });
       }
       if(data.method==='Runtime.exceptionThrown') faults.push(data.params.exceptionDetails.text);
@@ -85,7 +96,7 @@ if (!appURL || !binary) {
   async function intercept({requestId,request}) {
     const url=new URL(request.url);
     assert.ok(!request.url.includes(token),'Access token appeared in a URL');
-    if(url.pathname.startsWith('/api/v1/') && ['127.0.0.1','localhost'].includes(url.hostname) && url.port==='8000') {
+    if(url.pathname.startsWith('/api/v1/') && ['127.0.0.1','localhost'].includes(url.hostname) && url.port===fixtureAPI.port) {
       const pathname=url.pathname.replace(/\/$/,'');
       const headers=Object.fromEntries(Object.entries(request.headers).map(([key,value])=>[key.toLowerCase(),value]));
       if(request.method!=='OPTIONS') {
@@ -105,6 +116,17 @@ if (!appURL || !binary) {
       else if(pathname==='/api/v1/seller/analytics/payments')body={summary:metrics(),data:merchantMode==='populated'?[{order_id:1,amount_usd:11.5,reference:'ACTUAL-COD-REFERENCE',source:'OWNER_ATTESTED_COD',received_at:'2026-11-10T05:00:00Z',ai_assisted:false}]:[]};
       else if(pathname==='/api/v1/seller/analytics/business-intelligence')body={products_forecast:[],pnl_summary:{gross_revenue_usd:0,gross_revenue_khr:0,total_cogs_usd:0,gross_profit_usd:0,gross_margin_pct:null},critical_stockouts_count:0,drop_off_metrics:{cart_abandoned:null,payment_pending:0,bargain_exit:null}};
       else if(pathname==='/api/v1/seller/customers')body=[];
+      else if(pathname==='/api/v1/seller/channels' && request.method==='GET')body={channels:fixtureChannels,can_manage:role==='OWNER',credential_storage_configured:true,platform_webhook_configured:false,staff:[{id:asset,email:'fixture-staff@example.invalid'}]};
+      else if(pathname==='/api/v1/seller/channels' && request.method==='POST'){
+        const command=JSON.parse(request.postData);
+        assert.equal(command.provider,'telegram'); assert.ok(command.credentials.access_token);
+        fixtureChannels=[{id:asset,provider:'telegram',account_id:command.account_id,label:command.label,status:'configured',version:1,identity_verified:false,inbound_enabled:false,delivery_enabled:false,credential_present:true,webhook_mode:'merchant',webhook_path:'/api/v1/webhooks/messaging/'+asset}];
+        body=fixtureChannels[0];status=201;
+      }
+      else if(pathname.endsWith('/verify')){fixtureChannels[0].status='verified';fixtureChannels[0].identity_verified=true;body=fixtureChannels[0];}
+      else if(pathname.endsWith('/disconnect')){fixtureChannels[0].status='disconnected';fixtureChannels[0].identity_verified=false;fixtureChannels[0].credential_present=false;body=fixtureChannels[0];}
+      else if(pathname.endsWith('/assignment')){fixtureAssigned=JSON.parse(request.postData).assigned_to;body={assigned_to:fixtureAssigned,is_human_takeover:true};}
+      else if(pathname.endsWith('/read')){fixtureUnread=0;body={unread_count:0};}
       else if(pathname==='/api/v1/seller/integrations')body=integration();
       else if(pathname==='/api/v1/orders')body={data:merchantMode==='commerce'?[order]:[],total:merchantMode==='commerce'?1:0};
       else if(pathname.endsWith('/fulfillment')) {
@@ -123,7 +145,15 @@ if (!appURL || !binary) {
         await delay(350);
         body={status:'pending',outbox_id:'fixture-outbox',message_id:'saved',delivery_enabled:false,notice:'Reply saved. Live delivery is disabled.'};
       } else if(pathname==='/api/v1/seller/inbox/'+conversation)body={...conv(),messages,automation_turns:[]};
-      else if(pathname==='/api/v1/seller/settings')body={ai_enabled:merchantMode==='commerce',bot_tone:'Friendly',ai_trust_mode:merchantMode==='commerce'?'AUTOPILOT':'CAUTIOUS',ai_token_usage:0,ai_message_limit:50,subscription_tier:'FREE'};
+      else if(pathname==='/api/v1/seller/settings'){
+        if(request.method==='POST')aiPreferences=JSON.parse(request.postData).ai_preferences;
+        body={ai_enabled:merchantMode==='commerce',bot_tone:'Friendly',ai_trust_mode:merchantMode==='commerce'?'AUTOPILOT':'CAUTIOUS',ai_token_usage:0,ai_message_limit:50,subscription_tier:'FREE',ai_preferences:aiPreferences};
+      }
+      else if(pathname==='/api/v1/seller/settings/simulate'){
+        assert.equal(JSON.parse(request.postData).message,'price FIXTURE');
+        body={reply:'Fixture product [FIXTURE]: $10.00 · available: 1',mode:'deterministic_preview',live_model_used:false};
+      }
+      else if(pathname==='/api/v1/products/extract-vision')body={name:'Visible tee draft',price:null,min_negotiation_price:null,description:'Unverified visible draft'};
       else if(pathname==='/api/v1/products')body=merchantMode==='commerce'?[{id:'fixture-product',name:'Fixture product',price:10,stock:1,variants:[],image_url:'/api/v1/products/images/'+asset}]:[];
       else if(pathname==='/api/v1/seller/faqs')body=[];
       else if(pathname.startsWith('/api/v1/products/images/')) {
@@ -228,12 +258,69 @@ if (!appURL || !binary) {
     await wait(`document.body.textContent.includes('Fixture save unavailable')`);
     assert.ok(!await evaluate(`document.body.textContent.includes('Identifiers saved.')`));
     newShop=true;await navigate('/onboarding');await wait(`document.body.textContent.includes('Save shop details')`);
-    await input('Shop name','Actual fixture shop');await input('Real TikTok business page identifier','actual-fixture-page');await click('Save shop details');
+    await input('Shop name','Actual fixture shop');await input('TikTok business page identifier','actual-fixture-page');await click('Save shop details');
     await wait(`document.body.textContent.includes('Fixture save unavailable')`);
     assert.ok(await evaluate(`document.body.textContent.includes('Step 1 of 3')`));
     assert.ok(!await evaluate(`document.body.textContent.includes('Closed sale autonomously')`));
     failWrite=false;newShop=false;
   });
+  test('channel setup clears rejected secrets, verifies identity separately and disconnects locally', {timeout:90000}, async()=>{
+    merchantMode='commerce';role='OWNER';failWrite=false;
+    await navigate('/dashboard/integrations');await wait(`document.body.textContent.includes('Telegram (optional)')`);
+    await evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Configure channel' && b.parentElement.textContent.includes('Telegram')).click()`);
+    await input('Account ID','10001');await input('Bot token','10001:fixture-only-secret');await input('Webhook secret','fixture-secret-of-at-least-32-characters');
+    failWrite=true;await click('Save encrypted configuration');
+    await wait(`document.body.textContent.includes('Change was not confirmed')`);
+    assert.ok(await evaluate(`Array.from(document.querySelectorAll('input[type=password]')).every(i=>i.value==='')`));
+    assert.ok(!await evaluate(`document.body.textContent.includes('Identity verified')`));
+    failWrite=false;await input('Bot token','10001:fixture-only-secret');await input('Webhook secret','fixture-secret-of-at-least-32-characters');
+    await click('Save encrypted configuration');await wait(`document.body.textContent.includes('Saved; identity unverified')`);
+    await click('Manage channel');await click('Verify account identity');
+    await wait(`document.body.textContent.includes('Identity verified; live delivery off')`);
+    assert.ok(!await evaluate(`JSON.stringify(localStorage).includes('fixture-only-secret') || document.body.textContent.includes('fixture-only-secret')`));
+    await click('Manage channel');await click('Disconnect locally');await wait(`document.body.textContent.includes('Disconnected locally')`);
+    await viewport(390,844);await screenshot('batch7-channels-mobile');
+    assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+    await viewport(1440,1000);
+  });
+  test('inbox saves assignment and read state without asserting provider delivery', {timeout:60000}, async()=>{
+    merchantMode='commerce';await navigate('/dashboard/inbox');await wait(`document.querySelector('select[aria-label="Assigned staff"]')!==null`);
+    await evaluate(`(()=>{const el=document.querySelector('select[aria-label="Assigned staff"]');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(el,'${asset}');el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+    await wait(`document.querySelector('select[aria-label="Assigned staff"]').value==='${asset}'`);
+    assert.equal(fixtureAssigned,asset);
+    await click('Mark loaded messages read');await wait(`!document.body.textContent.includes('1 unread')`);assert.equal(fixtureUnread,0);
+    await screenshot('batch7-inbox-assignment');
+  });
+  test('image review leaves unknown prices blank and cannot save an unpriced draft', {timeout:60000}, async()=>{
+    role='OWNER';merchantMode='commerce';failWrite=false;
+    const picture=path.join(artifacts,'synthetic-product.png');
+    await writeFile(picture,Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf0sAAAAASUVORK5CYII=','base64'));
+    await navigate('/dashboard/knowledge-base');await wait("!!document.querySelector('input[type=file]')");
+    const documentNode=await cdp('DOM.getDocument');const inputNode=await cdp('DOM.querySelector',{nodeId:documentNode.root.nodeId,selector:'input[type=file]'});
+    await cdp('DOM.setFileInputFiles',{nodeId:inputNode.nodeId,files:[picture]});
+    await wait("document.body.textContent.includes('Vision AI Extracted Product Draft')");
+    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('input[type=number]')).slice(-3).map(e=>e.value)"),['','','0']);
+    const before=requests.filter(r=>r.pathname==='/api/v1/products' && r.method==='POST').length;
+    await click('Confirm & Index');await wait("document.body.textContent.includes('Enter a product name, positive USD price')");
+    assert.equal(requests.filter(r=>r.pathname==='/api/v1/products' && r.method==='POST').length,before);
+    await screenshot('batch8-unpriced-image-draft');await click('Discard');
+  });
+
+  test('AI preferences persist only after a successful save and preview states its limits', {timeout:90000}, async()=>{
+    merchantMode='commerce';failWrite=false;role='OWNER';
+    await navigate('/dashboard/settings');await wait("!!document.querySelector('[aria-label=\"Response language\"]')");
+    await evaluate(`(()=>{const e=document.querySelector('[aria-label="Response language"]');e.value='en';e.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+    await click('Save settings');await wait("document.body.textContent.includes('AI safeguards and tone saved.')");
+    assert.equal(aiPreferences.preferred_language,'en');
+    await navigate('/dashboard/settings');await wait("document.querySelector('[aria-label=\"Response language\"]')?.value==='en'");
+    failWrite=true;await click('Save settings');await wait("document.body.textContent.includes('Fixture save unavailable')");failWrite=false;
+    await navigate('/dashboard/ai-setup');await wait("document.body.textContent.includes('This deterministic preview uses your catalog without Gemini.') && document.body.textContent.includes('It does not send messages, place orders or confirm payment.')");
+    assert.equal(await evaluate("document.body.textContent.includes('100% Block') || document.body.textContent.includes('Persona Live')"),false);
+    await evaluate(`(()=>{const e=document.querySelector('[aria-label="Preview question"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'price FIXTURE');e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+    await click('Send');await wait("document.body.textContent.includes('Fixture product [FIXTURE]: $10.00')");
+    await viewport(390,844);assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth'),false);await screenshot('batch8-ai-preview-mobile');await viewport(1440,1000);
+  });
+
   test('logout submits CSRF, hides private data and prevents restoration after reload', {timeout:60000}, async()=>{
     role='OWNER';merchantMode='empty';await navigate('/dashboard');await wait(`document.body.textContent.includes('No products recorded')`);
     await evaluate(`document.querySelector('button[title="Log out"]').click()`);

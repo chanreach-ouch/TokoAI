@@ -14,7 +14,7 @@ class User(Base):
             ["customers.id", "customers.shop_id", "customers.platform_source", "customers.platform_id"],
             name="fk_user_customer_identity"),
         CheckConstraint("customer_id IS NULL OR channel IS NOT NULL", name="ck_user_link_channel"),
-        CheckConstraint("channel IS NULL OR channel IN ('tiktok', 'messenger', 'instagram')", name="ck_user_channel"),
+        CheckConstraint("channel IS NULL OR channel IN ('tiktok', 'messenger', 'instagram', 'telegram')", name="ck_user_channel"),
     )
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     shop_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("shops.id"), nullable=False, index=True)

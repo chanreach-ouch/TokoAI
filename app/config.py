@@ -9,7 +9,14 @@ class Settings(BaseSettings):
     FRONTEND_URL: str = "http://localhost:3000"
     SESSION_COOKIE_SECURE: bool = False
     OPS_METRICS_TOKEN: SecretStr | None = None
+    MESSAGING_CREDENTIAL_KEYS: SecretStr | None = None
+    MESSAGING_ACTIVE_KEY: str = ""
+    META_WEBHOOK_APP_SECRET: SecretStr | None = None
+    META_WEBHOOK_VERIFY_TOKEN: SecretStr | None = None
     READINESS_REQUIRE_WORKER: bool = True
+    API_ALLOWED_HOSTS: list[str] = []
+    DATABASE_TLS_CA_FILE: Path | None = None
+    REDIS_TLS_CA_FILE: Path | None = None
     # Authentication fails closed when no secure signing key is configured.
     JWT_SECRET_KEY: SecretStr | None = None
     UPLOAD_ROOT: Path = Path("var/media")
@@ -22,7 +29,7 @@ class Settings(BaseSettings):
     BAKONG_MERCHANT_ID: str = ""
     BAKONG_ACCOUNT_NAME: str = "TOKOAI STORE"
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True,
+    model_config = SettingsConfigDict(env_file=None if os.getenv("APP_ENV") in {"production", "staging"} or os.getenv("TOKOAI_NO_DOTENV") == "1" else ".env", extra="ignore", hide_input_in_errors=True,
         secrets_dir=os.getenv("TOKOAI_SECRETS_DIR") or None)
 
 settings = Settings()

@@ -10,7 +10,7 @@ class Shop(Base):
     __table_args__ = (UniqueConstraint("owner_id", "id", name="uq_shop_owner_binding"),)
     
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    tiktok_page_id: Mapped[str] = mapped_column(String, unique=True, index=True, nullable=False)
+    tiktok_page_id: Mapped[str | None] = mapped_column(String, unique=True, index=True, nullable=True)
     facebook_page_id: Mapped[str | None] = mapped_column(String, index=True, nullable=True)
     
     owner_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("sellers.id"), nullable=True, unique=True)

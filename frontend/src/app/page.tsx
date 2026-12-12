@@ -23,10 +23,10 @@ export default function LandingPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   // Calculation formulas
-  const exchangeRate = 4100; // 1 USD = 4,100 KHR
+  const exchangeRate = 4100; // Illustrative calculator assumption, never a payment FX rate.
   const monthlyOrders = Math.round(dailyDms * 30 * (conversionRate / 100));
   const monthlyRevenueUsd = monthlyOrders * avgOrderValue;
-  const staffCostSavingsUsd = 450; // Average cost of 2 night shift admins in Phnom Penh
+  const staffCostSavingsUsd = 450; // Illustrative scenario input, not a measured saving.
 
   const formatPrice = (usd: number) => {
     if (currency === "KHR") {
@@ -55,67 +55,71 @@ export default function LandingPage() {
       {/* ========================================================= */}
       {/* 1. STICKY CLEAN NAVIGATION HEADER                         */}
       {/* ========================================================= */}
-      <header className="sticky top-0 z-50 bg-[#FAF9F5]/85 backdrop-blur-md border-b border-black/[0.05] transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between">
+      <header className="sticky top-0 z-50 bg-[#FAF9F5]/90 backdrop-blur-md border-b border-black/[0.06] transition-all">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-[4.5rem] py-2.5 flex items-center justify-between gap-3">
           
           {/* Brand Logo with Sunset Warmth */}
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#EA580C] to-[#F97316] flex items-center justify-center text-white shadow-[0_4px_14px_rgba(234,88,12,0.35)] group-hover:scale-105 transition-transform">
-              <Sparkles size={20} className="fill-white/20" />
+          <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#EA580C] to-[#F97316] flex items-center justify-center text-white shadow-[0_4px_14px_rgba(234,88,12,0.35)] group-hover:scale-105 transition-transform shrink-0">
+              <Sparkles size={20} className="fill-white/20" aria-hidden="true" />
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
-                <span className="text-xl font-extrabold tracking-tight text-[#0F172A]">TokoAI</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100/80 text-[#EA580C] border border-orange-200/80">
-                  🇰🇭 Cambodia
+                <span className="text-lg sm:text-xl font-extrabold tracking-tight text-[#0F172A]">TokoAI</span>
+                <span className="hidden sm:inline-flex text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-100/80 text-[#EA580C] border border-orange-200/80">
+                  KH · Cambodia
                 </span>
               </div>
-              <span className="text-[10px] text-slate-500 font-medium tracking-wide">Autonomous TikTok Agent</span>
+              <span className="hidden sm:block text-[11px] text-slate-500 font-medium tracking-wide">Shop assistant preview</span>
             </div>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-8 text-xs font-semibold text-slate-600">
-            <a href="#features" className="hover:text-[#EA580C] transition-colors">
+          <nav aria-label="Primary" className={`hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-600 ${lang === "kh" ? "font-khmer leading-relaxed" : ""}`}>
+            <a href="#features" className="min-h-11 inline-flex items-center px-1 hover:text-[#EA580C] transition-colors">
               {lang === "en" ? "Features" : "លក្ខណៈពិសេស"}
             </a>
-            <a href="#demo" className="hover:text-[#EA580C] transition-colors">
-              {lang === "en" ? "Live AI Demo" : "សាកល្បង AI ផ្ទាល់"}
+            <a href="#demo" className="min-h-11 inline-flex items-center px-1 hover:text-[#EA580C] transition-colors">
+              {lang === "en" ? "Conversation demo" : "គំរូសន្ទនា"}
             </a>
-            <a href="#solutions" className="hover:text-[#EA580C] transition-colors">
+            <a href="#solutions" className="min-h-11 inline-flex items-center px-1 hover:text-[#EA580C] transition-colors">
               {lang === "en" ? "Solutions" : "ដំណោះស្រាយ"}
             </a>
-            <a href="#roi" className="hover:text-[#EA580C] transition-colors">
+            <a href="#roi" className="min-h-11 inline-flex items-center px-1 hover:text-[#EA580C] transition-colors">
               {lang === "en" ? "ROI Calculator" : "គណនាប្រាក់ចំណេញ"}
             </a>
-            <a href="#pricing" className="hover:text-[#EA580C] transition-colors">
+            <a href="#pricing" className="min-h-11 inline-flex items-center px-1 hover:text-[#EA580C] transition-colors">
               {lang === "en" ? "Pricing" : "តម្លៃសេវាកម្ម"}
             </a>
-            <a href="#faqs" className="hover:text-[#EA580C] transition-colors">
+            <a href="#faqs" className="min-h-11 inline-flex items-center px-1 hover:text-[#EA580C] transition-colors">
               {lang === "en" ? "FAQs" : "សំណួរញឹកញាប់"}
             </a>
           </nav>
 
           {/* Right Header Utilities: Language + Auth CTAs */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Language Switcher Pill */}
-            <div className="flex items-center bg-white p-1 rounded-full border border-slate-200/80 shadow-sm">
+            <div className="flex items-center bg-white p-0.5 rounded-full border border-slate-200/90 shadow-sm" role="group" aria-label="Language">
               <button
+                type="button"
+                aria-pressed={lang === "en"}
                 onClick={() => setLang("en")}
-                className={`px-2.5 py-1 text-[11px] font-bold rounded-full transition-all ${
-                  lang === "en" 
-                    ? "bg-[#0F172A] text-white shadow-sm" 
-                    : "text-slate-500 hover:text-slate-900"
+                className={`min-h-11 min-w-[2.75rem] px-3 text-xs font-bold rounded-full transition-colors ${
+                  lang === "en"
+                    ? "bg-[#0F172A] text-white shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 EN
               </button>
               <button
+                type="button"
+                aria-pressed={lang === "kh"}
                 onClick={() => setLang("kh")}
-                className={`px-2.5 py-1 text-[11px] font-bold rounded-full transition-all ${
-                  lang === "kh" 
-                    ? "bg-[#EA580C] text-white shadow-sm font-khmer" 
-                    : "text-slate-500 hover:text-slate-900 font-khmer"
+                className={`min-h-11 px-3 text-xs font-bold rounded-full transition-colors font-khmer ${
+                  lang === "kh"
+                    ? "bg-[#EA580C] text-white shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 ខ្មែរ
@@ -125,22 +129,27 @@ export default function LandingPage() {
             {/* Login Link */}
             <Link
               href="/login"
-              className="hidden sm:inline-flex text-xs font-semibold text-slate-700 hover:text-[#0F172A] px-3 py-2 transition-colors"
+              className={`hidden sm:inline-flex min-h-11 items-center justify-center rounded-full text-xs font-semibold text-slate-700 hover:text-[#0F172A] hover:bg-white/80 px-4 transition-colors ${lang === "kh" ? "font-khmer" : ""}`}
             >
               {lang === "en" ? "Sign In" : "ចូលគណនី"}
             </Link>
 
-            {/* High-Contrast Pill CTA (Active & Skyrocket style) */}
-            <Link href="/register">
-              <button className="h-10 px-5 rounded-full text-xs font-bold text-white bg-[#0F172A] hover:bg-black shadow-[0_4px_14px_rgba(15,23,42,0.18)] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-1.5">
-                <span>{lang === "en" ? "Start Free" : "សាកល្បងឥតគិតថ្លៃ"}</span>
-                <ArrowUpRight size={14} />
-              </button>
+            {/* High-Contrast Pill CTA */}
+            <Link
+              href="/register"
+              className={`inline-flex min-h-11 items-center justify-center gap-1.5 px-4 sm:px-5 rounded-full text-xs font-bold text-white bg-[#0F172A] hover:bg-black shadow-[0_4px_14px_rgba(15,23,42,0.18)] active:scale-[0.99] transition-all whitespace-nowrap ${lang === "kh" ? "font-khmer" : ""}`}
+            >
+              <span>{lang === "en" ? "Start Free" : "សាកល្បងឥតគិតថ្លៃ"}</span>
+              <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
           </div>
         </div>
       </header>
 
+      <aside role="note" className="mx-auto max-w-7xl border-b border-slate-200 px-4 py-4 text-sm leading-relaxed text-slate-700 sm:px-6">
+        <strong>Development preview.</strong> All examples, metrics, prices and ROI calculations below are illustrative. Live messaging, bank verification and carrier booking are disabled. Calculator FX assumes 4,100 KHR/USD; it is not a bank rate.
+        <span className="mt-1 block font-khmer">នេះជាការបង្ហាញសាកល្បង មិនមែនប្រតិបត្តិការពិតទេ។</span>
+      </aside>
       {/* ========================================================= */}
       {/* 2. HERO SECTION WITH CENTERED TYPOGRAPHY (ACTIVE & SKYROCKET) */}
       {/* ========================================================= */}
@@ -155,22 +164,22 @@ export default function LandingPage() {
             <span className="inline-block h-6 w-6 rounded-full ring-2 ring-white bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center">T</span>
           </div>
           <span className="text-xs font-semibold text-slate-700">
-            {lang === "en" ? "Trusted by 2,400+ Cambodian TikTok Shops" : "ទុកចិត្តដោយអ្នកលក់ TikTok ខ្មែរជាង ២,៤០០+ ហាង"}
+            {lang === "en" ? "Synthetic merchant examples" : "គំរូសម្រាប់សាកល្បង"}
           </span>
           <div className="flex items-center text-amber-500 text-xs">
             <Star size={12} className="fill-amber-400 text-amber-400" />
-            <span className="ml-1 font-bold text-slate-900">5.0</span>
+            <span className="ml-1 font-bold text-slate-900">Demo</span>
           </div>
         </div>
 
         {/* Hero Flanking Cards (From Active Reference - Framed on Large Displays) */}
         <div className="hidden 2xl:block absolute -left-8 top-32 z-10 w-64 bg-white/95 backdrop-blur-md p-4 rounded-2xl border border-slate-200/80 shadow-[0_12px_30px_rgba(0,0,0,0.06)] transform -rotate-2 hover:rotate-0 transition-transform text-left">
           <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
-            <span className="font-semibold">Midnight AI Sales</span>
+            <span className="font-semibold">Illustrative sales</span>
             <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">+41.2%</span>
           </div>
           <div className="text-2xl font-black text-[#0F172A] tracking-tight">$18,055.94</div>
-          <div className="text-[10px] text-slate-500 mt-0.5">74,029,350 ៛ automated this month</div>
+          <div className="text-[10px] text-slate-500 mt-0.5">74,029,350 ៛ illustrative amount</div>
           <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
             <span className="text-slate-500">Orders Closed</span>
             <span className="font-bold text-[#EA580C]">252 Orders</span>
@@ -179,7 +188,7 @@ export default function LandingPage() {
 
         <div className="hidden 2xl:block absolute -right-8 top-36 z-10 w-64 bg-white/95 backdrop-blur-md p-4 rounded-2xl border border-slate-200/80 shadow-[0_12px_30px_rgba(0,0,0,0.06)] transform rotate-2 hover:rotate-0 transition-transform text-left">
           <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5">
-            <span className="font-semibold">Active Buyers</span>
+            <span className="font-semibold">Example buyers</span>
             <span className="px-2 py-0.5 rounded-full bg-orange-50 text-[#EA580C] text-[10px] font-bold">TikTok Shop</span>
           </div>
           <div className="text-2xl font-black text-[#0F172A] tracking-tight">150,240+</div>
@@ -200,67 +209,55 @@ export default function LandingPage() {
         </div>
 
         {/* Impactful Centered Headline (Active & Skyrocket style) */}
-        <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-[-0.03em] text-[#0F172A] leading-[1.15] max-w-3xl mx-auto">
-          {lang === "en" ? (
-            <>
-              Close TikTok Orders <br />
-              <span className="text-[#EA580C]">While You Sleep.</span>{" "}
-              With AI Agents.
-            </>
-          ) : (
-            <>
-              បិទការបញ្ជាទិញ TikTok <br />
-              <span className="text-[#EA580C]">ពេលអ្នកគេងលក់</span>{" "}
-              ជាមួយ AI Agent ស្វ័យប្រវត្ត
-            </>
-          )}
+        <h1 className={`text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-[-0.03em] text-[#0F172A] max-w-3xl mx-auto ${lang === "kh" ? "font-khmer leading-relaxed" : "leading-[1.15]"}`}>
+          {lang === "en" ? "A sales assistant for your shop" : "ជំនួយការលក់សម្រាប់ហាងរបស់បង"}
         </h1>
 
         {/* Subtitle */}
-        <p className="mt-6 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-          {lang === "en" 
-            ? "40% of impulse buyers message between 10 PM and 2 AM. TokoAI intercepts incoming TikTok DMs in under 1.2s, converses naturally in spoken Khmer, and generates dynamic Bakong KHQR checkouts instantly."
-            : "៤០% នៃអតិថិជនឆាតទិញនៅចន្លោះម៉ោង ១០ យប់ ដល់ ២ ភ្លឺ។ TokoAI ឆ្លើយតបសារ TikTok ភ្លាមៗក្រោម ១.២ វិនាទី និយាយភាសាខ្មែរយ៉ាងរលូន និងបង្កើត Bakong KHQR ស្វ័យប្រវត្ត។"}
+        <p className={`mt-6 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed ${lang === "kh" ? "font-khmer" : ""}`}>
+          {lang === "en" ? "Explore catalog answers, conversations and checkout workflows in a development preview. Live messaging, bank verification and carrier booking are disabled." : "សាកល្បងចម្លើយអំពីទំនិញ និងការគ្រប់គ្រងហាងជាមួយទិន្នន័យគំរូ។ ការផ្ញើសារពិត ការផ្ទៀងផ្ទាត់ធនាគារ និងការកក់ដឹកជញ្ជូនមិនទាន់បើកទេ។"}
         </p>
 
         {/* Feature Check Pills (From Active reference) */}
-        <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mt-8 text-xs font-semibold text-slate-700">
-          <div className="flex items-center gap-2 bg-white px-3.5 py-1.5 rounded-full border border-slate-200/80 shadow-sm">
-            <CheckCircle2 size={15} className="text-[#EA580C]" />
+        <div className={`flex flex-wrap items-center justify-center gap-3 sm:gap-5 mt-8 text-xs font-semibold text-slate-700 ${lang === "kh" ? "font-khmer leading-relaxed" : ""}`}>
+          <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full border border-slate-200/80 shadow-sm">
+            <CheckCircle2 size={15} className="text-[#EA580C] shrink-0" aria-hidden="true" />
             <span>{lang === "en" ? "Spoken Khmer & Romanized Slang" : "យល់ភាសានិយាយ & អក្សរឡាតាំង"}</span>
           </div>
-          <div className="flex items-center gap-2 bg-white px-3.5 py-1.5 rounded-full border border-slate-200/80 shadow-sm">
-            <CheckCircle2 size={15} className="text-[#EA580C]" />
-            <span>{lang === "en" ? "Dynamic Bakong KHQR Checkout" : "បង្កើត Bakong KHQR ស្វ័យប្រវត្ត"}</span>
+          <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full border border-slate-200/80 shadow-sm">
+            <CheckCircle2 size={15} className="text-[#EA580C] shrink-0" aria-hidden="true" />
+            <span>{lang === "en" ? "KHQR workflow examples" : "គំរូ KHQR"}</span>
           </div>
-          <div className="flex items-center gap-2 bg-white px-3.5 py-1.5 rounded-full border border-slate-200/80 shadow-sm">
-            <CheckCircle2 size={15} className="text-[#EA580C]" />
-            <span>{lang === "en" ? "1-Tap J&T & VET Dispatch" : "ចេញវិក្កយបត្រ J&T & VET ភ្លាមៗ"}</span>
+          <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full border border-slate-200/80 shadow-sm">
+            <CheckCircle2 size={15} className="text-[#EA580C] shrink-0" aria-hidden="true" />
+            <span>{lang === "en" ? "Manual fulfillment workflow" : "ការគ្រប់គ្រងការដឹកជញ្ជូនដោយផ្ទាល់"}</span>
           </div>
         </div>
 
         {/* Action Button Row */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-9">
-          <Link href="/register">
-            <button className="h-13 px-8 rounded-full text-sm font-bold text-white bg-[#0F172A] hover:bg-black shadow-[0_10px_25px_-5px_rgba(15,23,42,0.25)] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2.5">
-              <span>{lang === "en" ? "Deploy AI Agent (Free 50 Chats)" : "ដំណើរការ AI Agent (ឥតគិតថ្លៃ ៥០ សារ)"}</span>
-              <ArrowRight size={16} />
-            </button>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 sm:gap-4 mt-10 max-w-md sm:max-w-none mx-auto">
+          <Link
+            href="/register"
+            className={`inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2.5 px-8 py-3 rounded-full text-sm font-bold text-white bg-[#0F172A] hover:bg-black shadow-[0_10px_25px_-5px_rgba(15,23,42,0.25)] active:scale-[0.99] transition-all ${lang === "kh" ? "font-khmer" : ""}`}
+          >
+            <span>{lang === "en" ? "Create a shop preview" : "បង្កើតហាងសម្រាប់សាកល្បង"}</span>
+            <ArrowRight size={16} aria-hidden="true" />
           </Link>
-          <a href="#demo">
-            <button className="h-13 px-7 rounded-full text-sm font-bold text-slate-800 bg-white hover:bg-slate-50 border border-slate-200/90 shadow-sm transition-all flex items-center gap-2">
-              <Play size={14} className="fill-[#EA580C] text-[#EA580C]" />
-              <span>{lang === "en" ? "Try Live Inference Demo" : "សាកល្បង Demo ផ្ទាល់"}</span>
-            </button>
+          <a
+            href="#demo"
+            className={`inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 px-7 py-3 rounded-full text-sm font-bold text-slate-800 bg-white hover:bg-slate-50 border border-slate-200/90 shadow-sm transition-all ${lang === "kh" ? "font-khmer" : ""}`}
+          >
+            <Play size={15} className="fill-[#EA580C] text-[#EA580C] shrink-0" aria-hidden="true" />
+            <span>{lang === "en" ? "Explore the simulation" : "មើលការបង្ហាញសាកល្បង"}</span>
           </a>
         </div>
 
-        <p className="text-[11px] text-slate-500 mt-4 flex items-center justify-center gap-3">
-          <span>🔒 No Credit Card Required</span>
-          <span>•</span>
-          <span>⚡ Sub-100ms Webhook SLA</span>
-          <span>•</span>
-          <span>🛡️ HMAC-SHA256 Authenticated</span>
+        <p className="text-xs text-slate-500 mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+          <span>No credit card required</span>
+          <span aria-hidden="true">•</span>
+          <span>Timing not certified</span>
+          <span aria-hidden="true">•</span>
+          <span>HMAC-SHA256 authenticated webhooks</span>
         </p>
       </section>
 
@@ -286,30 +283,34 @@ export default function LandingPage() {
                     AI Agent Active (24/7)
                   </span>
                 </div>
-                <span className="text-xs text-slate-500">Phnom Penh Midnight Shift • Webhook SLA: 88ms</span>
+                <span className="text-xs text-slate-500">Phnom Penh Midnight Shift • Synthetic timing example</span>
               </div>
             </div>
 
             {/* Human Takeover Emergency Switch */}
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
+                type="button"
+                aria-pressed={isHumanTakeover}
                 onClick={() => setIsHumanTakeover(!isHumanTakeover)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 ${
-                  isHumanTakeover 
-                    ? "bg-rose-500 text-white shadow-sm" 
-                    : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                className={`min-h-11 px-4 rounded-full text-xs font-bold transition-colors inline-flex items-center gap-2 ${
+                  isHumanTakeover
+                    ? "bg-rose-600 text-white shadow-sm"
+                    : "bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200"
                 }`}
               >
-                <UserCheck size={14} />
+                <UserCheck size={15} aria-hidden="true" />
                 <span>{isHumanTakeover ? "AI Paused (Human Takeover)" : "Pause AI & Take Over"}</span>
               </button>
               
-              <button 
+              <button
+                type="button"
                 onClick={() => setSimPaid(false)}
-                className="h-8 w-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-colors"
-                title="Reset Simulation"
+                className="min-h-11 min-w-11 rounded-xl border border-slate-200 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+                title="Reset simulation"
+                aria-label="Reset simulation"
               >
-                <RotateCcw size={14} />
+                <RotateCcw size={16} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -318,42 +319,48 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             
             {/* Left 7 Columns: Live TikTok Inbound Message & RAG Pipeline */}
-            <div className="lg:col-span-7 bg-[#FAF9F6] rounded-2xl border border-slate-200/80 p-5 space-y-4">
+            <div className="lg:col-span-7 bg-[#FAF9F6] rounded-2xl border border-slate-200/80 p-4 sm:p-5 space-y-4">
               
               {/* Interactive Scenario Tabs */}
-              <div className="flex items-center gap-2 pb-3 border-b border-slate-200/60 overflow-x-auto text-xs font-bold">
+              <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-slate-200/60 text-xs font-bold" role="group" aria-label="Simulation scenarios">
                 <button
+                  type="button"
+                  aria-pressed={activeScenario === "midnight"}
                   onClick={() => { setActiveScenario("midnight"); setSimPaid(false); }}
-                  className={`px-3 py-1.5 rounded-full transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                  className={`min-h-11 px-4 rounded-full transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
                     activeScenario === "midnight"
                       ? "bg-[#EA580C] text-white shadow-sm"
-                      : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80"
+                      : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/90"
                   }`}
                 >
-                  <Clock size={13} />
+                  <Clock size={14} aria-hidden="true" />
                   <span>1:15 AM In-Stock</span>
                 </button>
 
                 <button
+                  type="button"
+                  aria-pressed={activeScenario === "khmeringlish"}
                   onClick={() => { setActiveScenario("khmeringlish"); setSimPaid(false); }}
-                  className={`px-3 py-1.5 rounded-full transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                  className={`min-h-11 px-4 rounded-full transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
                     activeScenario === "khmeringlish"
                       ? "bg-[#EA580C] text-white shadow-sm"
-                      : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80"
+                      : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/90"
                   }`}
                 >
-                  <span>🔤 Khmeringlish</span>
+                  <span>Khmeringlish</span>
                 </button>
 
                 <button
+                  type="button"
+                  aria-pressed={activeScenario === "khqr"}
                   onClick={() => { setActiveScenario("khqr"); setSimPaid(false); }}
-                  className={`px-3 py-1.5 rounded-full transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                  className={`min-h-11 px-4 rounded-full transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
                     activeScenario === "khqr"
                       ? "bg-[#EA580C] text-white shadow-sm"
-                      : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80"
+                      : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/90"
                   }`}
                 >
-                  <QrCode size={13} />
+                  <QrCode size={14} aria-hidden="true" />
                   <span>Bakong KHQR</span>
                 </button>
               </div>
@@ -363,12 +370,12 @@ export default function LandingPage() {
                 
                 {/* 1. Inbound Customer Turn */}
                 <div className="flex justify-end">
-                  <div className="max-w-[85%] bg-white rounded-2xl rounded-tr-xs border border-slate-200/80 p-3.5 shadow-sm">
-                    <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                  <div className="max-w-[88%] bg-white rounded-2xl rounded-tr-sm border border-slate-200/80 p-3.5 shadow-sm">
+                    <div className="flex items-center justify-between gap-3 text-[11px] text-slate-500 mb-1">
                       <span className="font-bold text-[#EA580C]">@vicheka_99</span>
                       <span>1:15 AM</span>
                     </div>
-                    <p className="text-xs font-medium text-slate-800">
+                    <p className="text-xs sm:text-sm font-medium text-slate-800 font-khmer leading-relaxed">
                       {activeScenario === "midnight" && "អាវយឺត Oversized Black នេះមានស្តុកអត់បង? ចង់ទិញមួយ!"}
                       {activeScenario === "khmeringlish" && "B Kz castor hx ng pro khos knea mx? mean stock ot?"}
                       {activeScenario === "khqr" && "យក ១ បង! ផ្ញើមកផ្ទះលេខ 12 ផ្លូវ 2004 ភ្នំពេញ លេខខ្ញុំ 012 884 921"}
@@ -378,10 +385,10 @@ export default function LandingPage() {
 
                 {/* 2. RAG Context Telemetry Pill */}
                 <div className="flex items-center justify-center">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 border border-orange-200/70 text-[10px] font-semibold text-[#EA580C]">
-                    <Sparkles size={11} />
-                    <span>
-                      {activeScenario === "midnight" && "Queried PostgreSQL pgvector: SKU-TEE-BLK (Stock: 14)"}
+                  <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-orange-50 border border-orange-200/70 text-[11px] font-semibold text-[#EA580C] text-center">
+                    <Sparkles size={12} className="shrink-0" aria-hidden="true" />
+                    <span className="font-khmer leading-relaxed">
+                      {activeScenario === "midnight" && "Simulated catalog lookup: SKU-TEE-BLK (Stock: 14)"}
                       {activeScenario === "khmeringlish" && "Decoded Romanized Khmer: 'ខោខូវប៊យ' -> SKU-JEANS-01 (Stock: 8)"}
                       {activeScenario === "khqr" && "Generated Bakong KHQR payload + EMVCo CRC-16 Checksum"}
                     </span>
@@ -390,7 +397,7 @@ export default function LandingPage() {
 
                 {/* 3. TokoAI Outbound Agent Reply */}
                 <div className="flex justify-start">
-                  <div className="max-w-[90%] bg-white rounded-2xl rounded-tl-xs border border-slate-200/90 p-4 shadow-sm space-y-3">
+                  <div className="max-w-[92%] bg-white rounded-2xl rounded-tl-sm border border-slate-200/90 p-4 shadow-sm space-y-3">
                     <div className="flex items-center justify-between text-[11px] text-slate-500">
                       <span className="font-bold text-slate-900 flex items-center gap-1.5">
                         <span className="h-2 w-2 rounded-full bg-[#EA580C]" />
@@ -450,15 +457,16 @@ export default function LandingPage() {
 
                             {!simPaid ? (
                               <button
+                                type="button"
                                 onClick={() => setSimPaid(true)}
-                                className="mt-2 px-3 py-1.5 rounded-full text-[11px] font-bold text-white bg-gradient-to-r from-[#EA580C] to-amber-500 hover:opacity-95 shadow-sm transition-all flex items-center gap-1.5"
+                                className="mt-2.5 min-h-11 px-4 rounded-full text-xs font-bold text-white bg-gradient-to-r from-[#EA580C] to-amber-500 hover:opacity-95 shadow-sm transition-all inline-flex items-center gap-2"
                               >
-                                <Zap size={12} />
+                                <Zap size={14} aria-hidden="true" />
                                 <span>Simulate ABA Mobile Payment Scan</span>
                               </button>
                             ) : (
-                              <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200">
-                                <CheckCheck size={13} />
+                              <div className="mt-2.5 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
+                                <CheckCheck size={14} aria-hidden="true" />
                                 <span>Paid via ABA! Waybill JNT-KH-9921 Generated</span>
                               </div>
                             )}
@@ -529,7 +537,7 @@ export default function LandingPage() {
               {/* Widget 2: Recent Live Stream Orders Dispatched */}
               <div className="bg-[#FAF9F6] rounded-2xl border border-slate-200/80 p-5 space-y-3">
                 <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
-                  <span>Recent Live Orders</span>
+                  <span>Example orders</span>
                   <span className="text-slate-400 text-[10px]">Real-Time Sync</span>
                 </div>
 
@@ -594,16 +602,16 @@ export default function LandingPage() {
         {/* Social Proof Strip Below Showcase (From Active & Skyrocket) */}
         <div className="mt-12 text-center">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-6">
-            {lang === "en" ? "Trusted by 2,500+ businesses globally & top Cambodian sellers" : "ជឿទុកចិត្តដោយអាជីវកម្មជាង ២,៥០០+ និងអ្នកលក់កំពូលៗនៅកម្ពុជា"}
+            {lang === "en" ? "Illustrative business examples" : "គំរូសម្រាប់សាកល្បង"}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-8 sm:gap-14 opacity-60 grayscale hover:grayscale-0 transition-all text-xs font-extrabold text-slate-600">
             <span className="flex items-center gap-1.5"><Store size={15} /> Phnom Penh Streetwear</span>
             <span className="flex items-center gap-1.5"><Sparkles size={15} /> K-Beauty Siem Reap</span>
             <span className="flex items-center gap-1.5"><ShoppingBag size={15} /> AudioTech Cambodia</span>
-            <span className="flex items-center gap-1.5"><Truck size={15} /> J&T Express Certified</span>
+            <span className="flex items-center gap-1.5"><Truck size={15} /> Carrier booking disabled</span>
             <span className="flex items-center gap-1.5"><Truck size={15} /> Virak Buntham VET</span>
-            <span className="flex items-center gap-1.5"><QrCode size={15} /> Bakong KHQR Approved</span>
+            <span className="flex items-center gap-1.5"><QrCode size={15} /> Bank verification disabled</span>
           </div>
         </div>
 
@@ -640,12 +648,11 @@ export default function LandingPage() {
               </div>
               <div>
                 <h3 className="text-lg font-bold text-[#0F172A]">
-                  {lang === "en" ? "Real Time Live Analytics" : "ទិន្នន័យជាក់ស្តែងពេល Live"}
+                  {lang === "en" ? "Merchant reporting" : "របាយការណ៍ហាង"}
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
                   {lang === "en" 
-                    ? "Monitor sales performance and conversion velocity with instant insights during live streams."
-                    : "តាមដានល្បឿនបិទការលក់ និងចំនួនអ្នកឆាតទិញភ្លាមៗពេលកំពុង Live។"}
+                    ? "Review recorded shop activity. The figures shown here are illustrative." : "ពិនិត្យទិន្នន័យដែលបានរក្សាទុកក្នុងហាង។ តួលេខនៅទីនេះជាឧទាហរណ៍។"}
                 </p>
               </div>
             </div>
@@ -672,24 +679,23 @@ export default function LandingPage() {
               </div>
               <div>
                 <h3 className="text-lg font-bold text-[#0F172A]">
-                  {lang === "en" ? "Native Spoken Khmer" : "ភាសានិយាយ & អក្សរឡាតាំង"}
+                  {lang === "en" ? "Khmer conversation preview" : "សាកល្បងការសន្ទនាភាសាខ្មែរ"}
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
                   {lang === "en"
-                    ? "Effortlessly deciphers Romanized phonetic slang (Khmeringlish) like 'man stock ot' without rigid formal phrasing."
-                    : "យល់ភាសាខ្មែរសរសេរជាឡាតាំង និងភាសានិយាយទូទៅរបស់អតិថិជនបាន ១០០%។"}
+                    ? "Test Khmer and Romanized Khmer catalog questions. Broader language quality still needs independent merchant review." : "សាកល្បងសំណួរអំពីទំនិញជាភាសាខ្មែរ និងខ្មែរឡាតាំង។ គុណភាពភាសានៅត្រូវការពិនិត្យបន្ថែម។"}
                 </p>
               </div>
             </div>
 
             {/* Embedded Mini UI Preview */}
             <div className="mt-6 p-3.5 bg-[#FAF9F5] rounded-2xl border border-slate-200/70 space-y-2 text-xs">
-              <div className="p-2 bg-rose-50 border border-rose-100 rounded-lg text-rose-700 text-[11px]">
-                <span className="font-bold block">❌ Generic Bot:</span>
+              <div className="p-2.5 bg-rose-50 border border-rose-100 rounded-lg text-rose-700 text-xs font-khmer leading-relaxed">
+                <span className="font-bold font-sans block mb-0.5">Illustrative unclear reply:</span>
                 &quot;សូមអភ័យទោស ខ្ញុំមិនយល់ពីសំណើ...&quot;
               </div>
-              <div className="p-2 bg-emerald-50 border border-emerald-100 rounded-lg text-emerald-800 text-[11px]">
-                <span className="font-bold block">✅ TokoAI Spoken Khmer:</span>
+              <div className="p-2.5 bg-emerald-50 border border-emerald-100 rounded-lg text-emerald-800 text-xs font-khmer leading-relaxed">
+                <span className="font-bold font-sans block mb-0.5">Example catalog reply:</span>
                 &quot;បាទបង! នៅសល់ 8 អាវចុងក្រោយក្នុងស្តុក...&quot;
               </div>
             </div>
@@ -744,22 +750,21 @@ export default function LandingPage() {
                 <QrCode size={20} />
               </div>
               <h3 className="text-xl font-bold text-[#0F172A]">
-                {lang === "en" ? "Dynamic Bakong KHQR Settlement" : "ទូទាត់ប្រាក់ភ្លាមៗតាម Bakong KHQR"}
+                {lang === "en" ? "KHQR payment workflow" : "ការគ្រប់គ្រងការទូទាត់ KHQR"}
               </h3>
               <p className="text-xs sm:text-sm text-slate-500">
                 {lang === "en"
-                  ? "Zero copy-pasting static account numbers. Zero manual screenshot confirmation. TokoAI generates an exact EMVCo payment QR and reconciles settlements automatically."
-                  : "លែងបាច់ផ្ញើលេខគណនី និងពិនិត្យ Screenshot ផ្ទេរប្រាក់ដោយដៃ។ ប្រព័ន្ធចេញ KHQR មានតម្លៃប្រាក់ជាក់លាក់ និងផ្ទៀងផ្ទាត់ស្វ័យប្រវត្ត។"}
+                  ? "Prepare order-specific KHQR data. Live bank verification is disabled; screenshots do not prove payment." : "រៀបចំទិន្នន័យ KHQR សម្រាប់ការបញ្ជាទិញ។ ការផ្ទៀងផ្ទាត់ធនាគារពិតមិនទាន់បើកទេ។ រូបថតមិនមែនជាភស្តុតាងបញ្ជាក់ការទូទាត់ទេ។"}
               </p>
             </div>
 
             <div className="mt-6 p-4 bg-[#FAF9F5] rounded-2xl border border-slate-200/70 flex items-center justify-between">
               <div className="space-y-1">
-                <div className="text-xs font-bold text-slate-900">Bakong Bank Reconciliation</div>
-                <div className="text-[11px] text-slate-500">Supported: ABA Mobile, Acleda, Wing, Canadia</div>
+                <div className="text-xs font-bold text-slate-900">Order-specific KHQR data</div>
+                <div className="text-[11px] text-slate-500">Bank acceptance requires separate verification</div>
               </div>
               <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200/80">
-                100% Zero Fee
+                Verification disabled
               </span>
             </div>
           </div>
@@ -771,22 +776,21 @@ export default function LandingPage() {
                 <Truck size={20} />
               </div>
               <h3 className="text-xl font-bold text-[#0F172A]">
-                {lang === "en" ? "1-Tap Cambodian Waybill Dispatch" : "ចេញវិក្កយបត្រដឹកជញ្ជូន ១ ចុច"}
+                {lang === "en" ? "Manual fulfillment workflow" : "ការគ្រប់គ្រងការដឹកជញ្ជូនដោយដៃ"}
               </h3>
               <p className="text-xs sm:text-sm text-slate-500">
                 {lang === "en"
-                  ? "Parses local phone numbers (012, 015, 098) and informal landmark delivery addresses. Automatically generates waybills for J&T Express and Virak Buntham VET."
-                  : "ស្រង់លេខទូរស័ព្ទខ្មែរ និងទីតាំងសម្គាល់ដឹកជញ្ជូនដោយស្វ័យប្រវត្ត រួមទាំងបង្កើតលេខកូដដឹកជញ្ជូន J&T Express និង វីរៈប៊ុនថាំ ភ្លាមៗ។"}
+                  ? "Record manual parcel handover and delivery outcomes. Carrier booking and waybill network calls remain disabled." : "កត់ត្រាការប្រគល់ទំនិញ និងលទ្ធផលដឹកជញ្ជូនដោយដៃ។ ការកក់ជាមួយក្រុមហ៊ុនដឹកជញ្ជូនមិនទាន់បើកទេ។"}
               </p>
             </div>
 
             <div className="mt-6 p-4 bg-[#FAF9F5] rounded-2xl border border-slate-200/70 flex items-center justify-between">
               <div className="space-y-1">
-                <div className="text-xs font-bold text-slate-900">Supported Carriers</div>
-                <div className="text-[11px] text-slate-500">Phnom Penh & 24 Provinces Nationwide</div>
+                <div className="text-xs font-bold text-slate-900">Manual parcel records</div>
+                <div className="text-[11px] text-slate-500">No live carrier booking</div>
               </div>
               <span className="px-3 py-1 rounded-full bg-orange-50 text-[#EA580C] text-xs font-bold border border-orange-200/80">
-                J&T + Virak Buntham
+                Carrier calls disabled
               </span>
             </div>
           </div>
@@ -825,26 +829,25 @@ export default function LandingPage() {
 
             <p className="text-sm text-slate-600 leading-relaxed">
               {lang === "en"
-                ? "Unlock operational excellence and retail innovation with TokoAI's autonomous tools. Never leave money on the table when your midnight live stream viewers are eager to buy."
-                : "កាត់បន្ថយការបាត់បង់ការលក់ពេលយប់ជ្រៅ និងបង្កើនប្រាក់ចំណេញដោយមិនចាំបាច់ជួលបុគ្គលិកវេនយប់ច្រើននាក់។"}
+                ? "Review products, conversations, orders and recorded payments in one shop workspace. Live integrations remain disabled." : "គ្រប់គ្រងទំនិញ ការសន្ទនា ការបញ្ជាទិញ និងទិន្នន័យទូទាត់ក្នុងហាងតែមួយ។ មុខងារភ្ជាប់ពិតមិនទាន់បើកទេ។"}
             </p>
 
             {/* Pill Tags (From Active Reference) */}
             <div className="flex flex-wrap gap-2 pt-2">
               <span className="px-3 py-1 rounded-full bg-white border border-slate-200/80 text-xs font-semibold text-slate-700 shadow-sm">
-                Robust Security
+                Role-based access
               </span>
               <span className="px-3 py-1 rounded-full bg-white border border-slate-200/80 text-xs font-semibold text-slate-700 shadow-sm">
                 Customizable
               </span>
               <span className="px-3 py-1 rounded-full bg-white border border-slate-200/80 text-xs font-semibold text-slate-700 shadow-sm">
-                Bakong Certified
+                KHQR preparation
               </span>
               <span className="px-3 py-1 rounded-full bg-white border border-slate-200/80 text-xs font-semibold text-slate-700 shadow-sm">
-                Automated Efficiency
+                Manual fulfillment
               </span>
               <span className="px-3 py-1 rounded-full bg-white border border-slate-200/80 text-xs font-semibold text-slate-700 shadow-sm">
-                Zero Human Lag
+                Human takeover
               </span>
             </div>
           </div>
@@ -858,12 +861,11 @@ export default function LandingPage() {
               </div>
               <div className="space-y-1">
                 <h4 className="text-sm font-bold text-[#0F172A]">
-                  {lang === "en" ? "Native Spoken Tone & Persona" : "ទឹកដមសំឡេងលក់ដូររួសរាយ"}
+                  {lang === "en" ? "Saved assistant style" : "របៀបនិយាយរបស់ជំនួយការ"}
                 </h4>
                 <p className="text-xs text-slate-500 leading-relaxed">
                   {lang === "en"
-                    ? "Trained on real Cambodian retail conversations. Sounds like a warm, knowledgeable Phnom Penh sales admin rather than a robotic translation."
-                    : "បណ្តុះបណ្តាលលើការសន្ទនាលក់ដូរពិតៗនៅកម្ពុជា និយាយផ្អែមល្ហែម រួសរាយ និងបិទការលក់បានលឿន។"}
+                    ? "Configure the saved assistant style and test grounded replies. No retail-training or native-fluency claim is made." : "កំណត់របៀបនិយាយ និងសាកល្បងចម្លើយផ្អែកលើទិន្នន័យហាង។ គុណភាពភាសានៅត្រូវការពិនិត្យបន្ថែម។"}
                 </p>
               </div>
             </div>
@@ -874,12 +876,10 @@ export default function LandingPage() {
               </div>
               <div className="space-y-1">
                 <h4 className="text-sm font-bold text-[#0F172A]">
-                  {lang === "en" ? "Fast and Scalable Architecture" : "លឿនរហ័ស ធន់នឹងការឆាតរាប់ពាន់សារ"}
+                  {lang === "en" ? "Local performance measurements" : "ការវាស់ល្បឿនក្នុងបរិស្ថានសាកល្បង"}
                 </h4>
                 <p className="text-xs text-slate-500 leading-relaxed">
-                  {lang === "en"
-                    ? "Sub-100ms webhook ingestion backed by Redis and ARQ. Capable of handling over 10,000 simultaneous DMs during viral TikTok live streams."
-                    : "រចនាសម្ព័ន្ធបច្ចេកវិទ្យាទំនើប អាចទ្រទ្រង់ការផ្ញើសាររាប់ពាន់ក្នុងពេលតែមួយ ពេលវីដេអូរបស់អ្នកផ្ទុះការចាប់អារម្មណ៍ខ្លាំង។"}
+                  {lang === "en" ? "Synthetic workflow timing is measured locally. Live-provider latency and production capacity are not certified." : "ពេលវេលាឆ្លើយតបពិត និងសមត្ថភាពប្រើប្រាស់ពិតមិនទាន់បានបញ្ជាក់ទេ។"}
                 </p>
               </div>
             </div>
@@ -894,8 +894,7 @@ export default function LandingPage() {
                 </h4>
                 <p className="text-xs text-slate-500 leading-relaxed">
                   {lang === "en"
-                    ? "Upload your photos, price lists, size charts, and custom delivery terms. Gemini Vision auto-indexes your catalog in seconds."
-                    : "គ្រាន់តែ Upload រូបភាព និងតារាងតម្លៃ Gemini Vision នឹងទាញយកទិន្នន័យស្វ័យប្រវត្តក្នុងរយៈពេលប៉ុន្មានវិនាទី។"}
+                    ? "Save product details, images, variants and delivery terms. Live model-assisted ingestion is not enabled by this preview." : "រក្សាទុកព័ត៌មានទំនិញ រូបភាព ជម្រើស និងលក្ខខណ្ឌដឹកជញ្ជូន។ ការបញ្ចូលទិន្នន័យតាម AI ពិតមិនទាន់បើកទេ។"}
                 </p>
               </div>
             </div>
@@ -909,9 +908,7 @@ export default function LandingPage() {
                   {lang === "en" ? "Maximum Efficiency & Cost Savings" : "សន្សំសំចៃការចំណាយខ្ពស់"}
                 </h4>
                 <p className="text-xs text-slate-500 leading-relaxed">
-                  {lang === "en"
-                    ? "Saves up to $450/month on night shift customer service staff while lifting overall order capture rates by 35%."
-                    : "សន្សំប្រាក់រហូតដល់ $450 ក្នុងមួយខែពីថ្លៃជួលបុគ្គលិកវេនយប់ និងបង្កើនការបិទការលក់បាន ៣៥% បន្ថែម។"}
+                  {lang === "en" ? "Adjust the illustrative inputs below. Estimated opportunity is not measured revenue, savings or a forecast." : "តួលេខខាងក្រោមជាឧទាហរណ៍សម្រាប់សាកល្បង មិនមែនចំណូល ឬប្រាក់សន្សំពិតទេ។"}
                 </p>
               </div>
             </div>
@@ -940,24 +937,28 @@ export default function LandingPage() {
           </p>
 
           {/* Currency Toggle */}
-          <div className="pt-3 flex items-center justify-center gap-2">
-            <span className="text-xs font-semibold text-slate-500">Currency:</span>
-            <div className="inline-flex bg-white p-1 rounded-full border border-slate-200 shadow-sm">
+          <div className="pt-3 flex flex-wrap items-center justify-center gap-2.5">
+            <span className="text-xs font-semibold text-slate-600">Currency:</span>
+            <div className="inline-flex bg-white p-1 rounded-full border border-slate-200 shadow-sm" role="group" aria-label="Calculator currency">
               <button
+                type="button"
+                aria-pressed={currency === "USD"}
                 onClick={() => setCurrency("USD")}
-                className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
-                  currency === "USD" 
-                    ? "bg-[#0F172A] text-white shadow-sm" 
+                className={`min-h-11 px-4 rounded-full text-xs font-bold transition-colors ${
+                  currency === "USD"
+                    ? "bg-[#0F172A] text-white shadow-sm"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 USD ($)
               </button>
               <button
+                type="button"
+                aria-pressed={currency === "KHR"}
                 onClick={() => setCurrency("KHR")}
-                className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
-                  currency === "KHR" 
-                    ? "bg-[#EA580C] text-white shadow-sm" 
+                className={`min-h-11 px-4 rounded-full text-xs font-bold transition-colors ${
+                  currency === "KHR"
+                    ? "bg-[#EA580C] text-white shadow-sm"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
@@ -976,23 +977,24 @@ export default function LandingPage() {
               
               {/* Slider 1: Daily TikTok DMs */}
               <div className="space-y-2">
-                <div className="flex justify-between items-center text-xs font-bold">
-                  <span className="text-slate-700">
+                <div className="flex justify-between items-center gap-2 text-xs font-bold">
+                  <span className={`text-slate-700 ${lang === "kh" ? "font-khmer leading-relaxed" : ""}`}>
                     {lang === "en" ? "Daily TikTok & Messenger DMs" : "ចំនួនសារឆាតចូលក្នុងមួយថ្ងៃ"}
                   </span>
-                  <span className="text-[#EA580C] font-mono text-sm bg-orange-50 px-2.5 py-0.5 rounded-full border border-orange-200/60">
+                  <span className="text-[#EA580C] font-mono text-sm bg-orange-50 px-2.5 py-0.5 rounded-full border border-orange-200/60 shrink-0">
                     {dailyDms} chats / day
                   </span>
                 </div>
-                <input 
-                  type="range" 
-                  min="15" 
-                  max="300" 
-                  value={dailyDms} 
+                <input
+                  type="range"
+                  aria-label="Daily TikTok and Messenger DMs"
+                  min="15"
+                  max="300"
+                  value={dailyDms}
                   onChange={(e) => setDailyDms(Number(e.target.value))}
-                  className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#EA580C]"
+                  className="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#EA580C]"
                 />
-                <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+                <div className="flex justify-between text-[11px] text-slate-500 font-mono">
                   <span>15 chats</span>
                   <span>150 chats</span>
                   <span>300+ chats</span>
@@ -1001,23 +1003,24 @@ export default function LandingPage() {
 
               {/* Slider 2: Average Order Value */}
               <div className="space-y-2">
-                <div className="flex justify-between items-center text-xs font-bold">
-                  <span className="text-slate-700">
+                <div className="flex justify-between items-center gap-2 text-xs font-bold">
+                  <span className={`text-slate-700 ${lang === "kh" ? "font-khmer leading-relaxed" : ""}`}>
                     {lang === "en" ? "Average Order Value (AOV)" : "តម្លៃជាមធ្យមក្នុងមួយការបញ្ជាទិញ"}
                   </span>
-                  <span className="text-[#EA580C] font-mono text-sm bg-orange-50 px-2.5 py-0.5 rounded-full border border-orange-200/60">
+                  <span className="text-[#EA580C] font-mono text-sm bg-orange-50 px-2.5 py-0.5 rounded-full border border-orange-200/60 shrink-0">
                     {formatPrice(avgOrderValue)}
                   </span>
                 </div>
-                <input 
-                  type="range" 
-                  min="5" 
-                  max="80" 
-                  value={avgOrderValue} 
+                <input
+                  type="range"
+                  aria-label="Average order value"
+                  min="5"
+                  max="80"
+                  value={avgOrderValue}
                   onChange={(e) => setAvgOrderValue(Number(e.target.value))}
-                  className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#EA580C]"
+                  className="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#EA580C]"
                 />
-                <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+                <div className="flex justify-between text-[11px] text-slate-500 font-mono">
                   <span>{formatPrice(5)}</span>
                   <span>{formatPrice(40)}</span>
                   <span>{formatPrice(80)}</span>
@@ -1026,26 +1029,27 @@ export default function LandingPage() {
 
               {/* Slider 3: Conversion Rate */}
               <div className="space-y-2">
-                <div className="flex justify-between items-center text-xs font-bold">
-                  <span className="text-slate-700">
-                    {lang === "en" ? "Expected Conversion Rate" : "អត្រាបិទការលក់ជោគជ័យ"}
+                <div className="flex justify-between items-center gap-2 text-xs font-bold">
+                  <span className={`text-slate-700 ${lang === "kh" ? "font-khmer leading-relaxed" : ""}`}>
+                    {lang === "en" ? "Illustrative conversion assumption" : "អត្រាឧទាហរណ៍សម្រាប់គណនា"}
                   </span>
-                  <span className="text-emerald-700 font-mono text-sm bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/60">
+                  <span className="text-emerald-700 font-mono text-sm bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/60 shrink-0">
                     {conversionRate}%
                   </span>
                 </div>
-                <input 
-                  type="range" 
-                  min="5" 
-                  max="35" 
-                  value={conversionRate} 
+                <input
+                  type="range"
+                  aria-label="Illustrative conversion assumption"
+                  min="5"
+                  max="35"
+                  value={conversionRate}
                   onChange={(e) => setConversionRate(Number(e.target.value))}
-                  className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
+                  className="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
                 />
-                <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+                <div className="flex justify-between text-[11px] text-slate-500 font-mono">
                   <span>5% (Conservative)</span>
                   <span>14% (Typical TokoAI)</span>
-                  <span>35% (Viral Live Stream)</span>
+                  <span>35% (illustrative upper input)</span>
                 </div>
               </div>
 
@@ -1054,13 +1058,13 @@ export default function LandingPage() {
             {/* Right 5 Columns: Result Pod */}
             <div className="md:col-span-5 bg-[#FAF9F6] rounded-2xl border border-slate-200/80 p-6 flex flex-col justify-between space-y-6">
               <div className="space-y-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <span className={`text-xs font-bold uppercase tracking-wider text-slate-500 ${lang === "kh" ? "font-khmer normal-case tracking-normal" : ""}`}>
                   {lang === "en" ? "Estimated Monthly AI Revenue" : "ប្រាក់ចំណូលបន្ថែមប្រចាំខែតាម AI"}
                 </span>
-                <div className="text-3xl sm:text-4xl font-black text-[#EA580C] tracking-tight">
+                <div className="text-3xl sm:text-4xl font-black text-[#EA580C] tracking-tight tabular-nums">
                   {formatPrice(monthlyRevenueUsd)}
                 </div>
-                <p className="text-xs text-slate-500">
+                <p className={`text-xs text-slate-600 leading-relaxed ${lang === "kh" ? "font-khmer" : ""}`}>
                   {lang === "en"
                     ? `From ${monthlyOrders.toLocaleString()} successfully closed orders that would otherwise abandon.`
                     : `មកពីការបិទការបញ្ជាទិញចំនួន ${monthlyOrders.toLocaleString()} ដែលពីមុនតែងតែបាត់បង់។`}
@@ -1068,21 +1072,22 @@ export default function LandingPage() {
               </div>
 
               <div className="space-y-2 pt-4 border-t border-slate-200/60 text-xs">
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Night Shift Staff Saved:</span>
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-600">Night Shift Staff Saved:</span>
                   <span className="font-bold text-emerald-700">{formatPrice(staffCostSavingsUsd)} / mo</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Average Response Time:</span>
-                  <span className="font-bold text-slate-800">&lt; 1.2 Seconds</span>
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-600">Average Response Time:</span>
+                  <span className="font-bold text-slate-800">Not certified</span>
                 </div>
               </div>
 
-              <Link href="/register">
-                <button className="w-full h-11 rounded-full text-xs font-bold text-white bg-[#0F172A] hover:bg-black shadow-md transition-all flex items-center justify-center gap-2">
-                  <span>{lang === "en" ? "Capture This Revenue Today" : "ចាប់ផ្តើមរកប្រាក់ចំណូលឥឡូវនេះ"}</span>
-                  <ArrowRight size={14} />
-                </button>
+              <Link
+                href="/register"
+                className={`w-full min-h-12 px-5 py-3 rounded-full text-sm font-bold text-white bg-[#0F172A] hover:bg-black shadow-md transition-all inline-flex items-center justify-center gap-2 ${lang === "kh" ? "font-khmer" : ""}`}
+              >
+                <span>{lang === "en" ? "Capture This Revenue Today" : "ចាប់ផ្តើមរកប្រាក់ចំណូលឥឡូវនេះ"}</span>
+                <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>
 
@@ -1109,21 +1114,34 @@ export default function LandingPage() {
           </p>
 
           {/* Monthly / Annual Toggle */}
-          <div className="pt-4 flex items-center justify-center gap-3 text-xs font-bold">
-            <span className={!isAnnual ? "text-slate-900" : "text-slate-400"}>Monthly</span>
-            <button
-              onClick={() => setIsAnnual(!isAnnual)}
-              className="w-12 h-6 bg-slate-200 rounded-full p-1 relative transition-colors"
-            >
-              <div 
-                className={`w-4 h-4 rounded-full bg-[#EA580C] shadow-sm transition-transform ${
-                  isAnnual ? "translate-x-6" : "translate-x-0"
+          <div className="pt-4 flex items-center justify-center">
+            <div className="inline-flex bg-white p-1 rounded-full border border-slate-200 shadow-sm" role="group" aria-label="Illustrative billing cadence">
+              <button
+                type="button"
+                aria-pressed={!isAnnual}
+                onClick={() => setIsAnnual(false)}
+                className={`min-h-11 px-4 rounded-full text-xs font-bold transition-colors ${
+                  !isAnnual
+                    ? "bg-[#0F172A] text-white shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
-              />
-            </button>
-            <span className={isAnnual ? "text-slate-900" : "text-slate-400"}>
-              Annual <span className="text-[#EA580C] text-[10px] font-extrabold">(Save 20%)</span>
-            </span>
+              >
+                Monthly
+              </button>
+              <button
+                type="button"
+                aria-pressed={isAnnual}
+                onClick={() => setIsAnnual(true)}
+                className={`min-h-11 px-4 rounded-full text-xs font-bold transition-colors inline-flex items-center gap-1.5 ${
+                  isAnnual
+                    ? "bg-[#EA580C] text-white shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <span>Annual</span>
+                <span className={`text-[11px] font-extrabold ${isAnnual ? "text-orange-100" : "text-[#EA580C]"}`}>(Save 20%)</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1131,105 +1149,108 @@ export default function LandingPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
           
           {/* Tier 1: Free Starter */}
-          <div className="rounded-3xl bg-white border border-slate-200/90 p-8 flex flex-col justify-between space-y-6 shadow-sm hover:shadow-md transition-all">
+          <div className="rounded-3xl bg-white border border-slate-200/90 p-7 sm:p-8 flex flex-col justify-between space-y-6 shadow-sm hover:shadow-md transition-all">
             <div className="space-y-4">
               <h3 className="text-lg font-bold text-[#0F172A]">Starter Trial</h3>
-              <p className="text-xs text-slate-500">Perfect for small test shops getting started on TikTok.</p>
-              <div className="text-4xl font-extrabold text-[#0F172A]">
-                $0 <span className="text-xs font-normal text-slate-400">/ forever</span>
+              <p className="text-xs text-slate-600 leading-relaxed">Perfect for small test shops getting started on TikTok.</p>
+              <div className="text-4xl font-extrabold text-[#0F172A] tabular-nums">
+                $0 <span className="text-xs font-normal text-slate-500">/ preview</span>
               </div>
 
               <ul className="space-y-2.5 text-xs text-slate-700 pt-4 border-t border-slate-100">
                 <li className="flex items-center gap-2">
-                  <Check size={14} className="text-emerald-600" /> 50 AI Messages / month
+                  <Check size={14} className="text-emerald-600 shrink-0" aria-hidden="true" /> 50 AI Messages / month
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check size={14} className="text-emerald-600" /> Bakong KHQR dynamic generator
+                  <Check size={14} className="text-emerald-600 shrink-0" aria-hidden="true" /> Bakong KHQR dynamic generator
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check size={14} className="text-emerald-600" /> 1 Shop Connection
+                  <Check size={14} className="text-emerald-600 shrink-0" aria-hidden="true" /> 1 Shop Connection
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check size={14} className="text-emerald-600" /> Spoken Khmer prompt guardrails
+                  <Check size={14} className="text-emerald-600 shrink-0" aria-hidden="true" /> Spoken Khmer prompt guardrails
                 </li>
               </ul>
             </div>
 
-            <Link href="/register">
-              <button className="w-full h-11 rounded-full text-xs font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 transition-all">
-                Get Started Free
-              </button>
+            <Link
+              href="/register"
+              className="w-full min-h-12 px-5 py-3 rounded-full text-sm font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 transition-colors inline-flex items-center justify-center"
+            >
+              Get Started Free
             </Link>
           </div>
 
           {/* Tier 2: Pro Retailer (Highlighted) */}
-          <div className="rounded-3xl bg-white border-2 border-[#EA580C] p-8 flex flex-col justify-between space-y-6 relative shadow-[0_20px_50px_rgba(234,88,12,0.12)] scale-105 z-10">
-            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#EA580C] text-white text-[10px] font-extrabold px-3.5 py-1 rounded-full uppercase tracking-wider shadow-sm">
-              Most Popular
+          <div className="rounded-3xl bg-white border-2 border-[#EA580C] p-7 sm:p-8 flex flex-col justify-between space-y-6 relative shadow-[0_20px_50px_rgba(234,88,12,0.12)] md:scale-[1.03] z-10">
+            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#EA580C] text-white text-[11px] font-extrabold px-3.5 py-1 rounded-full uppercase tracking-wider shadow-sm whitespace-nowrap">
+              Illustrative plan
             </div>
 
             <div className="space-y-4">
               <h3 className="text-lg font-bold text-[#0F172A]">Pro Retailer</h3>
-              <p className="text-xs text-slate-500">For active shops with steady daily TikTok DMs.</p>
-              <div className="text-4xl font-extrabold text-[#0F172A]">
-                {isAnnual ? "$24" : "$29"} <span className="text-xs font-normal text-slate-400">/ month</span>
+              <p className="text-xs text-slate-600 leading-relaxed">For active shops with steady daily TikTok DMs.</p>
+              <div className="text-4xl font-extrabold text-[#0F172A] tabular-nums">
+                {isAnnual ? "$24" : "$29"} <span className="text-xs font-normal text-slate-500">/ month</span>
               </div>
 
               <ul className="space-y-2.5 text-xs text-slate-700 pt-4 border-t border-slate-100">
                 <li className="flex items-center gap-2 font-semibold">
-                  <Check size={14} className="text-[#EA580C]" /> 2,500 AI Messages / month
+                  <Check size={14} className="text-[#EA580C] shrink-0" aria-hidden="true" /> 2,500 AI Messages / month
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check size={14} className="text-[#EA580C]" /> Gemini Vision Catalog Ingestion
+                  <Check size={14} className="text-[#EA580C] shrink-0" aria-hidden="true" /> Product images and variants
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check size={14} className="text-[#EA580C]" /> J&T & Virak Buntham 1-Tap Waybills
+                  <Check size={14} className="text-[#EA580C] shrink-0" aria-hidden="true" /> Manual parcel tracking
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check size={14} className="text-[#EA580C]" /> 2 Staff Agent accounts (RBAC)
+                  <Check size={14} className="text-[#EA580C] shrink-0" aria-hidden="true" /> 2 Staff Agent accounts (RBAC)
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check size={14} className="text-[#EA580C]" /> Human Takeover AI Pause toggle
+                  <Check size={14} className="text-[#EA580C] shrink-0" aria-hidden="true" /> Human Takeover AI Pause toggle
                 </li>
               </ul>
             </div>
 
-            <Link href="/register">
-              <button className="w-full h-11 rounded-full text-xs font-bold text-white bg-[#EA580C] hover:bg-[#D97706] shadow-md transition-all">
-                Start 14-Day Free Trial
-              </button>
+            <Link
+              href="/register"
+              className="w-full min-h-12 px-5 py-3 rounded-full text-sm font-bold text-white bg-[#EA580C] hover:bg-[#C2410C] shadow-md transition-colors inline-flex items-center justify-center"
+            >
+              Create a shop preview
             </Link>
           </div>
 
           {/* Tier 3: Live Stream Powerhouse */}
-          <div className="rounded-3xl bg-white border border-slate-200/90 p-8 flex flex-col justify-between space-y-6 shadow-sm hover:shadow-md transition-all">
+          <div className="rounded-3xl bg-white border border-slate-200/90 p-7 sm:p-8 flex flex-col justify-between space-y-6 shadow-sm hover:shadow-md transition-all">
             <div className="space-y-4">
               <h3 className="text-lg font-bold text-[#0F172A]">Scale Merchant</h3>
-              <p className="text-xs text-slate-500">For high-traffic live stream retailers & multi-shops.</p>
-              <div className="text-4xl font-extrabold text-[#0F172A]">
-                {isAnnual ? "$79" : "$99"} <span className="text-xs font-normal text-slate-400">/ month</span>
+              <p className="text-xs text-slate-600 leading-relaxed">Illustrative plan; one shop per owner.</p>
+              <div className="text-4xl font-extrabold text-[#0F172A] tabular-nums">
+                {isAnnual ? "$79" : "$99"} <span className="text-xs font-normal text-slate-500">/ month</span>
               </div>
 
               <ul className="space-y-2.5 text-xs text-slate-700 pt-4 border-t border-slate-100">
                 <li className="flex items-center gap-2">
-                  <Check size={14} className="text-emerald-600" /> Unlimited AI Messages
+                  <Check size={14} className="text-emerald-600 shrink-0" aria-hidden="true" /> Quota requires account verification
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check size={14} className="text-emerald-600" /> Multi-Shop Management (Up to 5 shops)
+                  <Check size={14} className="text-emerald-600 shrink-0" aria-hidden="true" /> One shop per owner
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check size={14} className="text-emerald-600" /> Priority WhatsApp & Telegram Support
+                  <Check size={14} className="text-emerald-600 shrink-0" aria-hidden="true" /> Support options not yet offered
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check size={14} className="text-emerald-600" /> Dedicated Account Manager in Phnom Penh
+                  <Check size={14} className="text-emerald-600 shrink-0" aria-hidden="true" /> No dedicated support commitment
                 </li>
               </ul>
             </div>
 
-            <Link href="/register">
-              <button className="w-full h-11 rounded-full text-xs font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 transition-all">
-                Contact Sales
-              </button>
+            <Link
+              href="/register"
+              className="w-full min-h-12 px-5 py-3 rounded-full text-sm font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 transition-colors inline-flex items-center justify-center"
+            >
+              Contact Sales
             </Link>
           </div>
 
@@ -1256,38 +1277,36 @@ export default function LandingPage() {
             {
               q: lang === "en" ? "Will this get my TikTok account or shop banned?" : "តើការប្រើប្រាស់ TokoAI ធ្វើឱ្យប៉ះពាល់ដល់គណនី TikTok ដែរឬទេ?",
               a: lang === "en"
-                ? "No. TokoAI integrates strictly via official TikTok Business Messaging Webhooks using HMAC-SHA256 signature authentication. We do not use unauthorized scraping or fragile browser automation."
-                : "មិនប៉ះពាល់ដាច់ខាត។ TokoAI ភ្ជាប់តាមរយៈប្រព័ន្ធផ្លូវការ TikTok Business Messaging Webhook ដោយមានសុវត្ថិភាពខ្ពស់ និងស្របតាមគោលការណ៍ TikTok ១០០%។"
+                ? "Live TikTok messaging is disabled. Provider contract and sandbox verification are still required; account approval or policy compliance is not guaranteed." : "ការផ្ញើសារ TikTok ពិតមិនទាន់បើកទេ។ ត្រូវផ្ទៀងផ្ទាត់លក្ខខណ្ឌ និងសាកល្បងជាមួយអ្នកផ្តល់សេវាជាមុន។ មិនអាចធានាការអនុម័តគណនីបានទេ។"
             },
             {
               q: lang === "en" ? "Can it genuinely understand Romanized Khmer (Khmeringlish)?" : "តើប្រព័ន្ធពិតជាយល់ភាសាខ្មែរឡាតាំង (Khmeringlish) មែនឬទេ?",
               a: lang === "en"
-                ? "Yes! TokoAI's Google Gemini models are specifically prompt-engineered to parse phonetic Romanized Khmer (e.g., 'kz castor', 'man stock ot', 'pro khos knea mx') into precise catalog inventory items."
-                : "យល់បានយ៉ាងច្បាស់! TokoAI ប្រើប្រាស់ Google Gemini ដែលត្រូវបានបង្វឹកជាពិសេសដើម្បីយល់ពាក្យកាត់ និងការសរសេរជាអក្សរឡាតាំងរបស់អតិថិជនខ្មែរ។"
+                ? "Selected Khmer and Romanized Khmer catalog questions are covered by authored local checks. Natural fluency and broader understanding still need live and independent review." : "សំណួរខ្មែរ និងខ្មែរឡាតាំងមួយចំនួនត្រូវបានសាកល្បងក្នុងបរិស្ថានគំរូ។ ភាពធម្មជាតិ និងការយល់ទូលំទូលាយនៅត្រូវការពិនិត្យបន្ថែម។"
             },
             {
               q: lang === "en" ? "How does Bakong KHQR payment verification work?" : "តើការទូទាត់ប្រាក់តាម Bakong KHQR ដំណើរការយ៉ាងដូចម្តេច?",
               a: lang === "en"
-                ? "When an order is created, TokoAI generates an EMVCo-compliant KHQR payload with a CRC-16 checksum matching your store's Bakong Merchant Account. Customers scan with ABA Mobile or any Bakong bank, and confirmation is instant."
-                : "ពេលអតិថិជនបញ្ជាទិញ ប្រព័ន្ធបង្កើត QR កូដ Bakong ស្វ័យប្រវត្តដែលមានទឹកប្រាក់ជាក់លាក់។ អតិថិជនអាចស្កេនតាម ABA Mobile ឬធនាគារណាក៏បាន ហើយប្រព័ន្ធនឹងទទួលដំណឹងភ្លាមៗ។"
+                ? "The generator prepares order-specific KHQR data with a checksum. Bank acceptance and live confirmation are unverified; a generated QR or screenshot does not settle an order." : "ប្រព័ន្ធរៀបចំទិន្នន័យ KHQR ជាមួយលេខពិនិត្យ។ ការទទួលស្គាល់ដោយធនាគារ និងការបញ្ជាក់ពិតមិនទាន់ផ្ទៀងផ្ទាត់ទេ។ ការបង្កើត QR ឬរូបថតមិនបញ្ជាក់ថាបានទូទាត់ទេ។"
             },
             {
               q: lang === "en" ? "What happens if a customer asks a question the AI doesn't know?" : "ចុះបើអតិថិជនសួរអ្វីដែល AI មិនដឹង?",
               a: lang === "en"
-                ? "TokoAI has strict hallucination safeguards. If confidence is low, it politely asks the customer to wait for human staff and flags the conversation with an urgent alert. You can click 'Pause AI & Take Over' anytime."
-                : "TokoAI មានប្រព័ន្ធការពារសុវត្ថិភាព។ ប្រសិនបើសំណួរមិនមានក្នុងទិន្នន័យទំនិញ AI នឹងឆ្លើយតបយ៉ាងគួរសមឱ្យរង់ចាំបុគ្គលិក និងផ្ញើសារជូនដំណឹងទៅកាន់អ្នកភ្លាមៗ។"
+                ? "The assistant should ask for clarification or staff help when saved information is insufficient. Staff can pause automation and take over; do not rely on an automatic urgent alert." : "ពេលព័ត៌មានមិនគ្រប់គ្រាន់ ជំនួយការសួរបន្ថែម ឬសុំឱ្យបុគ្គលិកជួយ។ បុគ្គលិកអាចផ្អាក AI និងឆ្លើយដោយខ្លួនឯងបាន។"
             }
           ].map((faq, idx) => (
             <div key={idx} className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
               <button
+                type="button"
+                aria-expanded={openFaq === idx}
                 onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                className="w-full p-5 text-left flex items-center justify-between font-bold text-sm text-[#0F172A] hover:text-[#EA580C] transition-colors"
+                className={`w-full min-h-14 p-5 text-left flex items-center justify-between gap-4 font-bold text-sm text-[#0F172A] hover:text-[#EA580C] transition-colors ${lang === "kh" ? "font-khmer leading-relaxed" : ""}`}
               >
                 <span>{faq.q}</span>
-                {openFaq === idx ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                {openFaq === idx ? <ChevronUp size={18} className="shrink-0" aria-hidden="true" /> : <ChevronDown size={18} className="shrink-0" aria-hidden="true" />}
               </button>
               {openFaq === idx && (
-                <div className="px-5 pb-5 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                <div className={`px-5 pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3.5 ${lang === "kh" ? "font-khmer" : ""}`}>
                   {faq.a}
                 </div>
               )}
@@ -1300,32 +1319,32 @@ export default function LandingPage() {
       {/* 9. BOTTOM CALL TO ACTION                                 */}
       {/* ========================================================= */}
       <section className="py-20 px-4 sm:px-6 max-w-7xl mx-auto">
-        <div className="bg-[#0F172A] rounded-3xl p-10 sm:p-14 text-center text-white relative overflow-hidden shadow-[0_25px_60px_-15px_rgba(15,23,42,0.3)]">
+        <div className="bg-[#0F172A] rounded-3xl p-8 sm:p-14 text-center text-white relative overflow-hidden shadow-[0_25px_60px_-15px_rgba(15,23,42,0.3)]">
           
           {/* Subtle background glow */}
           <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#EA580C]/20 rounded-full blur-3xl pointer-events-none" />
 
           <div className="max-w-2xl mx-auto space-y-6 relative z-10">
-            <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
-              {lang === "en" ? "Ready to Automate Your TikTok Sales?" : "ត្រៀមខ្លួនពង្រីកការលក់របស់អ្នកហើយឬនៅ?"}
+            <h2 className={`text-3xl sm:text-5xl font-extrabold tracking-tight ${lang === "kh" ? "font-khmer leading-relaxed" : ""}`}>
+              {lang === "en" ? "Ready to explore your shop workspace?" : "ចង់សាកល្បងការគ្រប់គ្រងហាងទេ?"}
             </h2>
-            <p className="text-sm sm:text-base text-slate-300">
-              {lang === "en"
-                ? "Join 2,400+ Cambodian merchants who sleep peacefully while TokoAI converts midnight impulse buyers into paid orders."
-                : "ចូលរួមជាមួយអ្នកលក់ជាង ២,៤០០+ នាក់នៅកម្ពុជាដែលគេងលក់ស្រួល ខណៈពេលដែល TokoAI បិទការលក់ជូនដោយស្វ័យប្រវត្ត។"}
+            <p className={`text-sm sm:text-base text-slate-300 leading-relaxed ${lang === "kh" ? "font-khmer" : ""}`}>
+              {lang === "en" ? "Create a shop to test saved products and grounded answers. Live integrations remain disabled." : "បង្កើតហាងដើម្បីសាកល្បងចម្លើយអំពីទំនិញ។ មុខងារភ្ជាប់ពិតមិនទាន់បើកទេ។"}
             </p>
 
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/register">
-                <button className="h-12 px-8 rounded-full text-xs font-bold text-[#0F172A] bg-white hover:bg-slate-100 shadow-md transition-all flex items-center gap-2">
-                  <span>{lang === "en" ? "Create Free Account" : "បង្កើតគណនីឥតគិតថ្លៃ"}</span>
-                  <ArrowRight size={14} />
-                </button>
+            <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 sm:gap-4 max-w-md sm:max-w-none mx-auto">
+              <Link
+                href="/register"
+                className={`inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 px-8 py-3 rounded-full text-sm font-bold text-[#0F172A] bg-white hover:bg-slate-100 shadow-md transition-all ${lang === "kh" ? "font-khmer" : ""}`}
+              >
+                <span>{lang === "en" ? "Create Free Account" : "បង្កើតគណនីឥតគិតថ្លៃ"}</span>
+                <ArrowRight size={15} aria-hidden="true" />
               </Link>
-              <Link href="/login">
-                <button className="h-12 px-7 rounded-full text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/10 transition-all">
-                  {lang === "en" ? "Sign In to Cockpit" : "ចូលទៅកាន់ Cockpit"}
-                </button>
+              <Link
+                href="/login"
+                className={`inline-flex min-h-12 w-full sm:w-auto items-center justify-center px-7 py-3 rounded-full text-sm font-bold text-white bg-white/10 hover:bg-white/20 border border-white/15 transition-all ${lang === "kh" ? "font-khmer" : ""}`}
+              >
+                {lang === "en" ? "Sign In to Cockpit" : "ចូលទៅកាន់ Cockpit"}
               </Link>
             </div>
           </div>
@@ -1337,19 +1356,19 @@ export default function LandingPage() {
       {/* ========================================================= */}
       <footer className="border-t border-slate-200/80 bg-white py-12 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-slate-500">
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-[#EA580C] to-[#F97316] flex items-center justify-center text-white">
-              <Sparkles size={12} />
+          <div className="flex items-center gap-2 text-center sm:text-left">
+            <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-[#EA580C] to-[#F97316] flex items-center justify-center text-white shrink-0">
+              <Sparkles size={12} aria-hidden="true" />
             </div>
             <span className="font-bold text-[#0F172A]">TokoAI</span>
             <span>— Cambodia&apos;s Autonomous TikTok Commerce SaaS</span>
           </div>
 
-          <div className="flex items-center gap-6 font-medium">
-            <a href="#features" className="hover:text-slate-900 transition-colors">Features</a>
-            <a href="#pricing" className="hover:text-slate-900 transition-colors">Pricing</a>
-            <a href="#faqs" className="hover:text-slate-900 transition-colors">FAQs</a>
-            <Link href="/login" className="hover:text-slate-900 transition-colors">Merchant Login</Link>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-medium">
+            <a href="#features" className="min-h-11 inline-flex items-center px-2 hover:text-slate-900 transition-colors">Features</a>
+            <a href="#pricing" className="min-h-11 inline-flex items-center px-2 hover:text-slate-900 transition-colors">Pricing</a>
+            <a href="#faqs" className="min-h-11 inline-flex items-center px-2 hover:text-slate-900 transition-colors">FAQs</a>
+            <Link href="/login" className="min-h-11 inline-flex items-center px-2 hover:text-slate-900 transition-colors">Merchant Login</Link>
           </div>
 
           <div>

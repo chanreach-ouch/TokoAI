@@ -1,5 +1,35 @@
 # Project context index
 
+## Current: product excellence V2 — 2026-12-01
+
+**F2–F5 paused; V2 implemented/local-verified; production NO-GO.** Read [CURRENT_STATE.md](CURRENT_STATE.md), [V2 report](../development/product-excellence-v2-report.md), [AI workflow](AI_AGENT_WORKFLOW.md), [code map](CODEBASE_MAP.md) and [one-command preview](../../scripts/dev/README.md). Report provides natural conversation examples, paired performance, actual browser before/after captures,438 selected backend/19 actual browser results and limits. Live/native/unseen evaluation remains separately approved/unverified. Original resources and historical evidence remain protected; head0007/22, providers disabled, no Git/deployment authorization or automatic F2–F5 resumption.
+
+## Current: product excellence implementation — 2026-12-01
+
+**F2–F5 paused by owner; product changes implemented/local-tested; production NO-GO.** Start with [CURRENT_STATE.md](CURRENT_STATE.md), [product report](../development/product-excellence-report.md), [AI workflow](AI_AGENT_WORKFLOW.md) and [code map](CODEBASE_MAP.md). Report includes AI before/after, honest timing, real-service/browser evidence, screenshots, changed files and fresh isolated preview instructions. Existing gates/reports are historical, preserved and not closed by these results. Head0007/22; providers disabled, originals protected, no Git/deployment authorization. Remaining live/native/independent evaluation and production work require separate scope/approval.
+
+## Final Phase F1 read-only review — 2026-12-01
+
+F1 investigation/documentation is complete; production remains **NO-GO,21 release requirements BLOCKED**. Read [F1 report](../development/phase-f1-report.md), [network investigation](../development/original-network-investigation.md), [assessment](../development/final-blocker-assessment.json), [roadmap](../development/final-release-roadmap.md) and [proposed task queue](../development/autonomous-task-queue.json). Named `tokoai_default` ID1d443d… exists unchanged; absent87d4… is a separate unidentified network. Original backend remains detached and all five originals are now stopped; cause/operator UNKNOWN. B6-14/B10-17 remain blocked. All311 Batch10 manifest sources/597 evidence hashes matched before these context-only additions; no application change was found. Static head0007/22; no SQL/tests/builds/Git/original operations or F2. Historical batch gates and reports remain unchanged. Proposed remaining work includes restricted real-provider adapter/activation and current-evidence GO support; source changes/live work need separate authorization. Review exact approvals, minimum infrastructure and uncertain time estimates before F2; no automatic start.
+
+## Current: Batch 10 preparation and NO-GO — 2026-11-22
+
+Read [CURRENT_STATE.md](CURRENT_STATE.md), [Batch10 report](../development/batch10-report.md), [acceptance](../development/batch10-acceptance.json), [verification](../development/batch10-verification.json), [blockers](../development/release-blockers.json), [readiness](../development/release-readiness.md) and [manifest](../development/release-manifest.json). Use [deployment](../operations/deployment-runbook.md), [rollback](../operations/rollback-runbook.md), [incidents](../operations/incident-response.md), [pilot](../operations/merchant-pilot-readiness.md) and [privacy](../operations/privacy-and-retention.md) procedures; proposed owners/policies are not operational approval. Batch6–9 statuses and35 protected files remain intact. Head0007/22; no original/live/deployment/Git authorization. No next batch starts automatically.
+
+## Current: Batch 9 simulated merchant pilot — 2026-11-20
+
+Start with [CURRENT_STATE.md](CURRENT_STATE.md), [Batch9 report](../development/batch9-report.md), [18-gate acceptance](../development/batch9-acceptance.json), [verification](../development/batch9-verification.json), [per-scenario results](../development/batch9-scenario-results.json), [harness](../../scripts/pilot/README.md) and [support runbook](../development/batch9-operations-runbook.md). Seventeen local simulated gates PASS; real merchant pilot BLOCKED. Prior Batch6/7/8 gates unchanged; head0007/22 models, no application migration. Live model quality remains untested, providers disabled, all original resources protected. This section supersedes older Batch9-not-started statements. Batch10 has not started.
+
+## Current: Batch 8 AI intelligence — 2026-11-20
+
+Read [CURRENT_STATE.md](CURRENT_STATE.md), [Batch8 report](../development/batch8-report.md), [acceptance](../development/batch8-acceptance.json), [verification](../development/batch8-verification.json), [AI workflow](AI_AGENT_WORKFLOW.md) and [evaluation instructions](../../scripts/ai_quality/README.md). Sixteen gates pass only their documented local deterministic/mocked scope; live-model evaluation is BLOCKED. Batch6/7 gates remain unchanged; head0007/22, providers disabled, no deployment or original-data authorization. This supersedes older Batch8-not-started statements, without rewriting historical evidence. Batch9 is not started.
+
+## Current: Batch 7 messaging ? 2026-11-19
+
+Start with [CURRENT_STATE.md](CURRENT_STATE.md), [Batch7 report](../development/batch7-report.md), [acceptance](../development/batch7-acceptance.json) and [verification](../development/batch7-verification.json). Read the latest sections of [architecture](ARCHITECTURE.md), [API/schema](DATABASE_AND_API.md), [provider readiness](PROVIDER_READINESS.md) and [operations](OPERATIONS_RUNBOOK.md) before changing messaging.
+
+Batch7 has 15 local PASS /2 BLOCKED; providers are not live, head0007/22 tables exists only in reviewed source/fresh synthetic tests. Baseline feature/batch-7-development/a455ad320f92ce308dc96528205e36f16a7d6eea is unchanged. **Batch6 stays PAUSED,13 PASS/14 BLOCKED**, and Batch8 has not started. Older dated roadmap/head statements below are historical.
+
 ## Batch 6 one-shot acceptance package — 2026-11-16
 
 [Finalization package](../development/batch6-one-shot-finalization.md), [machine gates](../development/batch6-acceptance.json) and [current sanitized evidence](../development/batch6-verification.json) supersede earlier resume points. Batch6 is **PARTIAL:11 PASS/1 FAIL/15 BLOCKED mandatory gates**; roadmap Batch7 remains unstarted. Baseline feature/v7-development/2e3cf1741342ecc17ffe83466f8a15e8f7ef93ab unchanged; existing dirty work preserved.

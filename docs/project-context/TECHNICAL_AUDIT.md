@@ -1,5 +1,23 @@
 # Technical audit
 
+## Batch 10 release preparation findings — 2026-11-22
+
+Resolved in exercised source: missing shared production deployment validation; ARQ TLS hostname default and percent-encoded credential mismatch; incomplete preflight error redaction on missing settings import; duplicate public-schema creation in disposable full-schema restore; missing merchant help path and clipped mobile topbar. Historical identity migration fixture now explicitly removes only its empty channel-era structures before testing the older revision. No unrelated architecture/business pipeline was replaced.
+
+The release register preserves18 inherited blockers and adds three mandatory current artifact/privacy/operational-owner requirements. Source-layer package/startup, templates and local tests are not current vulnerability certification, canonical adoption, hosted CI, real TLS/ACL/key recovery, approved privacy policy/on-call, provider/model/native Khmer quality, original encrypted recovery or merchant/release approval. [Batch10 evidence](../development/batch10-verification.json) records failed attempts, selected latest test union and interruption/ownership limits. The recommendation is NO-GO; no production action or next batch is authorized.
+
+## Batch 9 simulated pilot findings — 2026-11-20
+
+Seven local issue groups are resolved in the tested source: unfamiliar Khmer/partial English discovery; lost unfamiliar color constraint; unsafe negative/fractional/variant catalog updates and stale stock/session races; invented manual catalog costs/variant counts; unverified image-price/FX/synchronization copy; nonfinite validation HTTP500/raw-input handling; and mobile navigation covering the modal Save button. Source and exact checks are in [Batch9 report](../development/batch9-report.md)/[verification](../development/batch9-verification.json). Product-create API semantics beyond the reviewed UI/PATCH scope were not broadly changed; full multi-variant UI remains absent.
+
+Zero observed leaks in selected cross-tenant attacks and passing synthetic business/recovery tests do not close provider, real-model/native Khmer, original encrypted recovery/credentials, hosted CI/adoption or production operations gaps. Batch9 is17 local PASS/1 BLOCKED real merchant pilot. Batch6/7/8 evidence/statuses remain unchanged; no real merchants/live SDK/provider/payments, original access or deployment. Normal Redis restart is not power-loss/PITR evidence. Batch10 has not started.
+
+## Batch 8 AI scope update — 2026-11-20
+
+The following historical AI findings are addressed in the reachable changed pipeline: unrelated newest-product fallback; double-reversed/unbound memory; untrusted free-form model claims; privileged merchant-text interpolation; image default prices/fabricated persona fallback; synchronous product embedding in an async route; missing merchant work reservations; repeated generation after committed tools; implicit/unconfirmed checkout details. See [Batch8 evidence](../development/batch8-verification.json) and [workflow](AI_AGENT_WORKFLOW.md). Historical descriptions below remain dated evidence, not current implementation claims.
+
+Open: native Khmer/Romanized fluency and generalized held-out performance; live model contract/availability/quality/latency/cost; legacy vector model provenance; process-only planner usage metrics and incomplete merchant-SDK token accounting; conservative template-only responses for unknown specs/policy details; an unused legacy synchronous chat helper outside current routes; hosted CI/production image adoption/scanning and prior release/operations/provider gates. Curated perfect fixture scores do not resolve these risks or close any Batch6/7 blocked gate. No live model request, provider enablement or original DB operation was authorized.
+
 ## Final execution security evidence — 2026-11-16
 
 PG16.16/pgvector0.8.7 functional126+2/restore/worker proof passes, but exact image fails4 CRITICAL/140 HIGH; B6-11 remains FAIL, canonical pin unchanged, no adoption. Critical package/advisory evidence and rejected pin review are in [current progress](../development/batch6-one-shot-finalization.md) and verification. No suppressed vendor-unfixed/embedded-SBOM findings.

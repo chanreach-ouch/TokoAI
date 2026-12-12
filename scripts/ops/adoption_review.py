@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-PATCHES = ("postgres-production-adoption.patch", "redis-production-adoption.patch", "alpine-production-adoption.patch", "ci-alpine-adoption.patch")
+PATCHES = ("postgres-production-adoption.patch", "redis-production-adoption.patch", "alpine-production-adoption.patch", "batch10-ci-alpine-adoption.patch")
 
 
 def materialize(destination, source=ROOT):

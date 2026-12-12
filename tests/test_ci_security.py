@@ -56,6 +56,8 @@ def test_workflow_stays_unprivileged_and_uses_full_action_hashes():
     ("ubuntu-24.04", "self-hosted"),
     ("python scripts/ci/synthetic.py", "docker compose up -d"),
     ("python scripts/ci/synthetic.py", "echo '${{ secrets.PRODUCTION_KEY }}'"),
+    ("--require-go", "--only-preparation"),
+    ("feature/batch-7-development", '"*"'),
 ])
 def test_workflow_rejects_privilege_secret_and_targeting_regressions(old, new):
     text = (ROOT / ".github/workflows/ci.yml").read_text()

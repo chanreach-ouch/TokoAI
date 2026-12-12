@@ -40,7 +40,7 @@ async def initialize():
     from alembic.config import Config
     from alembic.script import ScriptDirectory
     heads = ScriptDirectory.from_config(Config("alembic.ini")).get_heads()
-    if heads != ["20261109_0006"]:
+    if heads != ["20261119_0007"]:
         raise RuntimeError("Migration head changed; review before initialization")
     import inside
     inside.RESULTS = RESULTS
@@ -55,12 +55,12 @@ async def initialize():
 async def validate():
     c = await connection()
     try:
-        if (await c.fetchval("SELECT version_num FROM alembic_version") != "20261109_0006"
+        if (await c.fetchval("SELECT version_num FROM alembic_version") != "20261119_0007"
                 or await c.fetchval("SELECT count(*) FROM sellers") != 2
                 or await c.fetchval("SELECT count(*) FROM orders") != 0
                 or not await c.fetchval("SELECT bool_and(NOT ai_enabled) FROM sellers")):
             raise RuntimeError("Resume fixture was not the newly initialized synthetic database")
-        return {"resumed_owned_synthetic_fixture": True, "head": "20261109_0006"}
+        return {"resumed_owned_synthetic_fixture": True, "head": "20261119_0007"}
     finally:
         await c.close()
 
@@ -157,7 +157,7 @@ async def database_runtime():
         finally:
             await transaction.rollback()
             await engine.dispose()
-    return {"server_version": version, "extensions": extensions, "migration_head": "20261109_0006",
+    return {"server_version": version, "extensions": extensions, "migration_head": "20261119_0007",
             "hnsw_index_used": True, "tenant_filter_applied": True, "vector_ranking_correct": True,
             "hnsw_plan_forced_for_small_fixture": True,
             "fresh_synthetic_reindex_passed": True, "synthetic_vectors_rolled_back": True,

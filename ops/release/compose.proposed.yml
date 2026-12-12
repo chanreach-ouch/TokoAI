@@ -1,0 +1,76 @@
+# UNAPPLIED review candidate, not a complete topology or authorized deployment.
+# Invoke only by exact -f path after review. No build, pull, migration or provider switch.
+name: ${TOKOAI_RELEASE_PROJECT:?Select a reviewed NEW project}
+x-app: &app
+  image: ${TOKOAI_BACKEND_DIGEST:?Current source-bound scanned registry digest required}
+  pull_policy: never
+  user: "10001:10001"
+  read_only: true
+  tmpfs: ["/tmp:uid=10001,gid=10001,mode=0700,size=134217728"]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  restart: "no"
+  init: true
+  mem_limit: 1536m
+  pids_limit: 128
+  env_file: ["${TOKOAI_RELEASE_ENV:?Reviewed nonsecret environment file required}"]
+  secrets: [DATABASE_URL, REDIS_URL, JWT_SECRET_KEY, OPS_METRICS_TOKEN, MESSAGING_CREDENTIAL_KEYS, MESSAGING_ACTIVE_KEY, GEMINI_API_KEY]
+  environment:
+    APP_ENV: production
+    TOKOAI_SECRETS_DIR: /run/secrets
+  volumes:
+    - type: bind
+      source: ${TOKOAI_NEW_MEDIA_DIR:?Explicit reviewed media path, never an original}
+      target: /app/var/media
+    - type: bind
+      source: ${TOKOAI_CA_DIR:?Reviewed CA directory}
+      target: /run/ca
+      read_only: true
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+services:
+  backend:
+    <<: *app
+    command: [uvicorn, app.main:app, --host, 0.0.0.0, --port, "8000", --proxy-headers, --no-access-log, --log-config, app/core/logging.json]
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: [CMD, python, -m, app.ops.probe]
+      interval: 10s
+      timeout: 15s
+      retries: 6
+    stop_grace_period: 45s
+  worker:
+    <<: *app
+    command: [arq, app.worker.worker.WorkerSettings, --custom-log-dict, app.worker.worker.LOGGING_CONFIG]
+    healthcheck:
+      test: [CMD, python, -m, app.ops.probe, worker]
+      interval: 10s
+      timeout: 15s
+      retries: 6
+    stop_grace_period: 330s
+  frontend:
+    image: ${TOKOAI_FRONTEND_DIGEST:?Current source-bound scanned frontend digest required}
+    pull_policy: never
+    user: "1000:1000"
+    read_only: true
+    tmpfs: ["/tmp:uid=1000,gid=1000,mode=0700,size=134217728", "/app/.next/cache:uid=1000,gid=1000,mode=0700,size=134217728"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: "no"
+    init: true
+    mem_limit: 768m
+    pids_limit: 128
+    ports: ["127.0.0.1:3000:3000"]
+    stop_grace_period: 30s
+secrets:
+  DATABASE_URL: {file: "${TOKOAI_RELEASE_SECRETS:?Private reviewed secret directory}/DATABASE_URL"}
+  REDIS_URL: {file: "${TOKOAI_RELEASE_SECRETS}/REDIS_URL"}
+  JWT_SECRET_KEY: {file: "${TOKOAI_RELEASE_SECRETS}/JWT_SECRET_KEY"}
+  OPS_METRICS_TOKEN: {file: "${TOKOAI_RELEASE_SECRETS}/OPS_METRICS_TOKEN"}
+  MESSAGING_CREDENTIAL_KEYS: {file: "${TOKOAI_RELEASE_SECRETS}/MESSAGING_CREDENTIAL_KEYS"}
+  MESSAGING_ACTIVE_KEY: {file: "${TOKOAI_RELEASE_SECRETS}/MESSAGING_ACTIVE_KEY"}
+  GEMINI_API_KEY: {file: "${TOKOAI_RELEASE_SECRETS}/GEMINI_API_KEY"}
+# PostgreSQL/Redis TLS servers, ingress/DNS, approved outbound model/provider
+# connectivity, telemetry and backups must be separately provisioned/reviewed.
+# No default/existing named data volumes are referenced by this proposal.

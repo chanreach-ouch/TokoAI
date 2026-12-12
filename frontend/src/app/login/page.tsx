@@ -4,7 +4,7 @@ import { apiErrorMessage } from "@/lib/errors";
 import { useState, useSyncExternalStore } from "react";
 
 import Link from "next/link";
-import { ArrowRight, Sparkles, Lock, Mail, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { ArrowRight, Sparkles, Lock, Mail, Eye, EyeOff, Shield } from "lucide-react";
 import { Button, Input } from "@/components/ui/design-system";
 import api from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
@@ -64,7 +64,7 @@ export default function LoginPage() {
           </Link>
           <h1 className="text-2xl font-black tracking-tight text-white">Merchant Cockpit</h1>
           <p className="text-xs text-blue-100/80 max-w-xs mx-auto">
-            Log in to manage your autonomous TikTok sales bot and Bakong KHQR settlements.
+            Sign in to manage your shop, catalog and conversations. Live integrations remain disabled.
           </p>
         </div>
 
@@ -125,9 +125,9 @@ export default function LoginPage() {
           {/* Trust Footnote */}
           <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
             <span className="flex items-center gap-1">
-              <ShieldCheck size={13} className="text-emerald-600" /> Bakong KHQR Verified
+              <Shield size={13} className="text-slate-500" /> Bank verification disabled
             </span>
-            <span>256-bit SSL</span>
+            <span>Development preview</span>
           </div>
         </div>
 

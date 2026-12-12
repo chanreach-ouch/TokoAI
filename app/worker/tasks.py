@@ -17,8 +17,8 @@ async def process_tiktok_message(ctx, raw_payload):
     return await inbound.run_lane(receipt['shop_id'], receipt['buyer_id'], sessions=AsyncSessionLocal)
 
 
-async def process_inbound_lane(ctx, shop_id, buyer_id):
-    return await inbound.run_lane(shop_id, buyer_id, sessions=AsyncSessionLocal)
+async def process_inbound_lane(ctx, shop_id, buyer_id, channel="tiktok"):
+    return await inbound.run_lane(shop_id, buyer_id, channel=channel, sessions=AsyncSessionLocal)
 
 
 async def dispatch_outbound(ctx, shop_id, outbound_id):
@@ -36,21 +36,24 @@ async def recover_messaging(ctx):
     ctx['messaging_shop_cursor'] = shops[-1] if shops else None
     queued = 0
     for shop_id in shops:
+        from app.services.channel_events import recover_receipts
+        async with AsyncSessionLocal() as session, session.begin():
+            await recover_receipts(session, shop_id)
         await outbox.recover_sending(shop_id)
         async with AsyncSessionLocal() as session:
-            buyers = set((await session.execute(select(InboundEvent.buyer_id).where(InboundEvent.shop_id == shop_id,
-                InboundEvent.turn_id.is_(None)).distinct().limit(50))).scalars().all())
-            buyers.update((await session.execute(select(InboundTurn.buyer_id).where(InboundTurn.shop_id == shop_id,
+            buyers = set((await session.execute(select(InboundEvent.channel, InboundEvent.buyer_id).where(InboundEvent.shop_id == shop_id,
+                InboundEvent.turn_id.is_(None)).distinct().limit(50))).all())
+            buyers.update((await session.execute(select(InboundTurn.channel, InboundTurn.buyer_id).where(InboundTurn.shop_id == shop_id,
                 or_(InboundTurn.status.in_(['pending','retryable']) & (InboundTurn.available_at <= outbox.now()),
                     (InboundTurn.status == 'processing') & (InboundTurn.lease_until <= outbox.now())))
-                .distinct().limit(50))).scalars().all())
+                .distinct().limit(50))).all())
             sends = (await session.execute(select(OutboundMessage.id).where(OutboundMessage.shop_id == shop_id,
                 OutboundMessage.status.in_(['pending','retryable']), OutboundMessage.available_at <= outbox.now())
                 .order_by(OutboundMessage.created_at).limit(50))).scalars().all()
         try:
-            for buyer in sorted(buyers):
+            for channel, buyer in sorted(buyers):
                 key = hashlib.sha256(buyer.encode()).hexdigest()
-                await ctx['redis'].enqueue_job('process_inbound_lane', str(shop_id), buyer, _job_id=f'lane:{shop_id}:{key}')
+                await ctx['redis'].enqueue_job('process_inbound_lane', str(shop_id), buyer, channel, _job_id=f'lane:{shop_id}:{channel}:{key}')
                 queued += 1
             for outbound_id in sends:
                 await ctx['redis'].enqueue_job('dispatch_outbound', str(shop_id), str(outbound_id), _job_id=f'outbound:{outbound_id}')

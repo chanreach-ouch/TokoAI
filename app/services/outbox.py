@@ -49,6 +49,10 @@ def pause_for_review(conv, reason):
 async def enqueue(session, *, shop_id, conversation, text, command_key, source, owner,
                   actor=None, trust_mode=None, faq_question=None):
     """Caller holds owner/shop/conversation locks and owns the transaction."""
+    from app.integrations.messaging.contracts import CAPABILITIES
+    maximum = CAPABILITIES.get(conversation.channel, {}).get("max_text") or 4000
+    if not isinstance(text, str) or not text.strip() or len(text.encode("utf-16-le")) // 2 > maximum:
+        raise HTTPException(422, "Reply exceeds this channel's supported text limit")
     hashed = fingerprint(conversation.id, text)
     existing = (await session.execute(select(OutboundMessage).where(
         OutboundMessage.shop_id == shop_id, OutboundMessage.command_key == command_key))).scalar_one_or_none()
@@ -67,6 +71,10 @@ async def enqueue(session, *, shop_id, conversation, text, command_key, source, 
         owner_version=owner.automation_version or 0, conversation_version=conversation.policy_version or 0,
         trust_mode=trust_mode or owner.ai_trust_mode, faq_question=faq_question)
     session.add(record)
+    if conversation.connection_id:
+        from app.services.channels import require_connection
+        connection = await require_connection(session, conversation, check_reply_window=True)
+        record.connection_id, record.connection_version = connection.id, connection.version
     await session.flush()
     return record
 
@@ -83,8 +91,16 @@ async def authorize(session, row):
         Conversation.id == row.conversation_id, Conversation.channel == row.channel,
         Conversation.customer_platform_id == row.buyer_id, Conversation.seller_id == owner.id)
         .with_for_update().execution_options(populate_existing=True))).scalar_one_or_none()
-    if not conv or row.channel != "tiktok":
+    if not conv:
         raise AutomationBlocked("Conversation/channel unavailable")
+    from app.integrations.messaging.contracts import ProviderError
+    from app.services.channels import require_connection
+    try:
+        connection = await require_connection(session, conv, expected_version=row.connection_version, check_reply_window=True)
+    except ProviderError as error:
+        raise AutomationBlocked(error.code) from None
+    if (connection.id if connection else None) != row.connection_id:
+        raise AutomationBlocked("Outbound channel binding changed")
     unresolved = (await session.execute(select(OutboundMessage.id).where(OutboundMessage.shop_id == row.shop_id,
         OutboundMessage.conversation_id == row.conversation_id, OutboundMessage.status == "review_required",
         OutboundMessage.reviewed_at.is_(None), OutboundMessage.id != row.id).limit(1))).scalar_one_or_none()
@@ -97,7 +113,8 @@ async def authorize(session, row):
             raise AutomationBlocked("Manual reply authorization changed")
     else:
         ticket = PolicyTicket(row.shop_id, row.conversation_id, owner.id, row.buyer_id, row.channel,
-                              row.trust_mode, row.owner_version, row.conversation_version)
+                              row.trust_mode, row.owner_version, row.conversation_version,
+                              connection_id=row.connection_id, connection_version=row.connection_version)
         await policy(session, row.shop_id, row.buyer_id, row.channel, expected=ticket)
         if row.trust_mode == "CAUTIOUS":
             raise AutomationBlocked("Draft mode cannot send")
@@ -192,6 +209,10 @@ async def dispatch(shop_id, outbound_id, *, adapter=None):
         if result.kind == "accepted":
             row.provider_message_id = result.provider_message_id
             await set_status(session, row, "sent")  # Provider acceptance, NEVER delivery/read confirmation.
+            if row.connection_id:
+                from app.services.channel_events import reconcile
+                await session.flush()
+                await reconcile(session, shop_id, row.connection_id)
         elif result.kind == "ambiguous":
             await set_status(session, row, "review_required", result.code)
             conv = (await session.execute(select(Conversation).where(Conversation.shop_id == shop_id,

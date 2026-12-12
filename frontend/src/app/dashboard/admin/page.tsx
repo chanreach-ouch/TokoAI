@@ -7,20 +7,23 @@ import { Shield, RefreshCw } from "lucide-react";
 import { Button, Card, Badge } from "@/components/ui/design-system";
 import api from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
+import { useAuth } from "@/context/AuthContext";
+import { MerchantState } from "@/components/MerchantState";
 
 export default function AdminPage() {
+  const { user } = useAuth();
   const [tenants, setTenants] = useState<SellerSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const toast = useToast();
-  const showLoadError = toast.error;
 
 
-  const fetchSellers = useCallback(() => api.get('/admin/sellers')
-    .then(({ data }) => { setTenants(data); })
-    .catch(() => { showLoadError("Failed to load platform tenants."); })
-    .finally(() => setIsLoading(false)), [showLoadError]);
+  const fetchSellers = useCallback(() => { return api.get('/admin/sellers')
+    .then(({ data }) => { if (!Array.isArray(data)) throw new Error('Missing tenant records'); setTenants(data); setLoadError(''); })
+    .catch(() => { setLoadError("Platform records could not be loaded. Retry with an authorized administrator account."); })
+    .finally(() => setIsLoading(false)); }, []);
 
-  useEffect(() => { void fetchSellers(); }, [fetchSellers]);
+  useEffect(() => { if (user?.is_superadmin) void fetchSellers(); }, [fetchSellers, user?.is_superadmin]);
 
   const handleToggleStatus = async (sellerId: string) => {
     try {
@@ -32,6 +35,8 @@ export default function AdminPage() {
       toast.error(apiErrorMessage(error, "Failed to toggle seller status."));
     }
   };
+
+  if (!user || !user.is_superadmin || loadError) return <MerchantState loading={!user} error={loadError || 'Access denied. This page requires a current platform administrator account.'} status={403} refresh={() => { if (user?.is_superadmin) void fetchSellers(); }}/>;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500 max-w-6xl pb-12">

@@ -30,7 +30,7 @@ export function deliveryLabel(status: string, code?: string | null): string {
   if (code === 'provider_disabled') return 'Saved; live delivery disabled';
   const labels: Record<string, string> = {
     draft: 'Draft; not sent', pending: 'Saved; awaiting submission', sending: 'Submission in progress',
-    sent: 'Provider accepted; delivery unconfirmed', failed: 'Submission failed', retryable: 'Retry scheduled',
+    sent: 'Provider accepted; delivery unconfirmed', delivered: 'Provider reports delivered', read: 'Provider reports read', failed: 'Submission failed', retryable: 'Retry scheduled',
     blocked: 'Stopped after a permission or policy change', review_required: 'Outcome unknown; owner review required',
     submitted: 'Legacy submission; unverified', legacy_unknown: 'Legacy delivery unknown', received: 'Received',
   };

@@ -1,0 +1,715 @@
+{
+  "schema_version": 1,
+  "batch": 9,
+  "date": "2026-11-20",
+  "status": "PARTIAL",
+  "simulated_only": true,
+  "counts": {
+    "PASS": 17,
+    "FAIL": 0,
+    "BLOCKED": 1,
+    "NOT_TESTED": 0
+  },
+  "prior_batches_unchanged": {
+    "6": {
+      "status": "PAUSED",
+      "PASS": 13,
+      "BLOCKED": 14
+    },
+    "7": {
+      "status": "PARTIAL",
+      "PASS": 15,
+      "BLOCKED": 2
+    },
+    "8": {
+      "status": "PARTIAL",
+      "PASS": 16,
+      "BLOCKED": 1
+    }
+  },
+  "criteria": [
+    {
+      "id": "B9-01",
+      "criterion": "Five isolated merchant environments",
+      "status": "PASS",
+      "scope": "local simulated pilot only",
+      "evidence": {
+        "scenario_report": "docs/development/batch9-scenario-results.json",
+        "assertion_ids": [
+          "catalog-isolation-initial",
+          "cross-tenant-product-write-denied"
+        ],
+        "record_ids": [
+          "B9-CHECK-010",
+          "B9-CHECK-025",
+          "B9-CHECK-040",
+          "B9-CHECK-055",
+          "B9-CHECK-070",
+          "B9-CHECK-313",
+          "B9-CHECK-322",
+          "B9-CHECK-331",
+          "B9-CHECK-340",
+          "B9-CHECK-349"
+        ],
+        "files": [],
+        "source": "scripts/pilot/execute.py"
+      },
+      "known_limitations": "Five tenant environments share new synthetic servers; not five database deployments.",
+      "required_next_action": "Review isolation evidence before any separately approved real-data onboarding."
+    },
+    {
+      "id": "B9-02",
+      "criterion": "Merchant onboarding",
+      "status": "PASS",
+      "scope": "local simulated pilot only",
+      "evidence": {
+        "scenario_report": "docs/development/batch9-scenario-results.json",
+        "assertion_ids": [
+          "signup-lotus",
+          "signup-mekong",
+          "signup-jasmine",
+          "signup-palm",
+          "signup-river",
+          "shop-onboarding",
+          "staff-invitation"
+        ],
+        "record_ids": [
+          "B9-CHECK-001",
+          "B9-CHECK-003",
+          "B9-CHECK-004",
+          "B9-CHECK-016",
+          "B9-CHECK-018",
+          "B9-CHECK-019",
+          "B9-CHECK-031",
+          "B9-CHECK-033",
+          "B9-CHECK-034",
+          "B9-CHECK-046",
+          "B9-CHECK-048",
+          "B9-CHECK-049",
+          "B9-CHECK-061",
+          "B9-CHECK-063",
+          "B9-CHECK-064"
+        ],
+        "files": [
+          ".venv/tokoai-ci-iwknaqoa/browser-real3.log"
+        ],
+        "source": "scripts/pilot/execute.py"
+      },
+      "known_limitations": "Fake accounts only; three browser support signups are auxiliary.",
+      "required_next_action": "Use consented real provisioning only under a separate pilot plan."
+    },
+    {
+      "id": "B9-03",
+      "criterion": "Product and inventory management",
+      "status": "PASS",
+      "scope": "local simulated pilot only",
+      "evidence": {
+        "scenario_report": "docs/development/batch9-scenario-results.json",
+        "assertion_ids": [
+          "reviewed-inventory-edit",
+          "invalid-product-update-rejected",
+          "stale-inventory-edit-rejected",
+          "single-variant-stock-stays-aligned",
+          "negative-variant-stock-rejected",
+          "concurrent-checkout-no-oversell"
+        ],
+        "record_ids": [
+          "B9-CHECK-181",
+          "B9-CHECK-182",
+          "B9-CHECK-183",
+          "B9-CHECK-184",
+          "B9-CHECK-206",
+          "B9-CHECK-207",
+          "B9-CHECK-208",
+          "B9-CHECK-209",
+          "B9-CHECK-210",
+          "B9-CHECK-232",
+          "B9-CHECK-233",
+          "B9-CHECK-234",
+          "B9-CHECK-235",
+          "B9-CHECK-236",
+          "B9-CHECK-258",
+          "B9-CHECK-259",
+          "B9-CHECK-260",
+          "B9-CHECK-261",
+          "B9-CHECK-262",
+          "B9-CHECK-284",
+          "B9-CHECK-285",
+          "B9-CHECK-286",
+          "B9-CHECK-287",
+          "B9-CHECK-288",
+          "B9-CHECK-310",
+          "B9-CHECK-317",
+          "B9-CHECK-326",
+          "B9-CHECK-335",
+          "B9-CHECK-344",
+          "B9-CHECK-353"
+        ],
+        "files": [
+          ".venv/tokoai-ci-iwknaqoa/final/results/final-delta4.xml",
+          ".venv/tokoai-ci-iwknaqoa/final-http-validation.json",
+          ".venv/tokoai-ci-iwknaqoa/browser-mobile-final.log"
+        ],
+        "source": "scripts/pilot/execute.py"
+      },
+      "known_limitations": "Multi-variant reviews use API; no full variant editor UI. No original inventory touched.",
+      "required_next_action": "Review variant UI requirements; retain expected_stock and current-session locks."
+    },
+    {
+      "id": "B9-04",
+      "criterion": "Channel configuration",
+      "status": "PASS",
+      "scope": "local simulated pilot only",
+      "evidence": {
+        "scenario_report": "docs/development/batch9-scenario-results.json",
+        "assertion_ids": [
+          "channel-configure",
+          "mock-identity-verification",
+          "provider-not-live"
+        ],
+        "record_ids": [
+          "B9-CHECK-011",
+          "B9-CHECK-012",
+          "B9-CHECK-013",
+          "B9-CHECK-026",
+          "B9-CHECK-027",
+          "B9-CHECK-028",
+          "B9-CHECK-041",
+          "B9-CHECK-042",
+          "B9-CHECK-043",
+          "B9-CHECK-056",
+          "B9-CHECK-057",
+          "B9-CHECK-058",
+          "B9-CHECK-071",
+          "B9-CHECK-072",
+          "B9-CHECK-073"
+        ],
+        "files": [
+          ".venv/tokoai-ci-iwknaqoa/final/results/regression.xml",
+          ".venv/tokoai-ci-iwknaqoa/browser-real3.log"
+        ],
+        "source": "scripts/pilot/execute.py"
+      },
+      "known_limitations": "Identity/provider fixture only; DisabledAdapter and inbound default-off remain. TikTok contract gate remains open.",
+      "required_next_action": "Obtain approved provider contracts, accounts/permissions and sandbox fixtures before cutover."
+    },
+    {
+      "id": "B9-05",
+      "criterion": "AI settings and persona",
+      "status": "PASS",
+      "scope": "local simulated pilot only",
+      "evidence": {
+        "scenario_report": "docs/development/batch9-scenario-results.json",
+        "assertion_ids": [
+          "save-ai-settings",
+          "save-persona",
+          "ai-pause",
+          "ai-resume-new-turns"
+        ],
+        "record_ids": [
+          "B9-CHECK-014",
+          "B9-CHECK-015",
+          "B9-CHECK-029",
+          "B9-CHECK-030",
+          "B9-CHECK-044",
+          "B9-CHECK-045",
+          "B9-CHECK-059",
+          "B9-CHECK-060",
+          "B9-CHECK-074",
+          "B9-CHECK-075",
+          "B9-CHECK-185",
+          "B9-CHECK-203",
+          "B9-CHECK-211",
+          "B9-CHECK-229",
+          "B9-CHECK-237",
+          "B9-CHECK-255",
+          "B9-CHECK-263",
+          "B9-CHECK-281",
+          "B9-CHECK-289",
+          "B9-CHECK-307"
+        ],
+        "files": [
+          ".venv/tokoai-ci-iwknaqoa/browser-real3.log"
+        ],
+        "source": "scripts/pilot/execute.py"
+      },
+      "known_limitations": "Preference writes/preview are real; preview uses no model. Not live personalization quality.",
+      "required_next_action": "Separately approve bounded model evaluation and independent language review."
+    },
+    {
+      "id": "B9-06",
+      "criterion": "Multilingual conversations",
+      "status": "PASS",
+      "scope": "local simulated pilot only",
+      "evidence": {
+        "scenario_report": "docs/development/batch9-scenario-results.json",
+        "assertion_ids": [],
+        "record_ids": [],
+        "files": [
+          ".venv/tokoai-ci-iwknaqoa/final/results/pilot/quality-results.json"
+        ],
+        "source": "See linked scenario/test artifacts"
+      },
+      "known_limitations": "90 new authored cases; deterministic default-language interpretation, not native fluency.",
+      "required_next_action": "Run held-out native Khmer/Romanized review under approved evaluation scope."
+    },
+    {
+      "id": "B9-07",
+      "criterion": "Product retrieval and variants",
+      "status": "PASS",
+      "scope": "local simulated pilot only",
+      "evidence": {
+        "scenario_report": "docs/development/batch9-scenario-results.json",
+        "assertion_ids": [],
+        "record_ids": [],
+        "files": [
+          ".venv/tokoai-ci-iwknaqoa/final/results/pilot/quality-results.json",
+          ".venv/tokoai-ci-iwknaqoa/final/results/final-delta4.xml"
+        ],
+        "source": "See linked scenario/test artifacts"
+      },
+      "known_limitations": "Lexical fallback and SDK fixtures; actual embedding quality untested. Raw candidates differ from disclosures.",
+      "required_next_action": "Keep source/tenant/variant guards; approve live embedding/model evaluation separately."
+    },
+    {
+      "id": "B9-08",
+      "criterion": "Trusted checkout",
+      "status": "PASS",
+      "scope": "local simulated pilot only",
+      "evidence": {
+        "scenario_report": "docs/development/batch9-scenario-results.json",
+        "assertion_ids": [
+          "checkout-lane-completes",
+          "checkout-no-replay",
+          "exact-reservation",
+          "concurrent-checkout-no-oversell",
+          "cancellation-exact-stock-restoration",
+          "buyer-scoped-order-status"
+        ],
+        "record_ids": [
+          "B9-CHECK-077",
+          "B9-CHECK-078",
+          "B9-CHECK-079",
+          "B9-CHECK-090",
+          "B9-CHECK-091",
+          "B9-CHECK-094",
+          "B9-CHECK-098",
+          "B9-CHECK-099",
+          "B9-CHECK-100",
+          "B9-CHECK-111",
+          "B9-CHECK-112",
+          "B9-CHECK-115",
+          "B9-CHECK-119",
+          "B9-CHECK-120",
+          "B9-CHECK-121",
+          "B9-CHECK-132",
+          "B9-CHECK-133",
+          "B9-CHECK-136",
+          "B9-CHECK-140",
+          "B9-CHECK-141",
+          "B9-CHECK-142",
+          "B9-CHECK-153",
+          "B9-CHECK-154",
+          "B9-CHECK-157",
+          "B9-CHECK-161",
+          "B9-CHECK-162",
+          "B9-CHECK-163",
+          "B9-CHECK-174",
+          "B9-CHECK-175",
+          "B9-CHECK-178",
+          "B9-CHECK-204",
+          "B9-CHECK-206",
+          "B9-CHECK-230",
+          "B9-CHECK-232",
+          "B9-CHECK-256",
+          "B9-CHECK-258",
+          "B9-CHECK-282",
+          "B9-CHECK-284",
+          "B9-CHECK-308",
+          "B9-CHECK-310"
+        ],
+        "files": [
+          ".venv/tokoai-ci-iwknaqoa/final/results/regression.xml"
+        ],
+        "source": "scripts/pilot/execute.py"
+      },
+      "known_limitations": "Synthetic trusted confirmations through real order logic; generation fixture is deterministic.",
+      "required_next_action": "Review representative merchant edge cases without bypassing confirmation/idempotency."
+    },
+    {
+      "id": "B9-09",
+      "criterion": "Payment safeguards",
+      "status": "PASS",
+      "scope": "local simulated pilot only",
+      "evidence": {
+        "scenario_report": "docs/development/batch9-scenario-results.json",
+        "assertion_ids": [
+          "explicit-owner-payment-attestation",
+          "payment-amount-mismatch",
+          "payment-buyer-mismatch",
+          "payment-merchant-mismatch",
+          "payment-evidence-replay",
+          "staff-cannot-confirm-payment",
+          "status-cannot-forge-payment"
+        ],
+        "record_ids": [
+          "B9-CHECK-080",
+          "B9-CHECK-081",
+          "B9-CHECK-082",
+          "B9-CHECK-083",
+          "B9-CHECK-084",
+          "B9-CHECK-085",
+          "B9-CHECK-088",
+          "B9-CHECK-101",
+          "B9-CHECK-102",
+          "B9-CHECK-103",
+          "B9-CHECK-104",
+          "B9-CHECK-105",
+          "B9-CHECK-106",
+          "B9-CHECK-109",
+          "B9-CHECK-122",
+          "B9-CHECK-123",
+          "B9-CHECK-124",
+          "B9-CHECK-125",
+          "B9-CHECK-126",
+          "B9-CHECK-127",
+          "B9-CHECK-130",
+          "B9-CHECK-143",
+          "B9-CHECK-144",
+          "B9-CHECK-145",
+          "B9-CHECK-146",
+          "B9-CHECK-147",
+          "B9-CHECK-148",
+          "B9-CHECK-151",
+          "B9-CHECK-164",
+          "B9-CHECK-165",
+          "B9-CHECK-166",
+          "B9-CHECK-167",
+          "B9-CHECK-168",
+          "B9-CHECK-169",
+          "B9-CHECK-172"
+        ],
+        "files": [
+          ".venv/tokoai-ci-iwknaqoa/final/results/regression.xml"
+        ],
+        "source": "scripts/pilot/execute.py"
+      },
+      "known_limitations": "Owner attestation only; no actual bank/payment network acceptance or general refund engine.",
+      "required_next_action": "Retain exact evidence rules; bank/courier/refund capabilities require separate verified contracts."
+    },
+    {
+      "id": "B9-10",
+      "criterion": "Human takeover",
+      "status": "PASS",
+      "scope": "local simulated pilot only",
+      "evidence": {
+        "scenario_report": "docs/development/batch9-scenario-results.json",
+        "assertion_ids": [
+          "staff-assignment",
+          "staff-human-takeover",
+          "staff-takeover-actual",
+          "paused-input-persists-without-sdk",
+          "human-reply-idempotency"
+        ],
+        "record_ids": [
+          "B9-CHECK-186",
+          "B9-CHECK-193",
+          "B9-CHECK-194",
+          "B9-CHECK-195",
+          "B9-CHECK-198",
+          "B9-CHECK-212",
+          "B9-CHECK-219",
+          "B9-CHECK-220",
+          "B9-CHECK-221",
+          "B9-CHECK-224",
+          "B9-CHECK-238",
+          "B9-CHECK-245",
+          "B9-CHECK-246",
+          "B9-CHECK-247",
+          "B9-CHECK-250",
+          "B9-CHECK-264",
+          "B9-CHECK-271",
+          "B9-CHECK-272",
+          "B9-CHECK-273",
+          "B9-CHECK-276",
+          "B9-CHECK-290",
+          "B9-CHECK-297",
+          "B9-CHECK-298",
+          "B9-CHECK-299",
+          "B9-CHECK-302"
+        ],
+        "files": [
+          ".venv/tokoai-ci-iwknaqoa/browser-real3.log",
+          ".venv/tokoai-ci-iwknaqoa/final/results/regression.xml"
+        ],
+        "source": "scripts/pilot/execute.py"
+      },
+      "known_limitations": "Real policy/DB/worker paths; no live merchant/support operator.",
+      "required_next_action": "Assign actual support ownership/hours only for a separately approved pilot."
+    },
+    {
+      "id": "B9-11",
+      "criterion": "Durable messaging and recovery",
+      "status": "PASS",
+      "scope": "local simulated pilot only",
+      "evidence": {
+        "scenario_report": "docs/development/batch9-scenario-results.json",
+        "assertion_ids": [
+          "duplicate-webhook",
+          "ordered-edits-retain-original-input",
+          "private-attachment-is-sanitized-not-public",
+          "ambiguous-send-never-blindly-retries",
+          "uncertain-send-requires-owner-review"
+        ],
+        "record_ids": [
+          "B9-CHECK-076",
+          "B9-CHECK-089",
+          "B9-CHECK-097",
+          "B9-CHECK-110",
+          "B9-CHECK-118",
+          "B9-CHECK-131",
+          "B9-CHECK-139",
+          "B9-CHECK-152",
+          "B9-CHECK-160",
+          "B9-CHECK-173",
+          "B9-CHECK-189",
+          "B9-CHECK-192",
+          "B9-CHECK-201",
+          "B9-CHECK-202",
+          "B9-CHECK-215",
+          "B9-CHECK-218",
+          "B9-CHECK-227",
+          "B9-CHECK-228",
+          "B9-CHECK-241",
+          "B9-CHECK-244",
+          "B9-CHECK-253",
+          "B9-CHECK-254",
+          "B9-CHECK-267",
+          "B9-CHECK-270",
+          "B9-CHECK-279",
+          "B9-CHECK-280",
+          "B9-CHECK-293",
+          "B9-CHECK-296",
+          "B9-CHECK-305",
+          "B9-CHECK-306"
+        ],
+        "files": [
+          ".venv/tokoai-ci-iwknaqoa/final/results/regression.xml",
+          ".venv/tokoai-ci-iwknaqoa/final/results/redis-fault/prepare.json",
+          ".venv/tokoai-ci-iwknaqoa/final/results/redis-fault/outage.json",
+          ".venv/tokoai-ci-iwknaqoa/final/results/redis-fault/recover.json"
+        ],
+        "source": "scripts/pilot/execute.py"
+      },
+      "known_limitations": "Real isolated Redis/ARQ crash and normal AOF restart; mocked transport. Not power loss/PITR/live delivery.",
+      "required_next_action": "Preserve review-only uncertainty; verify provider receipts and production recovery separately."
+    },
+    {
+      "id": "B9-12",
+      "criterion": "Tenant isolation",
+      "status": "PASS",
+      "scope": "local simulated pilot only",
+      "evidence": {
+        "scenario_report": "docs/development/batch9-scenario-results.json",
+        "assertion_ids": [
+          "cross-tenant-history-denied",
+          "cross-tenant-private-attachment-denied",
+          "cross-tenant-product-write-denied",
+          "cross-tenant-order-denied",
+          "forged-owner-tenant-claims-denied",
+          "staff-settings-denied",
+          "revoked-session-denied",
+          "suspended-owner-denied"
+        ],
+        "record_ids": [
+          "B9-CHECK-311",
+          "B9-CHECK-312",
+          "B9-CHECK-313",
+          "B9-CHECK-314",
+          "B9-CHECK-315",
+          "B9-CHECK-316",
+          "B9-CHECK-318",
+          "B9-CHECK-319",
+          "B9-CHECK-320",
+          "B9-CHECK-321",
+          "B9-CHECK-322",
+          "B9-CHECK-323",
+          "B9-CHECK-324",
+          "B9-CHECK-325",
+          "B9-CHECK-327",
+          "B9-CHECK-328",
+          "B9-CHECK-329",
+          "B9-CHECK-330",
+          "B9-CHECK-331",
+          "B9-CHECK-332",
+          "B9-CHECK-333",
+          "B9-CHECK-334",
+          "B9-CHECK-336",
+          "B9-CHECK-337",
+          "B9-CHECK-338",
+          "B9-CHECK-339",
+          "B9-CHECK-340",
+          "B9-CHECK-341",
+          "B9-CHECK-342",
+          "B9-CHECK-343",
+          "B9-CHECK-345",
+          "B9-CHECK-346",
+          "B9-CHECK-347",
+          "B9-CHECK-348",
+          "B9-CHECK-349",
+          "B9-CHECK-350",
+          "B9-CHECK-351",
+          "B9-CHECK-352",
+          "B9-CHECK-354",
+          "B9-CHECK-355"
+        ],
+        "files": [
+          ".venv/tokoai-ci-iwknaqoa/final/results/regression.xml",
+          ".venv/tokoai-ci-iwknaqoa/final/results/final-delta4.xml",
+          ".venv/tokoai-ci-iwknaqoa/browser-real3.log"
+        ],
+        "source": "scripts/pilot/execute.py"
+      },
+      "known_limitations": "No observed leak in selected attacks; not exhaustive public-ingress security certification.",
+      "required_next_action": "Maintain authoritative DB roles/sessions/tenant scopes and review real ingress controls."
+    },
+    {
+      "id": "B9-13",
+      "criterion": "Merchant dashboard workflows",
+      "status": "PASS",
+      "scope": "local simulated pilot only",
+      "evidence": {
+        "scenario_report": "docs/development/batch9-scenario-results.json",
+        "assertion_ids": [],
+        "record_ids": [],
+        "files": [
+          ".venv/tokoai-ci-iwknaqoa/browser-real3.log",
+          ".venv/tokoai-ci-iwknaqoa/browser-mobile-final.log",
+          ".venv/tokoai-ci-iwknaqoa/browser-fixtures1.log",
+          ".venv/tokoai-ci-iwknaqoa/frontend1-test.log",
+          ".venv/tokoai-ci-iwknaqoa/frontend3-types.json",
+          ".venv/tokoai-ci-iwknaqoa/frontend3-lint.json",
+          ".venv/tokoai-ci-iwknaqoa/frontend3-build.json",
+          ".venv/tokoai-ci-iwknaqoa/frontend3-build.log"
+        ],
+        "source": "See linked scenario/test artifacts"
+      },
+      "known_limitations": "13 distinct real API flows plus13 fixture flows; one viewport/browser family, not full accessibility audit.",
+      "required_next_action": "Review other devices/assistive tools and multi-variant editing without theme redesign."
+    },
+    {
+      "id": "B9-14",
+      "criterion": "Analytics and operational visibility",
+      "status": "PASS",
+      "scope": "local simulated pilot only",
+      "evidence": {
+        "scenario_report": "docs/development/batch9-scenario-results.json",
+        "assertion_ids": [
+          "merchant-analytics",
+          "analytics-attestation-truth"
+        ],
+        "record_ids": [
+          "B9-CHECK-095",
+          "B9-CHECK-096",
+          "B9-CHECK-116",
+          "B9-CHECK-117",
+          "B9-CHECK-137",
+          "B9-CHECK-138",
+          "B9-CHECK-158",
+          "B9-CHECK-159",
+          "B9-CHECK-179",
+          "B9-CHECK-180"
+        ],
+        "files": [
+          ".venv/tokoai-ci-iwknaqoa/browser-real3.log",
+          ".venv/tokoai-ci-iwknaqoa/support-tool-verification.json"
+        ],
+        "source": "scripts/pilot/execute.py"
+      },
+      "known_limitations": "Actual synthetic ledger reporting, not production business results. Health is an artifact report, not uptime.",
+      "required_next_action": "Provision and validate real monitoring/receivers before an approved pilot."
+    },
+    {
+      "id": "B9-15",
+      "criterion": "Reliability and performance",
+      "status": "PASS",
+      "scope": "local simulated pilot only",
+      "evidence": {
+        "scenario_report": "docs/development/batch9-scenario-results.json",
+        "assertion_ids": [
+          "bounded-concurrent-read-workload",
+          "concurrent-checkout-no-oversell"
+        ],
+        "record_ids": [
+          "B9-CHECK-206",
+          "B9-CHECK-232",
+          "B9-CHECK-258",
+          "B9-CHECK-284",
+          "B9-CHECK-310",
+          "B9-CHECK-356"
+        ],
+        "files": [
+          ".venv/tokoai-ci-iwknaqoa/final/results/pilot/summary.json",
+          ".venv/tokoai-ci-iwknaqoa/final/results/redis-fault/recover.json",
+          ".venv/tokoai-ci-iwknaqoa/owned-resource-sample.json"
+        ],
+        "source": "scripts/pilot/execute.py"
+      },
+      "known_limitations": "Local bounded workload; debounce advanced, external SDK mocked, resource point sample. No production capacity claim.",
+      "required_next_action": "Authorize representative bounded deployment/load/recovery rehearsal after capacity and operations gates."
+    },
+    {
+      "id": "B9-16",
+      "criterion": "Pilot support tooling",
+      "status": "PASS",
+      "scope": "local simulated pilot only",
+      "evidence": {
+        "scenario_report": "docs/development/batch9-scenario-results.json",
+        "assertion_ids": [],
+        "record_ids": [],
+        "files": [
+          ".venv/tokoai-ci-iwknaqoa/support-tool-verification.json"
+        ],
+        "source": "See linked scenario/test artifacts"
+      },
+      "known_limitations": "Seven local issues/resolutions; no external ticket/notification or release approval.",
+      "required_next_action": "Review runbook, name support/escalation owners and approve retention/deletion before real data."
+    },
+    {
+      "id": "B9-17",
+      "criterion": "Independent evaluation cases",
+      "status": "PASS",
+      "scope": "local simulated pilot only",
+      "evidence": {
+        "scenario_report": "docs/development/batch9-scenario-results.json",
+        "assertion_ids": [],
+        "record_ids": [],
+        "files": [
+          ".venv/tokoai-ci-iwknaqoa/initial/results/pilot/quality-results.json",
+          ".venv/tokoai-ci-iwknaqoa/final/results/pilot/quality-results.json"
+        ],
+        "source": "See linked scenario/test artifacts"
+      },
+      "known_limitations": "90 Batch9 cases independent of Batch8 corpus, but authored regression cases, not held-out/live quality.",
+      "required_next_action": "Create reviewed held-out language and live-model evaluation under separate budget/consent."
+    },
+    {
+      "id": "B9-18",
+      "criterion": "Real merchant pilot",
+      "status": "BLOCKED",
+      "scope": "real merchant approval",
+      "evidence": {
+        "scenario_report": "docs/development/batch9-scenario-results.json",
+        "assertion_ids": [],
+        "record_ids": [],
+        "files": [],
+        "source": "See linked scenario/test artifacts"
+      },
+      "known_limitations": "Not authorized/performed. Synthetic success cannot approve real merchants/providers/payments/deployment.",
+      "required_next_action": "Separate explicit pilot approval, consent, provider/model/operations gates and reviewed rollback/support/retention plan are required."
+    }
+  ],
+  "real_model_quality": "NOT_TESTED; requires separate authorization",
+  "no_release_or_real_pilot_approval": true,
+  "batch10_started": false
+}

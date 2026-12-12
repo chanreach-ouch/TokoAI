@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "scope": "F1 investigation/documentation consistency; no application tests or independent launch acceptance.",
+  "counts": {
+    "PASS": 12,
+    "FAIL": 0,
+    "BLOCKED": 1,
+    "NOT_TESTED": 0
+  },
+  "checks": [
+    {
+      "id": "F1-C01",
+      "criterion": "Context and previous F1 discovery",
+      "status": "PASS"
+    },
+    {
+      "id": "F1-C02",
+      "criterion": "311 historical manifest sources and597 evidence hashes retained",
+      "status": "PASS"
+    },
+    {
+      "id": "F1-C03",
+      "criterion": "Named original network/backend current identity established",
+      "status": "PASS"
+    },
+    {
+      "id": "F1-C04",
+      "criterion": "Causal attribution and missing-ID original identity",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "F1-C05",
+      "criterion": "All21 exact requirements/classifications preserved",
+      "status": "PASS"
+    },
+    {
+      "id": "F1-C06",
+      "criterion": "Minimum MVP/mandatory scope/deferral authority documented",
+      "status": "PASS"
+    },
+    {
+      "id": "F1-C07",
+      "criterion": "Dependency-aware phases/time/permissions/risks documented",
+      "status": "PASS"
+    },
+    {
+      "id": "F1-C08",
+      "criterion": "23-task queue fields/DAG/repair limit/no execution validated",
+      "status": "PASS"
+    },
+    {
+      "id": "F1-C09",
+      "criterion": "F1 source/runtime/prior-report/Git preservation verified",
+      "status": "PASS"
+    },
+    {
+      "id": "F1-C10",
+      "criterion": "Projected C: reserve above30GiB",
+      "status": "PASS"
+    },
+    {
+      "id": "F1-C11",
+      "criterion": "F1-only phase boundary/prohibited operations preserved",
+      "status": "PASS"
+    },
+    {
+      "id": "F1-C12",
+      "criterion": "Required documents/local links/JSON structurally verified",
+      "status": "PASS"
+    },
+    {
+      "id": "F1-C13",
+      "criterion": "Commands/elapsed/limits/evidence provenance recorded",
+      "status": "PASS"
+    }
+  ],
+  "release_requirement_counts": {
+    "PASS": 0,
+    "FAIL": 0,
+    "BLOCKED": 21,
+    "NOT_TESTED": 0
+  },
+  "production_decision": "NO-GO",
+  "application_tests_executed": 0,
+  "future_task_execution": false,
+  "F2_started": false,
+  "queue_task_count": 23,
+  "json_required_fields_and_DAG": "PASS",
+  "gate_identity_original_criteria_and_dependencies": "PASS",
+  "source_and_historical_preservation": "PASS",
+  "local_link_errors": [],
+  "hash_scope": "Evidence file excludes its own hash; this validation file has no recursive self hash.",
+  "local_links_checked": 31,
+  "closing_capacity_recheck_bytes": 46344208384,
+  "projected_capacity_recheck_bytes": 46277099520
+}
