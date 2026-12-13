@@ -127,27 +127,91 @@ export function PhoneAppScreens({
         </div>
 
         {/* Incoming Buyer DM Bubble */}
-        <div className="mb-2.5 max-w-[88%] self-start rounded-[16px] rounded-bl-[5px] bg-[#F1F2F6] px-3 py-2 text-[11.5px] leading-[1.45] text-[#0D0D10]">
+        <div className="mb-3 max-w-[88%] self-start rounded-[16px] rounded-bl-[5px] bg-[#F1F2F6] px-3 py-2 text-[11.5px] leading-[1.45] text-[#0D0D10]">
           {s.buyerMessage}
         </div>
 
+        {/* Live Intent + Saved Catalog Preview Chip */}
+        <div className="mb-3 rounded-2xl border border-black/[0.08] bg-[#F8F9FB] p-2.5 shadow-[0_4px_14px_rgba(13,13,16,0.04)]">
+          <div className="mb-2 flex items-center justify-between gap-1.5">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#00897B]" />
+              <span
+                className={`truncate text-[9px] font-semibold tracking-[0.01em] text-[#4B505C] ${khClass}`}
+              >
+                {isKh ? "រកឃើញ · បញ្ជីទំនិញ" : "Matched"}
+              </span>
+            </div>
+            <span
+              className={`shrink-0 rounded-full bg-[#00897B]/10 px-2 py-0.5 text-[9px] font-semibold tabular-nums text-[#00695C] ${khClass}`}
+            >
+              {s.stockCount}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Image
+              src="/images/landing/streetwear-tee.png"
+              alt={s.productName}
+              width={96}
+              height={96}
+              unoptimized
+              className="h-9 w-9 shrink-0 rounded-lg border border-black/[0.06] bg-white object-cover"
+            />
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-[10.5px] font-semibold leading-tight text-[#0D0D10]">
+                {s.productName}
+              </div>
+              <div className="mt-0.5 flex items-center gap-1.5 text-[9.5px] text-[#646975]">
+                <span className="font-bold tabular-nums text-[#0D0D10]">
+                  {s.productPrice}
+                </span>
+                <span aria-hidden="true" className="text-[#C2C6D0]">
+                  ·
+                </span>
+                <span className="truncate">{s.productSku}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-2 flex flex-wrap items-center gap-1 border-t border-black/[0.06] pt-2">
+            <span
+              className={`rounded-full border border-black/[0.07] bg-white px-2 py-0.5 text-[8.5px] font-medium text-[#4B505C] ${khClass}`}
+            >
+              {isKh ? "សួរទំហំ: L" : "Intent: Size L"}
+            </span>
+            <span
+              className={`rounded-full border border-black/[0.07] bg-white px-2 py-0.5 text-[8.5px] font-medium text-[#4B505C] ${khClass}`}
+            >
+              {isKh ? "សួរតម្លៃ · ខ្មែរឡាតាំង" : "Price · Khmeringlish"}
+            </span>
+          </div>
+        </div>
+
         {/* Animated 3-Dot Dark Typing Bubble */}
-        <div
-          aria-hidden="true"
-          className="mt-0.5 inline-flex items-center gap-1.5 self-end rounded-[16px] rounded-br-[5px] bg-[#111215] px-3.5 py-2.5"
-        >
+        <div className="flex flex-col items-end">
           <span
-            className="toko-typing-dot h-1.5 w-1.5 rounded-full bg-white/90"
-            style={{ animationDelay: "0ms" }}
-          />
-          <span
-            className="toko-typing-dot h-1.5 w-1.5 rounded-full bg-white/90"
-            style={{ animationDelay: "180ms" }}
-          />
-          <span
-            className="toko-typing-dot h-1.5 w-1.5 rounded-full bg-white/90"
-            style={{ animationDelay: "360ms" }}
-          />
+            className={`mb-1 text-[8.5px] font-semibold text-[#646975] ${khClass}`}
+          >
+            {s.aiReplyBadge}
+          </span>
+          <div
+            aria-hidden="true"
+            className="inline-flex items-center gap-1.5 rounded-[16px] rounded-br-[5px] bg-[#111215] px-3.5 py-2.5"
+          >
+            <span
+              className="toko-typing-dot h-1.5 w-1.5 rounded-full bg-white/90"
+              style={{ animationDelay: "0ms" }}
+            />
+            <span
+              className="toko-typing-dot h-1.5 w-1.5 rounded-full bg-white/90"
+              style={{ animationDelay: "180ms" }}
+            />
+            <span
+              className="toko-typing-dot h-1.5 w-1.5 rounded-full bg-white/90"
+              style={{ animationDelay: "360ms" }}
+            />
+          </div>
         </div>
 
         {/* Bottom Status Bar */}
@@ -280,7 +344,7 @@ export function PhoneAppScreens({
          ================================================================= */}
       <div
         aria-hidden={activeChapter !== 2}
-        className={`absolute inset-0 flex flex-col bg-[#ECEFF4] px-3.5 pb-[20px] pt-[44px] text-[#0D0D10] transition-all duration-300 toko-ease ${getPaneTransitionClass(
+        className={`absolute inset-0 flex flex-col bg-[#ECEFF4] px-3 pb-[16px] pt-[42px] text-[#0D0D10] transition-all duration-300 toko-ease ${getPaneTransitionClass(
           2,
           activeChapter,
         )}`}
@@ -288,7 +352,7 @@ export function PhoneAppScreens({
         {/* Authentic Official KHQR Crimson Slip Card */}
         <div className="flex flex-1 flex-col overflow-hidden rounded-[20px] border border-black/[0.08] bg-white shadow-[0_12px_28px_rgba(13,13,16,0.10)]">
           {/* Official KHQR Crimson Red Header with Signature Right-Corner Notch */}
-          <div className="relative bg-[#E1232E] px-3.5 pb-2.5 pt-2.5 text-white">
+          <div className="relative bg-[#E1232E] px-3.5 py-2 text-white">
             <div className="flex items-center justify-center">
               <KhqrWordmark />
             </div>
@@ -297,24 +361,24 @@ export function PhoneAppScreens({
               aria-hidden="true"
               viewBox="0 0 28 24"
               fill="none"
-              className="pointer-events-none absolute -bottom-[17px] right-0 h-[18px] w-[21px]"
+              className="pointer-events-none absolute -bottom-[16px] right-0 h-[17px] w-[20px]"
             >
               <path d="M0 0H28V24L0 0Z" fill="#E1232E" />
             </svg>
           </div>
 
           {/* Slip Body */}
-          <div className="flex flex-1 flex-col px-3.5 pb-3 pt-3">
+          <div className="flex flex-1 flex-col px-3 pb-2.5 pt-2.5">
             <div className="pr-4">
-              <div className="truncate font-display text-[11px] font-semibold tracking-[0.04em] text-[#0D0D10]">
+              <div className="truncate font-display text-[10.5px] font-semibold tracking-[0.04em] text-[#0D0D10]">
                 {s.khqrRecipient.toUpperCase()}
               </div>
-              <div className="mt-1 flex items-baseline justify-between gap-2">
+              <div className="mt-0.5 flex items-baseline justify-between gap-2">
                 <div className="flex items-baseline gap-1">
-                  <span className="font-display text-[19px] font-bold tracking-[-0.03em] tabular-nums leading-none text-[#0D0D10]">
+                  <span className="font-display text-[18px] font-bold tracking-[-0.03em] tabular-nums leading-none text-[#0D0D10]">
                     {s.productPrice}
                   </span>
-                  <span className="font-display text-[10px] font-semibold text-[#5C606B]">
+                  <span className="font-display text-[9.5px] font-semibold text-[#5C606B]">
                     USD
                   </span>
                 </div>
@@ -327,16 +391,16 @@ export function PhoneAppScreens({
             </div>
 
             {/* Official Dashed Perforation Line */}
-            <div className="mt-2.5 border-t border-dashed border-black/[0.16]" />
+            <div className="mt-2 border-t border-dashed border-black/[0.16]" />
 
             {/* Authentic Non-Payable Sample KHQR Matrix with Red Bakong Lotus Badge */}
-            <div className="my-auto flex items-center justify-center py-2">
+            <div className="my-auto flex items-center justify-center py-1.5">
               <KhqrVectorMatrix />
             </div>
 
             {/* Status Pill */}
             <div
-              className={`mb-2 flex items-center justify-center gap-1.5 rounded-full border px-2.5 py-1 text-[9.5px] font-semibold transition-colors ${khClass} ${
+              className={`mb-1.5 flex items-center justify-center gap-1.5 rounded-full border px-2.5 py-1 text-[9.5px] font-semibold transition-colors ${khClass} ${
                 khqrPreviewChecked
                   ? "border-[#00897B]/30 bg-[#00897B]/12 text-[#00695C]"
                   : "border-black/[0.1] bg-[#F5F6F8] text-[#3F4450]"
@@ -386,7 +450,7 @@ export function PhoneAppScreens({
 
         {/* Truthful Preview Note */}
         <p
-          className={`mt-2 text-center text-[9px] font-medium leading-snug text-[#646975] ${khClass}`}
+          className={`mt-1.5 text-center text-[8.5px] font-medium leading-snug text-[#646975] ${khClass}`}
         >
           {s.khqrHonestyNote}
         </p>
@@ -501,6 +565,16 @@ export function PhoneAppScreens({
           </div>
         </div>
 
+        {/* Incoming Buyer Phnom Penh Confirmation Bubble */}
+        <div className="mb-2.5 flex flex-col items-start">
+          <span className="mb-1 text-[9px] font-medium text-[#8E93A2]">
+            {s.buyerHandle} · 2:16 PM
+          </span>
+          <div className="font-khmer max-w-[92%] rounded-[16px] rounded-bl-[5px] border border-white/[0.08] bg-[#1C1E26] px-3 py-2 text-[10.5px] leading-relaxed text-[#E9ECF4]">
+            អរគុណបង! យក size L ១ អាវ លេខ 012 884 921 បឹងកេងកង
+          </div>
+        </div>
+
         {/* Owner's Natural Spoken Khmer Reply */}
         <div className="flex flex-col items-end">
           <span
@@ -595,12 +669,12 @@ function KhqrWordmark() {
 function KhqrVectorMatrix() {
   return (
     <svg
-      width="126"
-      height="126"
+      width="164"
+      height="164"
       viewBox="0 0 33 33"
       fill="none"
       aria-hidden="true"
-      className="block h-[120px] w-[120px] xl:h-[128px] xl:w-[128px]"
+      className="block h-[158px] w-[158px] xl:h-[168px] xl:w-[168px]"
     >
       <rect width="33" height="33" fill="#FFFFFF" />
       {/* Crisp QR modules */}

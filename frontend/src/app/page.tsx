@@ -15,9 +15,8 @@ const NAV_COPY = {
   en: {
     skip: "Skip to main content",
     walkthrough: "3D tour",
-    howItWorks: "Catalog",
-    liveTrace: "Live trace",
-    capabilities: "Capabilities",
+    howItWorks: "Story",
+    liveTrace: "Live sandbox",
     faqs: "FAQs",
     signIn: "Sign in",
     cta: "Open TokoAI",
@@ -25,9 +24,8 @@ const NAV_COPY = {
   kh: {
     skip: "រំលងទៅមាតិកាសំខាន់",
     walkthrough: "ដំណើរការ 3D",
-    howItWorks: "បញ្ជីទំនិញ",
+    howItWorks: "សាច់រឿង",
     liveTrace: "សាកល្បងឆាត",
-    capabilities: "សមត្ថភាព",
     faqs: "សំណួរញឹកញាប់",
     signIn: "ចូលគណនី",
     cta: "បើក TokoAI",
@@ -106,14 +104,6 @@ export default function LandingPage() {
               }`}
             >
               {nav.liveTrace}
-            </a>
-            <a
-              href="#capabilities"
-              className={`toko-link-line min-h-10 inline-flex items-center px-3 transition-colors ${
-                navDark ? "hover:text-white" : "hover:text-[#0D0D10]"
-              }`}
-            >
-              {nav.capabilities}
             </a>
             <a
               href="#faqs"

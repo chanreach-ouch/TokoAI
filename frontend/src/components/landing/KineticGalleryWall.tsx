@@ -1,400 +1,520 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import type { LandingLang } from "./types";
-import {
-  usePrefersReducedMotion,
-  useSectionScrollProgress,
-} from "./motion-hooks";
-import { KINETIC_WALL_COPY, type WallCardItem } from "./landing-content";
+import { usePrefersReducedMotion } from "./motion-hooks";
 
-function MiniQrGlyph() {
-  return (
-    <svg
-      width="34"
-      height="34"
-      viewBox="0 0 36 36"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <rect width="36" height="36" rx="8" fill="#F6F7F9" />
-      <rect
-        x="5"
-        y="5"
-        width="9"
-        height="9"
-        rx="1.5"
-        stroke="#1D1D1F"
-        strokeWidth="2"
-      />
-      <rect x="8" y="8" width="3" height="3" fill="#1D1D1F" />
-      <rect
-        x="22"
-        y="5"
-        width="9"
-        height="9"
-        rx="1.5"
-        stroke="#1D1D1F"
-        strokeWidth="2"
-      />
-      <rect x="25" y="8" width="3" height="3" fill="#1D1D1F" />
-      <rect
-        x="5"
-        y="22"
-        width="9"
-        height="9"
-        rx="1.5"
-        stroke="#1D1D1F"
-        strokeWidth="2"
-      />
-      <rect x="8" y="25" width="3" height="3" fill="#1D1D1F" />
-      <rect x="17" y="17" width="4" height="4" rx="1" fill="#00897B" />
-      <rect x="23" y="18" width="3" height="3" fill="#1D1D1F" />
-      <rect x="28" y="18" width="3" height="3" fill="#1D1D1F" />
-      <rect x="18" y="24" width="3" height="7" fill="#1D1D1F" />
-      <rect x="24" y="24" width="7" height="3" fill="#1D1D1F" />
-      <rect x="28" y="28" width="3" height="3" fill="#00897B" />
-    </svg>
-  );
+interface ManifestoToken {
+  text: string;
+  accent?: boolean;
 }
 
-function WallCard({
-  card,
-  lang,
-}: {
-  card: WallCardItem;
-  lang: LandingLang;
-}) {
-  const khClass = lang === "kh" ? "font-khmer leading-relaxed" : "";
+interface EditorialPlate {
+  id: string;
+  image: string;
+  alt: string;
+  label: string;
+  caption: string;
+}
 
-  if (card.kind === "product") {
-    return (
-      <div className="rounded-[20px] border border-black/[0.08] bg-white p-2.5 sm:p-3 shadow-[0_12px_30px_-18px_rgba(13,13,16,0.14)]">
-        <div className="relative aspect-square w-full overflow-hidden rounded-[14px] bg-[#F6F7F9]">
-          <Image
-            src={card.image}
-            alt={card.alt}
-            width={280}
-            height={280}
-            unoptimized
-            className="h-full w-full object-cover"
-          />
-          <span className="absolute right-2 top-2 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#1D1D1F] border border-black/[0.06] shadow-2xs">
-            {card.price}
-          </span>
-        </div>
-        <div className="mt-2.5 px-0.5">
-          <p className="truncate text-[13px] font-semibold tracking-[-0.02em] text-[#1D1D1F]">
-            {card.name}
-          </p>
-          <div className="mt-1 flex items-center justify-between gap-2 text-[11px]">
-            <span className={`truncate py-0.5 text-[#6E6E73] ${khClass}`}>
-              {card.variant}
-            </span>
-            <span
-              className={`shrink-0 py-0.5 font-medium text-[#00897B] ${khClass}`}
-            >
-              {card.stock}
-            </span>
-          </div>
-        </div>
-      </div>
-    );
-  }
+interface ChapterFiveCopy {
+  sectionLabel: string;
+  lookbookAriaLabel: string;
+  manifestoTokens: readonly ManifestoToken[];
+  plates: readonly [EditorialPlate, EditorialPlate, EditorialPlate];
+}
 
-  if (card.kind === "chat") {
-    return (
-      <div className="rounded-[20px] border border-black/20 bg-[#1D1D1F] p-3.5 sm:p-4 text-[#F5F5F7] shadow-[0_16px_36px_-18px_rgba(0,0,0,0.36)]">
-        <div className="flex items-center justify-between gap-2 text-[11px] text-[#A1A1AA]">
-          <span className="truncate font-medium text-[#F5F5F7]/90">
-            {card.handle}
-          </span>
-          <span className="shrink-0 rounded-full bg-white/[0.08] px-2 py-0.5 text-[10px] font-medium text-[#F5F5F7]/80">
-            DM
-          </span>
-        </div>
-        <p
-          className={`mt-2.5 text-[13px] sm:text-sm font-medium text-[#F5F5F7] ${
-            card.isKhmer
-              ? "font-khmer leading-relaxed"
-              : "leading-[1.45] tracking-[-0.01em]"
-          }`}
-        >
-          &ldquo;{card.message}&rdquo;
-        </p>
-        <div className="mt-3 flex items-center gap-1.5 border-t border-white/[0.10] pt-2.5 text-[11px] text-[#A1A1AA]">
-          <span
-            className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#5EEAD4]"
-            aria-hidden="true"
-          />
-          <span className={`truncate py-0.5 ${khClass}`}>{card.meta}</span>
-        </div>
-      </div>
-    );
-  }
+const UNLIT_RGB: readonly [number, number, number] = [184, 188, 198]; // #B8BCC6
+const LIT_INK_RGB: readonly [number, number, number] = [13, 13, 16]; // #0D0D10
+const LIT_JADE_RGB: readonly [number, number, number] = [0, 137, 123]; // #00897B
 
-  return (
-    <div className="overflow-hidden rounded-[20px] border border-black/[0.08] bg-white shadow-[0_12px_30px_-16px_rgba(0,0,0,0.16)]">
-      <div className="flex items-center justify-between gap-2 bg-[#00897B] px-3.5 py-2 text-[11px] font-medium text-white">
-        <span className="shrink-0">{card.format}</span>
-        <span className={`truncate py-0.5 text-white/90 ${khClass}`}>
-          {card.orderCode}
-        </span>
-      </div>
-      <div className="p-3.5">
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="font-display text-base font-semibold tracking-[-0.025em] tabular-nums text-[#1D1D1F]">
-              {card.amount}
-            </p>
-            <p className={`mt-1 text-[11px] text-[#6E6E73] ${khClass}`}>
-              {card.note}
-            </p>
-          </div>
-          <MiniQrGlyph />
-        </div>
-      </div>
-    </div>
-  );
+const EN_MANIFESTO_TOKENS: readonly ManifestoToken[] = [
+  { text: "Your" },
+  { text: "shop" },
+  { text: "never" },
+  { text: "closes" },
+  { text: "when" },
+  { text: "Phnom" },
+  { text: "Penh" },
+  { text: "scrolls" },
+  { text: "at" },
+  { text: "midnight." },
+  { text: "TokoAI" },
+  { text: "reads" },
+  { text: "real", accent: true },
+  { text: "spoken", accent: true },
+  { text: "Khmer,", accent: true },
+  { text: "checks" },
+  { text: "your" },
+  { text: "actual", accent: true },
+  { text: "shelf,", accent: true },
+  { text: "prepares" },
+  { text: "exact" },
+  { text: "Bakong", accent: true },
+  { text: "KHQR,", accent: true },
+  { text: "and" },
+  { text: "steps" },
+  { text: "aside" },
+  { text: "the" },
+  { text: "instant" },
+  { text: "you" },
+  { text: "tap" },
+  { text: "pause." },
+];
+
+// Never split Khmer by character — keep natural phrases intact so ligatures and diacritics never break.
+const KH_MANIFESTO_TOKENS: readonly ManifestoToken[] = [
+  { text: "ហាងរបស់អ្នកមិនបិទទ្វារឡើយ" },
+  { text: "ទោះភ្ញៀវឆាតមកពាក់កណ្តាលអធ្រាត្រ។" },
+  { text: "TokoAI យល់" },
+  { text: "ភាសាខ្មែរនិយាយពិត", accent: true },
+  { text: "ពិនិត្យ" },
+  { text: "ស្តុកលើធ្នើរពិត", accent: true },
+  { text: "រៀបចំសន្លឹក" },
+  { text: "Bakong KHQR", accent: true },
+  { text: "និងផ្អាកភ្លាមៗពេលអ្នកចង់ឆ្លើយផ្ទាល់។" },
+];
+
+const CHAPTER_FIVE_COPY: Record<LandingLang, ChapterFiveCopy> = {
+  en: {
+    sectionLabel: "05 / Philosophy",
+    lookbookAriaLabel: "TokoAI editorial studio lookbook",
+    manifestoTokens: EN_MANIFESTO_TOKENS,
+    plates: [
+      {
+        id: "editorial-boutique",
+        image: "/images/landing/editorial-boutique.png",
+        alt: "Sunlit architectural Phnom Penh boutique interior with neatly racked garments and warm shelving",
+        label: "01 · Saved shelf truth",
+        caption:
+          "Every reply quotes your real saved stock and sizes — never invented prices.",
+      },
+      {
+        id: "editorial-packing",
+        image: "/images/landing/editorial-packing.png",
+        alt: "Merchant hands packing a matte-black garment parcel on a clean studio counter",
+        label: "02 · Manual parcel control",
+        caption:
+          "Your team packs and hands off parcels cleanly with owner-attested COD tracking.",
+      },
+      {
+        id: "editorial-counter",
+        image: "/images/landing/editorial-counter.png",
+        alt: "Sunlit architectural boutique counter with a smartphone and canvas tote",
+        label: "03 · Instant human takeover",
+        caption:
+          "Step into any buyer conversation in one tap without losing a single message.",
+      },
+    ],
+  },
+  kh: {
+    sectionLabel: "០៥ / គោលការណ៍",
+    lookbookAriaLabel: "វិចិត្រសាលទិដ្ឋភាពហាង TokoAI",
+    manifestoTokens: KH_MANIFESTO_TOKENS,
+    plates: [
+      {
+        id: "editorial-boutique",
+        image: "/images/landing/editorial-boutique.png",
+        alt: "ទិដ្ឋភាពហាងសម្លៀកបំពាក់ទំនើបមានពន្លឺថ្ងៃ និងធ្នើររៀបចំទំនិញស្អាតបាត",
+        label: "០១ · ស្តុកពិតលើធ្នើរ",
+        caption:
+          "រាល់ការឆ្លើយសារដកស្រង់ចំនួនស្តុក និងទំហំដែលអ្នកបានរក្សាទុកពិតប្រាកដ — មិនប្រឌិតតម្លៃឡើយ។",
+      },
+      {
+        id: "editorial-packing",
+        image: "/images/landing/editorial-packing.png",
+        alt: "ដៃម្ចាស់ហាងកំពុងវេចខ្ចប់សម្លៀកបំពាក់ក្នុងប្រអប់ពណ៌ខ្មៅស្អាតបាត",
+        label: "០២ · គ្រប់គ្រងការវេចខ្ចប់ដោយផ្ទាល់",
+        caption:
+          "ក្រុមការងាររបស់អ្នកវេចខ្ចប់ និងប្រគល់កញ្ចប់ទំនិញដោយរលូន ជាមួយកំណត់ត្រា COD ដែលម្ចាស់ហាងបញ្ជាក់ផ្ទាល់។",
+      },
+      {
+        id: "editorial-counter",
+        image: "/images/landing/editorial-counter.png",
+        alt: "តុគិតលុយហាងទំនើបមានពន្លឺថ្ងៃ ជាមួយទូរស័ព្ទ និងកាបូបក្រណាត់",
+        label: "០៣ · ប្តូរមកឆ្លើយផ្ទាល់ភ្លាមៗ",
+        caption:
+          "ចូលឆ្លើយសារភ្ញៀវដោយផ្ទាល់បានភ្លាមដោយចុចតែម្តង ដោយមិនបាត់សារណាមួយឡើយ។",
+      },
+    ],
+  },
+};
+
+function clamp01(value: number): number {
+  return value < 0 ? 0 : value > 1 ? 1 : value;
+}
+
+function interpolateRgb(
+  from: readonly [number, number, number],
+  to: readonly [number, number, number],
+  t: number,
+): string {
+  const r = Math.round(from[0] + (to[0] - from[0]) * t);
+  const g = Math.round(from[1] + (to[1] - from[1]) * t);
+  const b = Math.round(from[2] + (to[2] - from[2]) * t);
+  return `rgb(${r}, ${g}, ${b})`;
 }
 
 export function KineticGalleryWall({ lang }: { lang: LandingLang }) {
-  const [activeStep, setActiveStep] = useState(0);
-  const { ref, progress } = useSectionScrollProgress<HTMLElement>();
   const reducedMotion = usePrefersReducedMotion();
+  const copy = CHAPTER_FIVE_COPY[lang];
+  const isKh = lang === "kh";
 
-  const copy = KINETIC_WALL_COPY[lang];
-  const indexLabel = lang === "kh" ? "០៥ / បញ្ជីទំនិញ" : "05 / Catalog";
-  const khClass = lang === "kh" ? "font-khmer leading-relaxed" : "";
-  const tokenCount = copy.headingTokens.length;
+  const manifestoRef = useRef<HTMLDivElement | null>(null);
+  const tokenRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const plateCurtainRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const plateMediaRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    const tokens = CHAPTER_FIVE_COPY[lang].manifestoTokens;
+    tokenRefs.current.length = tokens.length;
+
+    const applyReducedState = () => {
+      for (let i = 0; i < tokens.length; i += 1) {
+        const span = tokenRefs.current[i];
+        if (!span) continue;
+        span.style.opacity = "1";
+        span.style.color = tokens[i].accent ? "#00897B" : "#0D0D10";
+      }
+
+      for (let i = 0; i < 3; i += 1) {
+        const curtain = plateCurtainRefs.current[i];
+        const media = plateMediaRefs.current[i];
+        if (curtain) {
+          curtain.style.clipPath = "inset(0% 0 0 0 round 28px)";
+        }
+        if (media) {
+          media.style.transform = "scale(1)";
+        }
+      }
+    };
+
+    if (reducedMotion) {
+      applyReducedState();
+      return;
+    }
+
+    let rafId = 0;
+
+    const updateScrollChoreography = () => {
+      rafId = 0;
+      const vh = window.innerHeight || 800;
+
+      // Part A: Scroll-scrubbed manifesto illumination (0.16 -> 1.0, #B8BCC6 -> #0D0D10 / #00897B)
+      const manifestoEl = manifestoRef.current;
+      if (manifestoEl) {
+        const rect = manifestoEl.getBoundingClientRect();
+        const startY = vh * 0.84;
+        const endY = Math.min(vh * 0.22, vh * 0.68 - rect.height);
+        const progress = clamp01(
+          (startY - rect.top) / Math.max(1, startY - endY),
+        );
+
+        const count = tokens.length;
+        const windowSpan = Math.min(0.24, 2.2 / Math.max(1, count));
+        const travelSpan = Math.max(0.0001, 1 - windowSpan);
+
+        for (let i = 0; i < count; i += 1) {
+          const span = tokenRefs.current[i];
+          if (!span) continue;
+          const tokenStart = (i / Math.max(1, count)) * travelSpan;
+          const local = clamp01((progress - tokenStart) / windowSpan);
+          const eased = local * local * (3 - 2 * local);
+
+          span.style.opacity = (0.16 + 0.84 * eased).toFixed(3);
+          span.style.color = interpolateRgb(
+            UNLIT_RGB,
+            tokens[i].accent ? LIT_JADE_RGB : LIT_INK_RGB,
+            eased,
+          );
+        }
+      }
+
+      // Part B: Architectural clip-path curtain (14% -> 0%) + inner image scale settle (1.10 -> 1.00)
+      for (let i = 0; i < 3; i += 1) {
+        const curtain = plateCurtainRefs.current[i];
+        const media = plateMediaRefs.current[i];
+        if (!curtain || !media) continue;
+
+        const rect = curtain.getBoundingClientRect();
+        const enterY = vh * 0.96;
+        const settleY = vh * 0.28;
+        const raw = clamp01((enterY - rect.top) / Math.max(1, enterY - settleY));
+        const eased = 1 - Math.pow(1 - raw, 3);
+
+        const insetTop = (14 * (1 - eased)).toFixed(2);
+        const scale = (1.1 - 0.1 * eased).toFixed(4);
+
+        curtain.style.clipPath = `inset(${insetTop}% 0 0 0 round 28px)`;
+        media.style.transform = `translate3d(0, 0, 0) scale(${scale})`;
+      }
+    };
+
+    const scheduleFrame = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateScrollChoreography);
+      }
+    };
+
+    updateScrollChoreography();
+    window.addEventListener("scroll", scheduleFrame, { passive: true });
+    window.addEventListener("resize", scheduleFrame, { passive: true });
+
+    return () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+      }
+      window.removeEventListener("scroll", scheduleFrame);
+      window.removeEventListener("resize", scheduleFrame);
+    };
+  }, [lang, reducedMotion]);
+
+  const [leadPlate, packingPlate, counterPlate] = copy.plates;
 
   return (
     <section
       id="how-it-works"
-      ref={ref}
-      className="relative bg-[#0A0A0C] pt-5 sm:pt-8 lg:pt-12 scroll-mt-4"
+      className="relative bg-[#0A0A0C] pt-5 sm:pt-8 lg:pt-12 scroll-mt-24"
     >
-      {/* Subtle studio top light catch bridging Chapter 4 Obsidian into the rising pure-white gallery sheet */}
+      {/* Subtle studio light catch bridging Chapter 4 Obsidian into the rising pure-white sheet */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[radial-gradient(65%_100%_at_50%_100%,rgba(0,168,150,0.12),transparent_72%)]"
       />
 
-      {/* Rising Architectural Pure-White Gallery Sheet (Obsidian -> Pure #FFFFFF Handover) */}
-      <div className="relative rounded-t-[32px] sm:rounded-t-[44px] lg:rounded-t-[56px] bg-white text-[#1D1D1F] py-24 sm:py-32 shadow-[0_-24px_70px_-24px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-black/[0.05] overflow-hidden">
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
-            {/* Left 6 cols: Premotio-Inspired Tilted Kinetic Marquee Wall */}
-            <div className="lg:col-span-6">
-              <div className="toko-marquee-group relative h-[440px] sm:h-[540px] lg:h-[584px] rounded-[28px] bg-[#F6F7F9] border border-black/[0.08] overflow-hidden shadow-[0_24px_60px_-34px_rgba(13,13,16,0.16)]">
-                {/* Top & bottom soft mask gradients for smooth card entrance/exit */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 z-10 h-20 bg-gradient-to-b from-[#F6F7F9] via-[#F6F7F9]/80 to-transparent"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-t from-[#F6F7F9] via-[#F6F7F9]/85 to-transparent"
-                />
+      {/* Rising Architectural Pure-White Sheet (Obsidian -> Pure #FFFFFF Handover) */}
+      <div className="relative rounded-t-[32px] sm:rounded-t-[44px] lg:rounded-t-[56px] bg-white text-[#0D0D10] shadow-[0_-24px_70px_-24px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-black/[0.05] overflow-hidden">
+        {/* Part A: Full-Viewport Scroll-Scrubbed Editorial Manifesto */}
+        <div
+          ref={manifestoRef}
+          className="mx-auto max-w-[1320px] px-6 sm:px-10 lg:px-16 py-28 sm:py-36 lg:py-44"
+        >
+          <p
+            className={`mb-8 sm:mb-10 text-xs font-semibold text-[#86868B] ${
+              isKh
+                ? "font-khmer leading-relaxed tracking-normal"
+                : "font-display tracking-[0.06em] tabular-nums"
+            }`}
+          >
+            {copy.sectionLabel}
+          </p>
 
-                {/* Tilted 2-column opposing infinite marquee */}
-                <div
-                  className="grid h-full grid-cols-2 gap-3.5 sm:gap-4 px-3 sm:px-5"
-                  style={{ transform: "rotate(-8deg) scale(1.12)" }}
+          <h2
+            className={`text-[2.15rem] sm:text-[3.35rem] lg:text-[4.45rem] ${
+              isKh
+                ? "font-khmer font-semibold leading-[1.42] tracking-normal"
+                : "font-display font-bold leading-[1.04] tracking-[-0.03em]"
+            }`}
+          >
+            {copy.manifestoTokens.map((token, index) => (
+              <span key={`${lang}-${index}`}>
+                <span
+                  ref={(el) => {
+                    tokenRefs.current[index] = el;
+                  }}
+                  style={{
+                    opacity: reducedMotion ? 1 : 0.16,
+                    color: reducedMotion
+                      ? token.accent
+                        ? "#00897B"
+                        : "#0D0D10"
+                      : "#B8BCC6",
+                  }}
+                  className={reducedMotion ? undefined : "will-change-[opacity]"}
                 >
-                  {/* Column A — Glides UP */}
-                  <div className="overflow-hidden">
-                    <div className="toko-marquee-up flex flex-col">
-                      <div className="flex flex-col gap-3.5 sm:gap-4 pb-3.5 sm:pb-4">
-                        {copy.columnA.map((card) => (
-                          <WallCard key={card.id} card={card} lang={lang} />
-                        ))}
-                      </div>
-                      <div
-                        aria-hidden="true"
-                        className="flex flex-col gap-3.5 sm:gap-4 pb-3.5 sm:pb-4"
-                      >
-                        {copy.columnA.map((card) => (
-                          <WallCard
-                            key={`${card.id}-dup`}
-                            card={card}
-                            lang={lang}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  </div>
+                  {token.text}
+                </span>
+                {index < copy.manifestoTokens.length - 1 ? " " : null}
+              </span>
+            ))}
+          </h2>
+        </div>
 
-                  {/* Column B — Glides DOWN */}
-                  <div className="overflow-hidden">
-                    <div className="toko-marquee-down flex flex-col">
-                      <div className="flex flex-col gap-3.5 sm:gap-4 pb-3.5 sm:pb-4">
-                        {copy.columnB.map((card) => (
-                          <WallCard key={card.id} card={card} lang={lang} />
-                        ))}
-                      </div>
-                      <div
-                        aria-hidden="true"
-                        className="flex flex-col gap-3.5 sm:gap-4 pb-3.5 sm:pb-4"
-                      >
-                        {copy.columnB.map((card) => (
-                          <WallCard
-                            key={`${card.id}-dup`}
-                            card={card}
-                            lang={lang}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Quiet hover-to-pause indicator */}
-                <div className="pointer-events-none absolute bottom-3.5 right-3.5 z-20">
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-white/95 px-3 py-1 text-[11px] font-medium text-[#6E6E73] backdrop-blur-md shadow-2xs ${khClass}`}
-                  >
-                    <span
-                      className="h-1.5 w-1.5 rounded-full bg-[#1D1D1F]/60"
-                      aria-hidden="true"
-                    />
-                    {copy.hoverHint}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Right 6 cols: Scroll-Illuminated Editorial Headline + 3 Interactive Workflow Steps */}
-            <div className="lg:col-span-6 lg:pl-4">
-              <p
-                className={`mb-5 text-xs font-medium text-[#6E6E73] ${
-                  lang === "kh"
-                    ? "font-khmer leading-relaxed tracking-normal"
-                    : "font-display tracking-[0.04em] tabular-nums"
-                }`}
-              >
-                {indexLabel}
-              </p>
-
-              <h2
-                className={`text-[#1D1D1F] ${
-                  lang === "kh"
-                    ? "font-khmer text-[2rem] sm:text-[2.6rem] lg:text-[3rem] font-semibold leading-[1.35] tracking-normal"
-                    : "font-display text-[2.625rem] sm:text-[3.25rem] lg:text-[3.625rem] font-bold tracking-[-0.04em] leading-[0.98]"
-                }`}
-              >
-                {copy.headingTokens.map((token, idx) => {
-                  const start = 0.05 + (idx / Math.max(1, tokenCount)) * 0.16;
-                  const end = start + 0.12;
-                  const reveal = reducedMotion
-                    ? 1
-                    : Math.max(
-                        0,
-                        Math.min(1, (progress - start) / (end - start)),
-                      );
-                  const opacity = 0.32 + reveal * 0.68;
-
-                  return (
-                    <span
-                      key={`${lang}-${idx}-${token.text}`}
-                      style={{ opacity }}
-                      className={`inline-block mr-[0.22em] last:mr-0 transition-opacity duration-200 toko-ease ${
-                        token.accent ? "text-[#00897B]" : ""
-                      }`}
-                    >
-                      {token.text}
-                    </span>
-                  );
-                })}
-              </h2>
-
-              <p
-                className={`mt-5 max-w-xl text-base sm:text-[1.0625rem] text-[#6E6E73] ${
-                  lang === "kh" ? "font-khmer leading-relaxed" : "leading-[1.6]"
-                }`}
-              >
-                {copy.subtitle}
-              </p>
-
-              {/* 3 Clean Interactive Workflow Rows */}
+        {/* Part B: Architectural Editorial Lookbook with Scroll-Linked Clip-Path Curtains */}
+        <div
+          role="region"
+          aria-label={copy.lookbookAriaLabel}
+          className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16 pb-28 sm:pb-36"
+        >
+          {/* Plate 01 — Lead Full-Width Cinema Frame */}
+          <figure>
+            <div
+              ref={(el) => {
+                plateCurtainRefs.current[0] = el;
+              }}
+              style={{
+                clipPath: reducedMotion
+                  ? "inset(0% 0 0 0 round 28px)"
+                  : "inset(14% 0 0 0 round 28px)",
+              }}
+              className={`relative aspect-[16/9] lg:aspect-[21/9] w-full overflow-hidden rounded-[28px] bg-[#F4F4F6] ${
+                reducedMotion ? "" : "will-change-[clip-path]"
+              }`}
+            >
               <div
-                role="region"
-                aria-label={copy.stepsLabel}
-                className="mt-9 sm:mt-11 border-t border-black/[0.08]"
+                ref={(el) => {
+                  plateMediaRefs.current[0] = el;
+                }}
+                style={{
+                  transform: reducedMotion
+                    ? "scale(1)"
+                    : "translate3d(0, 0, 0) scale(1.1)",
+                }}
+                className={`relative h-full w-full ${
+                  reducedMotion ? "" : "will-change-transform"
+                }`}
               >
-                {copy.steps.map((step, index) => {
-                  const isActive = activeStep === index;
-                  const panelId = `kinetic-step-panel-${step.number}`;
-
-                  return (
-                    <div
-                      key={step.number}
-                      className="border-b border-black/[0.08]"
-                    >
-                      <button
-                        type="button"
-                        aria-expanded={isActive}
-                        aria-controls={panelId}
-                        onClick={() => setActiveStep(index)}
-                        className="group flex w-full min-h-14 items-center justify-between gap-4 py-4 sm:py-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] rounded-lg"
-                      >
-                        <span className="flex items-baseline gap-4 min-w-0">
-                          <span
-                            className={`shrink-0 font-display text-xs font-medium tabular-nums transition-colors duration-300 toko-ease ${
-                              isActive ? "text-[#00897B]" : "text-[#86868B]"
-                            }`}
-                          >
-                            {step.number}
-                          </span>
-                          <span
-                            className={`text-[15px] sm:text-base font-medium tracking-[-0.015em] transition-colors duration-300 toko-ease ${
-                              isActive
-                                ? "text-[#1D1D1F]"
-                                : "text-[#6E6E73] group-hover:text-[#1D1D1F]"
-                            } ${khClass}`}
-                          >
-                            {step.title}
-                          </span>
-                        </span>
-
-                        <span
-                          aria-hidden="true"
-                          className={`h-2 w-2 shrink-0 rounded-full transition-all duration-300 toko-ease ${
-                            isActive
-                              ? "bg-[#00897B] scale-100"
-                              : "bg-black/20 scale-75 group-hover:bg-black/40"
-                          }`}
-                        />
-                      </button>
-
-                      <div
-                        id={panelId}
-                        className={`grid transition-[grid-template-rows,opacity] duration-300 toko-ease ${
-                          isActive
-                            ? "grid-rows-[1fr] opacity-100"
-                            : "grid-rows-[0fr] opacity-0"
-                        }`}
-                      >
-                        <div className="overflow-hidden">
-                          <p
-                            className={`pb-5 pl-8 pr-2 sm:pr-4 text-sm sm:text-[15px] text-[#6E6E73] ${
-                              lang === "kh"
-                                ? "font-khmer leading-relaxed"
-                                : "leading-[1.6]"
-                            }`}
-                          >
-                            {step.detail}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
+                <Image
+                  src={leadPlate.image}
+                  alt={leadPlate.alt}
+                  fill
+                  sizes="(min-width: 1440px) 1312px, (min-width: 1024px) calc(100vw - 128px), (min-width: 640px) calc(100vw - 80px), calc(100vw - 48px)"
+                  unoptimized
+                  className="object-cover"
+                />
               </div>
             </div>
+
+            <figcaption className="mt-4 pt-4 border-t border-black/[0.08] flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 sm:gap-4">
+              <span
+                className={`shrink-0 text-[13px] sm:text-[14px] font-semibold text-[#0D0D10] ${
+                  isKh
+                    ? "font-khmer leading-relaxed tracking-normal"
+                    : "font-display tracking-[-0.01em] tabular-nums"
+                }`}
+              >
+                {leadPlate.label}
+              </span>
+              <span
+                className={`text-[13.5px] sm:text-[14.5px] text-[#6E6E73] sm:text-right max-w-xl ${
+                  isKh ? "font-khmer leading-relaxed" : "leading-[1.55]"
+                }`}
+              >
+                {leadPlate.caption}
+              </span>
+            </figcaption>
+          </figure>
+
+          {/* Asymmetric 2-Column Editorial Split Below */}
+          <div className="mt-8 sm:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10">
+            {/* Plate 02 — Left 7 Columns */}
+            <figure className="lg:col-span-7">
+              <div
+                ref={(el) => {
+                  plateCurtainRefs.current[1] = el;
+                }}
+                style={{
+                  clipPath: reducedMotion
+                    ? "inset(0% 0 0 0 round 28px)"
+                    : "inset(14% 0 0 0 round 28px)",
+                }}
+                className={`relative aspect-[4/3] w-full overflow-hidden rounded-[28px] bg-[#F4F4F6] ${
+                  reducedMotion ? "" : "will-change-[clip-path]"
+                }`}
+              >
+                <div
+                  ref={(el) => {
+                    plateMediaRefs.current[1] = el;
+                  }}
+                  style={{
+                    transform: reducedMotion
+                      ? "scale(1)"
+                      : "translate3d(0, 0, 0) scale(1.1)",
+                  }}
+                  className={`relative h-full w-full ${
+                    reducedMotion ? "" : "will-change-transform"
+                  }`}
+                >
+                  <Image
+                    src={packingPlate.image}
+                    alt={packingPlate.alt}
+                    fill
+                    sizes="(min-width: 1440px) 748px, (min-width: 1024px) 54vw, (min-width: 640px) calc(100vw - 80px), calc(100vw - 48px)"
+                    unoptimized
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+
+              <figcaption className="mt-4 pt-4 border-t border-black/[0.08] flex flex-col md:flex-row md:items-baseline md:justify-between gap-2 md:gap-4">
+                <span
+                  className={`shrink-0 text-[13px] sm:text-[14px] font-semibold text-[#0D0D10] ${
+                    isKh
+                      ? "font-khmer leading-relaxed tracking-normal"
+                      : "font-display tracking-[-0.01em] tabular-nums"
+                  }`}
+                >
+                  {packingPlate.label}
+                </span>
+                <span
+                  className={`text-[13.5px] sm:text-[14.5px] text-[#6E6E73] md:text-right max-w-md ${
+                    isKh ? "font-khmer leading-relaxed" : "leading-[1.55]"
+                  }`}
+                >
+                  {packingPlate.caption}
+                </span>
+              </figcaption>
+            </figure>
+
+            {/* Plate 03 — Right 5 Columns with Staggered Gallery Rhythm */}
+            <figure className="lg:col-span-5 lg:pt-16">
+              <div
+                ref={(el) => {
+                  plateCurtainRefs.current[2] = el;
+                }}
+                style={{
+                  clipPath: reducedMotion
+                    ? "inset(0% 0 0 0 round 28px)"
+                    : "inset(14% 0 0 0 round 28px)",
+                }}
+                className={`relative aspect-[4/3.6] w-full overflow-hidden rounded-[28px] bg-[#F4F4F6] ${
+                  reducedMotion ? "" : "will-change-[clip-path]"
+                }`}
+              >
+                <div
+                  ref={(el) => {
+                    plateMediaRefs.current[2] = el;
+                  }}
+                  style={{
+                    transform: reducedMotion
+                      ? "scale(1)"
+                      : "translate3d(0, 0, 0) scale(1.1)",
+                  }}
+                  className={`relative h-full w-full ${
+                    reducedMotion ? "" : "will-change-transform"
+                  }`}
+                >
+                  <Image
+                    src={counterPlate.image}
+                    alt={counterPlate.alt}
+                    fill
+                    sizes="(min-width: 1440px) 524px, (min-width: 1024px) 38vw, (min-width: 640px) calc(100vw - 80px), calc(100vw - 48px)"
+                    unoptimized
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+
+              <figcaption className="mt-4 pt-4 border-t border-black/[0.08] flex flex-col xl:flex-row xl:items-baseline xl:justify-between gap-2 xl:gap-4">
+                <span
+                  className={`shrink-0 text-[13px] sm:text-[14px] font-semibold text-[#0D0D10] ${
+                    isKh
+                      ? "font-khmer leading-relaxed tracking-normal"
+                      : "font-display tracking-[-0.01em] tabular-nums"
+                  }`}
+                >
+                  {counterPlate.label}
+                </span>
+                <span
+                  className={`text-[13.5px] sm:text-[14.5px] text-[#6E6E73] xl:text-right max-w-sm ${
+                    isKh ? "font-khmer leading-relaxed" : "leading-[1.55]"
+                  }`}
+                >
+                  {counterPlate.caption}
+                </span>
+              </figcaption>
+            </figure>
           </div>
         </div>
       </div>

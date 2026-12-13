@@ -77,8 +77,9 @@ function interpolateStageColor(p: number): string {
 }
 
 /**
- * Dead-center Hero (Orange Panda depth sandwich) -> Right Glide (Ch 2) ->
- * 360deg Titanium Flip Left into KHQR (Ch 3) -> Right Obsidian Takeover (Ch 4).
+ * Balanced Hero Center-Right (leaves clean right air for ambient floating cards, zero text clash) ->
+ * Full Right Glide (Ch 2 Stock) -> 360deg Titanium Flip Left into Crimson KHQR (Ch 3) ->
+ * Right Cinema Obsidian Takeover (Ch 4).
  */
 function computeDesktopPose(
   p: number,
@@ -92,29 +93,30 @@ function computeDesktopPose(
   velY: number,
 ): Phone3DPose {
   const shiftX = clamp(stageWidth * 0.215, 195, 276);
+  const heroX = clamp(stageWidth * 0.095, 96, 138);
   const vhScale = clamp((stageHeight - 190) / 620, 0.78, 1.02);
-  const centerToRight = smoothstep(0.05, 0.28, p);
+  const heroToRight = smoothstep(0.05, 0.28, p);
   const flipT = smoothstep(0.38, 0.62, p);
   const moveBackT = smoothstep(0.68, 0.88, p);
   const obsidianMix = smoothstep(0.7, 0.86, p);
 
-  let x = lerp(0, shiftX, centerToRight);
-  let y = idleY - 12;
-  let rotateY = lerp(-7, -20, centerToRight);
-  let rotateX = lerp(4, 4, centerToRight);
-  let rotateZ = lerp(-1, 1, centerToRight);
-  let scale = lerp(0.96, 1.01, centerToRight) * vhScale;
+  let x = lerp(heroX, shiftX, heroToRight);
+  let y = idleY - 16;
+  let rotateY = lerp(-12, -20, heroToRight);
+  let rotateX = lerp(5, 4, heroToRight);
+  let rotateZ = lerp(-1.5, 1, heroToRight);
+  let scale = lerp(0.98, 1.01, heroToRight) * vhScale;
 
   if (p >= 0.28 && p < 0.66) {
     x = lerp(shiftX, -shiftX, flipT);
-    y = idleY - 14 - Math.sin(flipT * Math.PI) * 16;
+    y = idleY - 16 - Math.sin(flipT * Math.PI) * 16;
     rotateY = lerp(-20, 378, flipT);
     rotateX = lerp(4, 5, flipT) + Math.sin(flipT * Math.PI) * 5;
     rotateZ = lerp(1, -1.5, flipT) - Math.sin(flipT * Math.PI) * 3;
     scale = (1.01 - Math.sin(flipT * Math.PI) * 0.06) * vhScale;
   } else if (p >= 0.66) {
     x = lerp(-shiftX, shiftX, moveBackT);
-    y = idleY - 14 - Math.sin(moveBackT * Math.PI) * 10;
+    y = idleY - 16 - Math.sin(moveBackT * Math.PI) * 10;
     rotateY = lerp(378, 344, moveBackT);
     rotateX = 5;
     rotateZ = lerp(-1.5, 1.2, moveBackT);
@@ -227,10 +229,14 @@ export function PhoneStoryStage({
   const stageRef = useRef<HTMLDivElement | null>(null);
   const obsidianRimRef = useRef<HTMLDivElement | null>(null);
   const watermarkRef = useRef<HTMLDivElement | null>(null);
-  const heroLayerRef = useRef<HTMLDivElement | null>(null);
   const mobileSectionRef = useRef<HTMLElement | null>(null);
   const storyRefs = useRef<(HTMLDivElement | null)[]>([null, null, null, null]);
   const lenisRef = useRef<Lenis | null>(null);
+
+  // Single WebGL context guard: mount ONLY desktop OR mobile Phone3DWebGL
+  const [viewportMode, setViewportMode] = useState<"ssr" | "desktop" | "mobile">(
+    "ssr",
+  );
 
   // Discrete React state ONLY — zero per-frame React re-renders!
   const [desktopChapter, setDesktopChapter] = useState<PhoneChapterIndex>(0);
@@ -275,6 +281,16 @@ export function PhoneStoryStage({
   const lastMobileObsRef = useRef(false);
   const lastHintRef = useRef(true);
   const lastNavDarkRef = useRef(false);
+
+  // Track exact lg breakpoint so only ONE WebGL context mounts at any time
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setViewportMode(mq.matches ? "desktop" : "mobile");
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   // Premotio-style inline rolling parenthetical word cadence
   useEffect(() => {
@@ -492,27 +508,17 @@ export function PhoneStoryStage({
           interpolateStageColor(mp);
       }
 
-      // Monumental bottom TokoAI watermark depth parallax + smooth dissolve
+      // Whisper-subtle architectural TokoAI horizon watermark parallax + clean dissolve
       if (watermarkRef.current) {
-        const wmFade = 1 - smoothstep(0.02, 0.17, p);
-        const wmShiftY = smoothstep(0.0, 0.2, p) * 56;
+        const wmFade = 1 - smoothstep(0.02, 0.18, p);
+        const wmShiftY = smoothstep(0.0, 0.2, p) * 44;
         const wmShiftX = -normPtrX * 14;
         watermarkRef.current.style.opacity = wmFade.toFixed(3);
         watermarkRef.current.style.transform = `translate3d(${wmShiftX.toFixed(1)}px, ${wmShiftY.toFixed(1)}px, 0)`;
       }
 
-      // Chapter 0 Hero Corner Frame visibility
-      if (heroLayerRef.current) {
-        const vis0 = getStoryVisibility(p, 0);
-        heroLayerRef.current.style.opacity = vis0.opacity.toFixed(3);
-        heroLayerRef.current.style.transform = `translate3d(0, ${vis0.translateY.toFixed(1)}px, 0)`;
-        const active0 = vis0.opacity > 0.45;
-        heroLayerRef.current.style.pointerEvents = active0 ? "auto" : "none";
-        heroLayerRef.current.setAttribute("aria-hidden", active0 ? "false" : "true");
-      }
-
-      // Chapters 1..3 Lateral Storytelling Blocks
-      for (let i = 1; i < 4; i += 1) {
+      // All 4 Editorial Story Blocks (Ch 0..3) unified with Chapter 4's clean 50/50 poise
+      for (let i = 0; i < 4; i += 1) {
         const node = storyRefs.current[i];
         if (!node) continue;
         const vis = getStoryVisibility(p, i as PhoneChapterIndex);
@@ -586,15 +592,13 @@ export function PhoneStoryStage({
     pointerTargetRef.current = { x: 0.5, y: 0.5, active: false };
   };
 
-  const heroChapter = copy.chapters[0];
-  const lateralChapters = copy.chapters.slice(1);
   const activeMobileCopy = copy.chapters[mobileChapter];
   const rollingWord = HERO_ROLLING_WORDS[lang][rollingWordIdx];
 
   return (
     <div id="walkthrough" ref={outerRef}>
       {/* ================================================================
-          DESKTOP (>= lg): 430vh Orange Panda x Premotio 3D Depth Runway
+          DESKTOP (>= lg): 430vh Awwwards Clean 3D Depth Runway
           ================================================================ */}
       <section
         ref={runwayRef}
@@ -627,34 +631,36 @@ export function PhoneStoryStage({
             }}
           />
 
-          {/* z-[5]: Premotio Floating Depth-of-Field Studio Product Cards (Hero Only) */}
+          {/* z-[5]: Collision-Free Premotio Floating Studio Cards (Right Flank Hero Only) */}
           <HeroAmbientCards
             cursorRef={cursorRef}
             progressRef={progressRef}
             isVisible={stageVisible}
           />
 
-          {/* z-10: Orange Panda Monumental Bottom Horizon Wordmark BEHIND the 3D iPhone */}
+          {/* z-10: Whisper-Subtle Architectural TokoAI Watermark (never fights chapter pill) */}
           <div
             ref={watermarkRef}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-[-2.5vh] z-10 flex justify-center overflow-hidden select-none"
+            className="pointer-events-none absolute inset-x-0 bottom-[10vh] z-10 flex justify-center overflow-hidden select-none"
           >
-            <span className="font-display text-[19vw] font-bold leading-[0.80] tracking-[-0.055em] text-[#0D0D10]/[0.92] whitespace-nowrap">
+            <span className="font-display text-[17.5vw] font-bold leading-[0.82] tracking-[-0.045em] text-[#0D0D10]/[0.05] whitespace-nowrap">
               TokoAI
             </span>
           </div>
 
-          {/* z-20: Real WebGL iPhone 15 Pro + Hybrid Interactive Screen Layer (IN FRONT of Wordmark!) */}
+          {/* z-20: Single WebGL iPhone 15 Pro + Hybrid Interactive Screen Layer */}
           <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
-            <Phone3DWebGL
-              poseRef={desktopPoseRef}
-              cursorRef={cursorRef}
-              activeChapter={desktopChapter}
-              lang={lang}
-              isVisible={stageVisible}
-              onLoadProgress={onModelProgress}
-            />
+            {viewportMode === "desktop" ? (
+              <Phone3DWebGL
+                poseRef={desktopPoseRef}
+                cursorRef={cursorRef}
+                activeChapter={desktopChapter}
+                lang={lang}
+                isVisible={stageVisible}
+                onLoadProgress={onModelProgress}
+              />
+            ) : null}
           </div>
 
           {/* Premotio Right-Edge Vernier Scroll Ruler */}
@@ -664,105 +670,10 @@ export function PhoneStoryStage({
             isVisible={stageVisible}
           />
 
-          {/* z-30: Chapter 0 — Orange Panda x Premotio Corner-Anchored Gallery Hero Frame */}
-          <div
-            ref={heroLayerRef}
-            className="pointer-events-none absolute inset-0 z-30 mx-auto max-w-[1380px] px-8 xl:px-12"
-            style={{ opacity: 1, pointerEvents: "auto" }}
-          >
-            {/* Top-Left Poster Headline */}
-            <div className="pointer-events-auto absolute left-8 xl:left-12 top-24 max-w-[440px]">
-              <h1
-                className={`text-[3.25rem] xl:text-[4.35rem] font-bold ${
-                  lang === "kh"
-                    ? "font-khmer font-semibold leading-[1.32] tracking-normal"
-                    : "font-display leading-[0.90] tracking-[-0.045em]"
-                } text-[#0D0D10]`}
-              >
-                {heroChapter.headlineLines.map((line) => (
-                  <span key={line} className="block">
-                    {line}
-                  </span>
-                ))}
-                <span className="block text-[#00897B]">
-                  <span aria-hidden="true">(</span>
-                  <span className="toko-paren-slot px-[0.05em]">
-                    <span
-                      key={`${lang}-${rollingWord}`}
-                      className="toko-paren-roll"
-                    >
-                      {rollingWord}
-                    </span>
-                  </span>
-                  <span aria-hidden="true">)</span>
-                </span>
-              </h1>
-            </div>
-
-            {/* Top-Right Architectural Utility & CTA Block (Orange Panda precision box) */}
-            <div className="pointer-events-auto absolute right-10 xl:right-14 top-24 w-[285px] xl:w-[310px] rounded-[20px] bg-[#0D0D10] p-5 text-white shadow-[0_24px_60px_-24px_rgba(0,0,0,0.35)]">
-              <p
-                className={`text-[13px] xl:text-[13.5px] text-white/80 ${
-                  lang === "kh"
-                    ? "font-khmer leading-[1.8]"
-                    : "font-medium leading-[1.52]"
-                }`}
-              >
-                {heroChapter.body}
-              </p>
-
-              <div className="mt-4 flex flex-col gap-2">
-                <Link
-                  href="/register"
-                  className={`group inline-flex min-h-11 items-center justify-between rounded-full bg-white px-4 text-[13px] font-semibold text-[#0D0D10] transition-all duration-300 toko-ease hover:bg-[#F5F5F7] ${khClass}`}
-                >
-                  <span>{copy.primaryCta}</span>
-                  <ArrowRight
-                    size={14}
-                    aria-hidden="true"
-                    className="transition-transform duration-300 toko-ease group-hover:translate-x-0.5"
-                  />
-                </Link>
-                <button
-                  type="button"
-                  onClick={toggleAutoTour}
-                  className={`inline-flex min-h-10 items-center justify-between rounded-full border border-white/15 bg-white/[0.06] px-4 text-[12.5px] font-medium text-white/90 transition-colors hover:bg-white/[0.12] ${khClass}`}
-                >
-                  <span>{copy.secondaryCta}</span>
-                  {isAutoTouring ? (
-                    <Square size={12} aria-hidden="true" />
-                  ) : (
-                    <Play size={12} aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Subtle Premotio Stepped Micro-Statements framing lower corners */}
-            <div className="pointer-events-none absolute left-8 xl:left-12 bottom-28 max-w-[230px]">
-              <p
-                className={`text-[12px] font-semibold text-[#0D0D10]/75 ${khClass}`}
-              >
-                {lang === "kh"
-                  ? "ឆ្លើយសារខ្មែរធម្មជាតិ ផ្អែកលើស្តុកពិត"
-                  : "Natural spoken Khmer replies grounded in real saved stock."}
-              </p>
-            </div>
-
-            <div className="pointer-events-none absolute right-12 xl:right-16 bottom-28 max-w-[225px] text-right">
-              <p
-                className={`text-[12px] font-semibold text-[#0D0D10]/75 ${khClass}`}
-              >
-                {lang === "kh"
-                  ? "សន្លឹក KHQR ពិត និងផ្អាក AI ក្នុង ១ ចុច"
-                  : "Order-specific KHQR prep with 1-tap owner takeover."}
-              </p>
-            </div>
-          </div>
-
-          {/* z-30: Chapters 2–4 Lateral Editorial Storytelling synchronized to scroll */}
+          {/* z-30: All 4 Editorial Chapters with Unified Chapter-4-Grade Calm Poise */}
           <div className="pointer-events-none relative z-30 mx-auto h-full max-w-6xl px-8 xl:px-10">
-            {lateralChapters.map((chapter) => {
+            {copy.chapters.map((chapter) => {
+              const isHero = chapter.index === 0;
               const isDarkStory = chapter.index === 3;
 
               return (
@@ -771,16 +682,20 @@ export function PhoneStoryStage({
                   ref={(el) => {
                     storyRefs.current[chapter.index] = el;
                   }}
-                  aria-hidden="true"
-                  className={`absolute top-1/2 w-[44%] max-w-[475px] ${
-                    chapter.align === "right"
-                      ? "right-10 xl:right-12"
-                      : "left-8 xl:left-10"
+                  aria-hidden={!isHero}
+                  className={`absolute top-1/2 ${
+                    isHero
+                      ? "left-8 xl:left-10 w-[40%] max-w-[440px]"
+                      : chapter.align === "right"
+                        ? "right-10 xl:right-12 w-[44%] max-w-[475px]"
+                        : "left-8 xl:left-10 w-[44%] max-w-[475px]"
                   }`}
                   style={{
-                    opacity: 0,
-                    transform: "translate3d(0, calc(-50% + 26px), 0)",
-                    pointerEvents: "none",
+                    opacity: isHero ? 1 : 0,
+                    transform: isHero
+                      ? "translate3d(0, -50%, 0)"
+                      : "translate3d(0, calc(-50% + 26px), 0)",
+                    pointerEvents: isHero ? "auto" : "none",
                   }}
                 >
                   <p
@@ -791,38 +706,92 @@ export function PhoneStoryStage({
                     {chapter.stepTag}
                   </p>
 
-                  <h2
-                    className={`mt-4 text-[3rem] xl:text-[3.95rem] font-bold ${
-                      lang === "kh"
-                        ? "font-khmer font-semibold leading-[1.34] tracking-normal"
-                        : "font-display leading-[0.94] tracking-[-0.044em]"
-                    } ${isDarkStory ? "text-[#F5F5F7]" : "text-[#0D0D10]"}`}
-                  >
-                    {chapter.headlineLines.map((line) => (
-                      <span key={line} className="block">
-                        {line}
-                      </span>
-                    ))}
-                    <span
-                      className={`block ${
-                        isDarkStory ? "text-[#5EEAD4]" : "text-[#00897B]"
-                      }`}
+                  {isHero ? (
+                    <h1
+                      className={`mt-4 text-[3.35rem] xl:text-[4.35rem] font-bold ${
+                        lang === "kh"
+                          ? "font-khmer font-semibold leading-[1.34] tracking-normal"
+                          : "font-display leading-[0.94] tracking-[-0.032em]"
+                      } text-[#0D0D10]`}
                     >
-                      {chapter.parenAccent}
-                    </span>
-                  </h2>
+                      {chapter.headlineLines.map((line) => (
+                        <span key={line} className="block">
+                          {line}
+                        </span>
+                      ))}
+                      <span className="block text-[#00897B]">
+                        <span aria-hidden="true">(</span>
+                        <span className="toko-paren-slot px-[0.04em]">
+                          <span
+                            key={`${lang}-${rollingWord}`}
+                            className="toko-paren-roll"
+                          >
+                            {rollingWord}
+                          </span>
+                        </span>
+                        <span aria-hidden="true">)</span>
+                      </span>
+                    </h1>
+                  ) : (
+                    <h2
+                      className={`mt-4 text-[2.95rem] xl:text-[3.85rem] font-bold ${
+                        lang === "kh"
+                          ? "font-khmer font-semibold leading-[1.34] tracking-normal"
+                          : "font-display leading-[0.96] tracking-[-0.032em]"
+                      } ${isDarkStory ? "text-[#F5F5F7]" : "text-[#0D0D10]"}`}
+                    >
+                      {chapter.headlineLines.map((line) => (
+                        <span key={line} className="block">
+                          {line}
+                        </span>
+                      ))}
+                      <span
+                        className={`block ${
+                          isDarkStory ? "text-[#5EEAD4]" : "text-[#00897B]"
+                        }`}
+                      >
+                        {chapter.parenAccent}
+                      </span>
+                    </h2>
+                  )}
 
                   <p
-                    className={`mt-5 max-w-[420px] text-[15px] xl:text-[16.5px] ${
+                    className={`mt-5 max-w-[405px] text-[15px] xl:text-[16px] ${
                       lang === "kh"
                         ? "font-khmer leading-[1.85]"
-                        : "leading-[1.6]"
+                        : "leading-[1.62]"
                     } ${isDarkStory ? "text-[#A1A5B0]" : "text-[#5C606B]"}`}
                   >
                     {chapter.body}
                   </p>
 
-                  {chapter.index === 3 ? (
+                  {isHero ? (
+                    <div className="mt-7 flex flex-wrap items-center gap-3">
+                      <Link
+                        href="/register"
+                        className={`group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#0D0D10] px-6 text-sm font-semibold text-white shadow-[0_14px_30px_-12px_rgba(0,0,0,0.35)] transition-all duration-300 toko-ease hover:-translate-y-0.5 hover:bg-black ${khClass}`}
+                      >
+                        <span>{copy.primaryCta}</span>
+                        <ArrowRight
+                          size={15}
+                          aria-hidden="true"
+                          className="transition-transform duration-300 toko-ease group-hover:translate-x-0.5"
+                        />
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={toggleAutoTour}
+                        className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-black/[0.12] bg-white/90 px-5 text-sm font-medium text-[#0D0D10] backdrop-blur-md transition-all duration-300 toko-ease hover:-translate-y-0.5 hover:bg-white ${khClass}`}
+                      >
+                        {isAutoTouring ? (
+                          <Square size={12} aria-hidden="true" />
+                        ) : (
+                          <Play size={12} aria-hidden="true" />
+                        )}
+                        <span>{copy.secondaryCta}</span>
+                      </button>
+                    </div>
+                  ) : chapter.index === 3 ? (
                     <div className="mt-7 flex flex-wrap items-center gap-3">
                       <Link
                         href="/register"
@@ -871,7 +840,7 @@ export function PhoneStoryStage({
               className={`pointer-events-auto inline-flex items-center gap-1 rounded-full border p-1 backdrop-blur-xl transition-colors duration-300 ${
                 isDesktopObsidian
                   ? "border-white/12 bg-white/[0.07] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.75)]"
-                  : "border-black/[0.09] bg-white/85 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.14)]"
+                  : "border-black/[0.09] bg-white/90 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.12)]"
               }`}
             >
               {copy.chapters.map((chapter) => {
@@ -925,10 +894,8 @@ export function PhoneStoryStage({
 
             <div className="flex items-center gap-3 text-[11px] font-medium">
               <span
-                className={`rounded-full px-2.5 py-0.5 backdrop-blur-sm transition-colors duration-300 ${
-                  isDesktopObsidian
-                    ? "bg-[#0A0A0C]/60 text-[#8E93A0]"
-                    : "bg-white/75 text-[#6E6E73]"
+                className={`transition-colors duration-300 ${
+                  isDesktopObsidian ? "text-[#8E93A0]" : "text-[#86868B]"
                 } ${khClass}`}
               >
                 {isHintVisible ? copy.scrollHint : copy.previewFootnote}
@@ -939,7 +906,7 @@ export function PhoneStoryStage({
       </section>
 
       {/* ================================================================
-          MOBILE & TABLET (< lg): Bespoke Interactive WebGL 3D Phone Stage
+          MOBILE & TABLET (< lg): Single WebGL Compact 3D Phone Stage
           ================================================================ */}
       <section
         ref={mobileSectionRef}
@@ -962,7 +929,7 @@ export function PhoneStoryStage({
                 className={`mt-3 text-[2.5rem] sm:text-[3.4rem] font-bold ${
                   lang === "kh"
                     ? "font-khmer font-semibold leading-[1.34] tracking-normal"
-                    : "font-display leading-[0.94] tracking-[-0.044em]"
+                    : "font-display leading-[0.96] tracking-[-0.032em]"
                 } text-[#0D0D10]`}
               >
                 {activeMobileCopy.headlineLines.join(" ")}{" "}
@@ -973,7 +940,7 @@ export function PhoneStoryStage({
                 className={`mt-3 text-[2.25rem] sm:text-[2.95rem] font-bold ${
                   lang === "kh"
                     ? "font-khmer font-semibold leading-[1.34] tracking-normal"
-                    : "font-display leading-[0.98] tracking-[-0.04em]"
+                    : "font-display leading-[0.98] tracking-[-0.032em]"
                 } ${isMobileObsidian ? "text-[#F5F5F7]" : "text-[#0D0D10]"}`}
               >
                 {activeMobileCopy.headlineLines.join(" ")}{" "}
@@ -1033,16 +1000,18 @@ export function PhoneStoryStage({
             })}
           </div>
 
-          {/* Real WebGL Compact 3D iPhone Stage */}
+          {/* Real WebGL Compact 3D iPhone Stage (mounted ONLY on < lg!) */}
           <div className="relative mx-auto mt-6 h-[560px] w-full max-w-[360px]">
-            <Phone3DWebGL
-              poseRef={mobilePoseRef}
-              activeChapter={mobileScreenChapter}
-              lang={lang}
-              compact
-              isVisible={stageVisible}
-              onLoadProgress={onModelProgress}
-            />
+            {viewportMode === "mobile" ? (
+              <Phone3DWebGL
+                poseRef={mobilePoseRef}
+                activeChapter={mobileScreenChapter}
+                lang={lang}
+                compact
+                isVisible={stageVisible}
+                onLoadProgress={onModelProgress}
+              />
+            ) : null}
           </div>
 
           <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">

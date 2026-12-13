@@ -167,6 +167,10 @@ export function Phone3DWebGL({
   const webglMountRef = useRef<HTMLDivElement | null>(null);
   const cssMountRef = useRef<HTMLDivElement | null>(null);
   const shadowRef = useRef<HTMLDivElement | null>(null);
+  const shadowCoreRef = useRef<HTMLDivElement | null>(null);
+  const shadowOuterRef = useRef<HTMLDivElement | null>(null);
+  const shadowObsidianRef = useRef<HTMLDivElement | null>(null);
+  const obsidianHaloRef = useRef<HTMLDivElement | null>(null);
   const glareRef = useRef<HTMLDivElement | null>(null);
 
   const isVisibleRef = useRef(isVisible);
@@ -431,7 +435,6 @@ export function Phone3DWebGL({
     let lastOpacityStr = "";
     let lastPointerStr = "";
     let lastVisibilityStr = "";
-    let lastShadowDark = false;
 
     // Damped cursor position & velocity state for lenticular specular light sweep
     let lastFrameTime = performance.now();
@@ -569,30 +572,63 @@ export function Phone3DWebGL({
         glareEl.style.opacity = glareOpacity.toFixed(3);
       }
 
-      // Imperative grounded studio shadow / obsidian floor contact reflection
+      // Subtle monochrome Obsidian backlight rim separation (strictly scales with obsidianMix: 0 on light, 1 on Obsidian)
+      const obsidianHaloEl = obsidianHaloRef.current;
+      if (obsidianHaloEl) {
+        const haloScale = clamp(p.scale, 0.78, 1.08);
+        obsidianHaloEl.style.transform = `translate3d(calc(-50% + ${p.x.toFixed(2)}px), calc(-50% + ${p.y.toFixed(2)}px), 0) scale(${haloScale.toFixed(3)})`;
+        obsidianHaloEl.style.opacity = obsidian.toFixed(3);
+      }
+
+      // Imperative two-tier studio contact shadow on #FFFFFF transitioning into subtle Obsidian floor aura
       const shadowEl = shadowRef.current;
       if (shadowEl) {
         const ryRad = THREE.MathUtils.degToRad(p.rotateY);
-        const faceWidthFactor = 0.36 + 0.64 * Math.abs(Math.cos(ryRad));
-        const heightRatio = clamp(1 + p.y / 90, 0.82, 1.12);
-        const shadowScaleX =
-          faceWidthFactor * heightRatio * clamp(p.scale, 0.76, 1.08);
-        const shadowScaleY = clamp(0.84 + p.y / 115, 0.72, 1.08);
-        const shadowOpacity =
-          (0.82 - obsidian * 0.3) * (0.76 + 0.24 * faceWidthFactor);
-        const shadowOffsetY = Math.round(
-          (compact ? 228 : 284) * clamp(p.scale, 0.78, 1.06),
-        );
+        const faceWidthFactor = 0.34 + 0.66 * Math.abs(Math.cos(ryRad));
+        // Positive p.y moves phone closer to floor; negative p.y lifts phone higher (inverse scale with float height)
+        const floatHeightPx = -p.y;
+        const heightScale = clamp(1 - floatHeightPx / 160, 0.8, 1.12);
+        const phoneScale = clamp(p.scale, 0.76, 1.08);
+        const shadowDropY = Math.round((1 - phoneScale) * -18);
 
-        shadowEl.style.transform = `translate3d(calc(-50% + ${p.x.toFixed(2)}px), ${shadowOffsetY}px, 0) scale(${shadowScaleX.toFixed(3)}, ${shadowScaleY.toFixed(3)})`;
-        shadowEl.style.opacity = shadowOpacity.toFixed(3);
+        shadowEl.style.transform = `translate3d(calc(-50% + ${p.x.toFixed(2)}px), ${shadowDropY}px, 0)`;
 
-        const isDarkShadow = obsidian > 0.52;
-        if (isDarkShadow !== lastShadowDark) {
-          lastShadowDark = isDarkShadow;
-          shadowEl.style.background = isDarkShadow
-            ? "radial-gradient(ellipse at center, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 46%, rgba(10, 10, 12, 0) 74%)"
-            : "radial-gradient(ellipse at center, rgba(13, 13, 16, 0.28) 0%, rgba(13, 13, 16, 0.11) 48%, rgba(13, 13, 16, 0) 76%)";
+        // Smooth transition from two-tier light studio shadow into subtle dark studio floor aura across obsidianMix > 0.5
+        const darkFloorMix = clamp((obsidian - 0.38) / 0.34, 0, 1);
+        const lightFloorMix = 1 - darkFloorMix;
+        const heightOpacity = clamp(1 - floatHeightPx / 260, 0.72, 1.08);
+
+        const coreEl = shadowCoreRef.current;
+        if (coreEl) {
+          const coreScaleX = faceWidthFactor * heightScale * phoneScale;
+          const coreScaleY = clamp(0.86 - floatHeightPx / 190, 0.7, 1.1);
+          const coreOpacity =
+            lightFloorMix * heightOpacity * (0.72 + 0.28 * faceWidthFactor);
+          coreEl.style.transform = `translate3d(-50%, -50%, 0) scale(${coreScaleX.toFixed(3)}, ${coreScaleY.toFixed(3)})`;
+          coreEl.style.opacity = coreOpacity.toFixed(3);
+        }
+
+        const outerEl = shadowOuterRef.current;
+        if (outerEl) {
+          const outerScaleX =
+            (0.5 + 0.5 * faceWidthFactor) *
+            clamp(1 + floatHeightPx / 320, 0.9, 1.14) *
+            phoneScale;
+          const outerScaleY = clamp(0.92 - floatHeightPx / 280, 0.78, 1.08);
+          const outerOpacity =
+            lightFloorMix * (0.86 - Math.max(0, floatHeightPx) / 360);
+          outerEl.style.transform = `translate3d(-50%, -50%, 0) scale(${outerScaleX.toFixed(3)}, ${outerScaleY.toFixed(3)})`;
+          outerEl.style.opacity = clamp(outerOpacity, 0, 1).toFixed(3);
+        }
+
+        const darkEl = shadowObsidianRef.current;
+        if (darkEl) {
+          const darkScaleX = (0.46 + 0.54 * faceWidthFactor) * phoneScale;
+          const darkScaleY = clamp(0.9 - floatHeightPx / 240, 0.76, 1.08);
+          const darkOpacity =
+            darkFloorMix * (0.78 + 0.22 * faceWidthFactor);
+          darkEl.style.transform = `translate3d(-50%, -50%, 0) scale(${darkScaleX.toFixed(3)}, ${darkScaleY.toFixed(3)})`;
+          darkEl.style.opacity = darkOpacity.toFixed(3);
         }
       }
 
@@ -640,6 +676,10 @@ export function Phone3DWebGL({
         modelPivot.add(root);
 
         let screenMesh: THREE.Mesh | null = null;
+        const maxAnisotropy = Math.min(
+          8,
+          activeRenderer.capabilities.getMaxAnisotropy(),
+        );
         const oledScreenMaterial = new THREE.MeshPhysicalMaterial({
           color: 0x07080b,
           metalness: 0.1,
@@ -679,7 +719,7 @@ export function Phone3DWebGL({
             return;
           }
 
-          // Tune titanium frame & body metallic IBL response
+          // Tune titanium frame & body metallic IBL response + texture anisotropy
           const mats = Array.isArray(obj.material)
             ? obj.material
             : [obj.material];
@@ -688,6 +728,18 @@ export function Phone3DWebGL({
               mat instanceof THREE.MeshStandardMaterial ||
               mat instanceof THREE.MeshPhysicalMaterial
             ) {
+              if (mat.map) {
+                mat.map.anisotropy = maxAnisotropy;
+                mat.map.needsUpdate = true;
+              }
+              if (mat.roughnessMap) {
+                mat.roughnessMap.anisotropy = maxAnisotropy;
+                mat.roughnessMap.needsUpdate = true;
+              }
+              if (mat.normalMap) {
+                mat.normalMap.anisotropy = maxAnisotropy;
+                mat.normalMap.needsUpdate = true;
+              }
               mat.envMapIntensity = 1.15;
               mat.needsUpdate = true;
             }
@@ -783,20 +835,72 @@ export function Phone3DWebGL({
         compact ? "h-[540px] w-full" : "h-full w-full min-h-[540px]"
       }`}
     >
-      {/* Grounded studio contact shadow / obsidian ambient floor reflection */}
+      {/* Subtle Obsidian Backlight Rim Halo (Ch 4 separation off #0A0A0C) */}
+      <div
+        ref={obsidianHaloRef}
+        aria-hidden="true"
+        className={`pointer-events-none absolute left-1/2 top-1/2 rounded-full blur-[30px] will-change-transform ${
+          isWebGLActive ? "" : "hidden"
+        }`}
+        style={{
+          width: compact ? "350px" : "430px",
+          height: compact ? "510px" : "620px",
+          opacity: 0,
+          transform: "translate3d(-50%, -50%, 0)",
+          background:
+            "radial-gradient(ellipse 56% 64% at 50% 48%, rgba(255, 255, 255, 0.08) 0%, rgba(94, 234, 212, 0.06) 38%, rgba(10, 10, 12, 0) 72%)",
+        }}
+      />
+
+      {/* Two-Tier Grounded Studio Contact Shadow / Obsidian Floor Aura */}
       <div
         ref={shadowRef}
         aria-hidden="true"
-        className={`pointer-events-none absolute left-1/2 top-1/2 rounded-full blur-[13px] transition-opacity duration-300 will-change-transform ${
+        className={`pointer-events-none absolute bottom-[10%] left-1/2 h-0 w-0 transition-opacity duration-300 will-change-transform ${
           isWebGLActive ? "opacity-100" : "opacity-0"
         }`}
         style={{
-          width: compact ? "204px" : "248px",
-          height: compact ? "24px" : "30px",
-          background:
-            "radial-gradient(ellipse at center, rgba(13, 13, 16, 0.28) 0%, rgba(13, 13, 16, 0.11) 48%, rgba(13, 13, 16, 0) 76%)",
+          transform: "translate3d(-50%, 0, 0)",
         }}
-      />
+      >
+        {/* Tier 1: Wide ultra-soft ambient floor falloff */}
+        <div
+          ref={shadowOuterRef}
+          className="absolute left-0 top-0 rounded-full blur-[18px] will-change-transform"
+          style={{
+            width: compact ? "244px" : "312px",
+            height: compact ? "32px" : "42px",
+            transform: "translate3d(-50%, -50%, 0)",
+            background:
+              "radial-gradient(ellipse at center, rgba(13, 13, 16, 0.11) 0%, rgba(13, 13, 16, 0.045) 52%, rgba(13, 13, 16, 0) 76%)",
+          }}
+        />
+        {/* Tier 2: Tighter darker core occlusion shadow directly beneath chassis */}
+        <div
+          ref={shadowCoreRef}
+          className="absolute left-0 top-0 rounded-full blur-[7px] will-change-transform"
+          style={{
+            width: compact ? "142px" : "178px",
+            height: compact ? "15px" : "18px",
+            transform: "translate3d(-50%, -50%, 0)",
+            background:
+              "radial-gradient(ellipse at center, rgba(13, 13, 16, 0.22) 0%, rgba(13, 13, 16, 0.09) 54%, rgba(13, 13, 16, 0) 78%)",
+          }}
+        />
+        {/* Obsidian dark-studio ambient floor reflection aura */}
+        <div
+          ref={shadowObsidianRef}
+          className="absolute left-0 top-0 rounded-full blur-[16px] will-change-transform"
+          style={{
+            width: compact ? "226px" : "284px",
+            height: compact ? "28px" : "34px",
+            opacity: 0,
+            transform: "translate3d(-50%, -50%, 0)",
+            background:
+              "radial-gradient(ellipse at center, rgba(255, 255, 255, 0.1) 0%, rgba(94, 234, 212, 0.05) 44%, rgba(10, 10, 12, 0) 74%)",
+          }}
+        />
+      </div>
 
       {/* WebGL 3D iPhone 15 Pro Canvas Layer */}
       <div

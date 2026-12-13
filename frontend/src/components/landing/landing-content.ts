@@ -53,11 +53,6 @@ export interface KineticWallCopy {
   columnB: readonly WallCardItem[];
 }
 
-export interface DeckCardTab {
-  id: "khmeringlish" | "khqr" | "takeover";
-  label: string;
-}
-
 export interface FaqItem {
   id: string;
   question: string;
@@ -65,62 +60,20 @@ export interface FaqItem {
 }
 
 export interface LandingSectionsCopy {
-  capabilities: {
-    headingPrefix: string;
+  faqs: {
+    indexLabel: string;
+    headingLine1: string;
+    headingLine2Prefix: string;
     headingAccent: string;
     headingSuffix: string;
     subtitle: string;
-    tabs: readonly DeckCardTab[];
-    khmeringlishCard: {
-      eyebrow: string;
-      buyerHandle: string;
-      buyerMessage: string;
-      catalogBadge: string;
-      productImage: string;
-      productName: string;
-      productVariant: string;
-      price: string;
-      stock: string;
-      replyLabel: string;
-      replyMessage: string;
-    };
-    khqrCard: {
-      orderNumber: string;
-      headerTag: string;
-      productImage: string;
-      productName: string;
-      qtyLabel: string;
-      amount: string;
-      currency: string;
-      formatLabel: string;
-      formatValue: string;
-      checkLabel: string;
-      checkValue: string;
-      footnote: string;
-    };
-    takeoverCard: {
-      buyerHandle: string;
-      buyerInitials: string;
-      statusPill: string;
-      productImage: string;
-      productName: string;
-      productMeta: string;
-      staffTag: string;
-      staffMessage: string;
-      ownerRole: string;
-      ownerScope: string;
-      staffRole: string;
-      staffScope: string;
-    };
-  };
-  faqs: {
-    heading: string;
-    subtitle: string;
+    ctaLabel: string;
     items: readonly FaqItem[];
   };
   finale: {
     tickerItems: readonly string[];
-    headingPrefix: string;
+    headingLine1: string;
+    headingLine2Prefix: string;
     headingAccent: string;
     headingSuffix: string;
     subtitle: string;
@@ -132,7 +85,7 @@ export interface LandingSectionsCopy {
     links: {
       walkthrough: string;
       howItWorks: string;
-      capabilities: string;
+      liveTrace: string;
       faqs: string;
       signIn: string;
       openApp: string;
@@ -370,90 +323,51 @@ export const KINETIC_WALL_COPY: Record<LandingLang, KineticWallCopy> = {
 
 export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
   en: {
-    capabilities: {
-      headingPrefix: "Built for how Phnom Penh actually ",
-      headingAccent: "(buys)",
+    faqs: {
+      indexLabel: "07 / Questions",
+      headingLine1: "Honest answers",
+      headingLine2Prefix: "before you ",
+      headingAccent: "(start)",
       headingSuffix: "",
       subtitle:
-        "From mixed Khmer chat questions to Bakong KHQR prep slips and instant staff handoff, every step stays legible.",
-      tabs: [
-        { id: "khmeringlish", label: "Khmeringlish & Stock" },
-        { id: "khqr", label: "Bakong KHQR Slip" },
-        { id: "takeover", label: "One-Tap Human Takeover" },
-      ],
-      khmeringlishCard: {
-        eyebrow: "Khmeringlish & Stock",
-        buyerHandle: "@nita_pp",
-        buyerMessage: "Bong tote bag ecru ni mean stock ot? tlai ponman?",
-        catalogBadge: "Saved catalog",
-        productImage: "/images/landing/canvas-tote.png",
-        productName: "Heavy Canvas Tote — Natural Ecru",
-        productVariant: "$14.00 · 9 in stock",
-        price: "$14.00",
-        stock: "9 in stock",
-        replyLabel: "TokoAI reply",
-        replyMessage:
-          "ចាសបង កាបូបក្រណាត់ Ecru នៅមានស្តុក ៩ តម្លៃ $14.00 ណាបង។ បងចង់ដាក់កម្ម៉ង់មួយទេ?",
-      },
-      khqrCard: {
-        orderNumber: "Order #TK-4108",
-        headerTag: "KHQR Prep Slip",
-        productImage: "/images/landing/relaxed-denim.png",
-        productName: "Relaxed Indigo Denim",
-        qtyLabel: "Qty 1 · Size 32 · Phnom Penh delivery",
-        amount: "$28.00",
-        currency: "USD",
-        formatLabel: "QR payload",
-        formatValue: "EMVCo CRC-16",
-        checkLabel: "Payment check",
-        checkValue: "Owner confirms before marking paid",
-        footnote:
-          "Transfer screenshots never mark an order paid automatically.",
-      },
-      takeoverCard: {
-        buyerHandle: "@dara_khm",
-        buyerInitials: "DK",
-        statusPill: "AI paused — staff replying",
-        productImage: "/images/landing/work-jacket.png",
-        productName: "Minimalist Work Jacket",
-        productMeta: "Olive Twill · Size M · $42.00",
-        staffTag: "Manual staff reply",
-        staffMessage:
-          "សួស្តីបង ខ្ញុំជាបុគ្គលិកហាងផ្ទាល់ណាបង។ អាវ Work Jacket ពណ៌អូលីវ size M អាចដឹកជូនថ្ងៃនេះម៉ោង ៣ រសៀលបានបង។",
-        ownerRole: "Owner",
-        ownerScope: "Catalog, payment check, settings",
-        staffRole: "Staff",
-        staffScope: "Inbox replies, takeover, packing",
-      },
-    },
-    faqs: {
-      heading: "Questions shop owners ask",
-      subtitle:
-        "Clear, honest answers about what TokoAI does during Early Access Preview.",
+        "Straight answers on what works in Early Access Preview today, how payment verification stays with the owner, and which live provider connections remain paused until approval.",
+      ctaLabel: "Open TokoAI",
       items: [
         {
           id: "khmer-chat",
           question: "Does TokoAI understand Khmeringlish and spoken Khmer?",
           answer:
-            "Yes. Shoppers can write in Khmer script, Romanized Khmeringlish, or a mix with English product names. TokoAI reads your saved catalog and store rules, then replies in natural, friendly spoken Khmer.",
+            "Yes. Shoppers can write in Khmer script, Romanized Khmeringlish, or a mix with English product names. TokoAI reads your saved catalog and store rules, then replies in natural, everyday spoken Khmer.",
         },
         {
           id: "khqr-confirm",
           question: "Does TokoAI mark orders paid from a transfer screenshot?",
           answer:
-            "No. TokoAI prepares the order summary and EMVCo Bakong KHQR details so buyers have the exact amount, while the shop owner verifies the actual bank receipt before marking an order paid.",
+            "No. TokoAI drafts the order summary and EMVCo Bakong KHQR payload with the exact USD amount, while the shop owner verifies the actual bank receipt before marking an order paid.",
         },
         {
           id: "human-takeover",
-          question: "Can my staff take over a conversation at any time?",
+          question: "Can my staff pause AI and take over a conversation anytime?",
           answer:
-            "Yes. One tap pauses AI on that specific thread right away so your team can answer directly. Staff can handle chats, pause AI, and pack orders while the owner keeps control of pricing, payment checks, and shop settings.",
+            "Yes. One tap pauses automation on that specific thread right away, halting AI replies and token usage so your team can answer directly. Staff can handle chats, pause AI, and pack orders while the owner controls pricing, payment checks, and shop settings.",
+        },
+        {
+          id: "cod-delivery",
+          question: "How do cash-on-delivery (COD) and courier handovers work?",
+          answer:
+            "Order preparation, manual courier handover, and parcel delivery are tracked separately from payment. Dispatching or delivering a parcel never settles a COD order automatically — the shop owner confirms actual USD cash receipt once collected.",
+        },
+        {
+          id: "catalog-accuracy",
+          question: "Where do prices and stock counts in AI replies come from?",
+          answer:
+            "Every price, size, and stock check comes strictly from your shop's saved catalog and FAQ rules. TokoAI checks your live inventory instead of guessing prices or promising unauthorized discounts.",
         },
         {
           id: "early-access",
           question: "What is ready to try in Early Access Preview today?",
           answer:
-            "You can create your shop workspace, upload products and store answers, invite staff, and preview the inbox and order flow. Live TikTok message delivery, bank webhook automation, and courier booking stay paused until provider approvals are completed.",
+            "You can create your shop workspace, upload products and store answers, invite staff, and test the inbox and manual order flow. Live TikTok message delivery, automated bank webhooks, and courier API booking stay paused until official provider approvals are completed.",
         },
       ],
     },
@@ -464,13 +378,14 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
         "Bakong KHQR",
         "Saved Catalog Stock",
         "One-Tap Human Takeover",
-        "Owner & Staff Roles",
+        "Manual COD & Owner Control",
       ],
-      headingPrefix: "Ready to see your shop ",
+      headingLine1: "Ready to see",
+      headingLine2Prefix: "your shop ",
       headingAccent: "(move)",
       headingSuffix: "?",
       subtitle:
-        "Set up your catalog, try the workspace with your own items, and keep full control over every reply and payment check.",
+        "Add your catalog, test the workspace with your own products, and keep full control over every reply, payment check, and handover.",
       primaryCta: "Try TokoAI free",
       secondaryCta: "Sign in",
     },
@@ -478,8 +393,8 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
       navLabel: "Footer",
       links: {
         walkthrough: "3D tour",
-        howItWorks: "How it works",
-        capabilities: "Capabilities",
+        howItWorks: "Story",
+        liveTrace: "Live sandbox",
         faqs: "FAQs",
         signIn: "Sign in",
         openApp: "Open TokoAI",
@@ -492,92 +407,54 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
     },
   },
   kh: {
-    capabilities: {
-      headingPrefix: "បង្កើតឡើងសម្រាប់របៀបទិញលក់ពិតនៅ ",
-      headingAccent: "(កម្ពុជា)",
+    faqs: {
+      indexLabel: "០៧ / សំណួរញឹកញាប់",
+      headingLine1: "ចម្លើយត្រង់ៗ",
+      headingLine2Prefix: "មុនពេលបង ",
+      headingAccent: "(ចាប់ផ្តើម)",
       headingSuffix: "",
       subtitle:
-        "ចាប់ពីសារខ្មែរឡាតាំង រហូតដល់បង្កាន់ដៃ Bakong KHQR និងការផ្អាក AI ឱ្យបុគ្គលិកឆ្លើយផ្ទាល់ គ្រប់ជំហានច្បាស់លាស់។",
-      tabs: [
-        { id: "khmeringlish", label: "ខ្មែរឡាតាំង និងស្តុក" },
-        { id: "khqr", label: "បង្កាន់ដៃ Bakong KHQR" },
-        { id: "takeover", label: "ផ្អាក AI ដោយចុចតែម្តង" },
-      ],
-      khmeringlishCard: {
-        eyebrow: "ខ្មែរឡាតាំង និងស្តុក",
-        buyerHandle: "@nita_pp",
-        buyerMessage: "Bong tote bag ecru ni mean stock ot? tlai ponman?",
-        catalogBadge: "បញ្ជីទំនិញក្នុងហាង",
-        productImage: "/images/landing/canvas-tote.png",
-        productName: "Heavy Canvas Tote — Natural Ecru",
-        productVariant: "$14.00 · នៅសល់ ៩",
-        price: "$14.00",
-        stock: "នៅសល់ ៩",
-        replyLabel: "ការឆ្លើយរបស់ TokoAI",
-        replyMessage:
-          "ចាសបង កាបូបក្រណាត់ Ecru នៅមានស្តុក ៩ តម្លៃ $14.00 ណាបង។ បងចង់ដាក់កម្ម៉ង់មួយទេ?",
-      },
-      khqrCard: {
-        orderNumber: "ការកម្ម៉ង់ #TK-4108",
-        headerTag: "បង្កាន់ដៃរៀបចំ KHQR",
-        productImage: "/images/landing/relaxed-denim.png",
-        productName: "Relaxed Indigo Denim",
-        qtyLabel: "ចំនួន ១ · ទំហំ ៣២ · ដឹកក្នុងភ្នំពេញ",
-        amount: "$28.00",
-        currency: "USD",
-        formatLabel: "ទម្រង់ QR",
-        formatValue: "EMVCo CRC-16",
-        checkLabel: "ការផ្ទៀងផ្ទាត់ប្រាក់",
-        checkValue: "ម្ចាស់ហាងផ្ទៀងផ្ទាត់មុនដាក់ថាបានបង់",
-        footnote:
-          "រូបភាពផ្ទេរប្រាក់មិនអាចដាក់ការកម្ម៉ង់ថាបានបង់ដោយស្វ័យប្រវត្តិទេ។",
-      },
-      takeoverCard: {
-        buyerHandle: "@dara_khm",
-        buyerInitials: "DK",
-        statusPill: "បានផ្អាក AI — បុគ្គលិកកំពុងឆ្លើយ",
-        productImage: "/images/landing/work-jacket.png",
-        productName: "Minimalist Work Jacket",
-        productMeta: "ពណ៌អូលីវ · ទំហំ M · $42.00",
-        staffTag: "ការឆ្លើយផ្ទាល់ពីបុគ្គលិក",
-        staffMessage:
-          "សួស្តីបង ខ្ញុំជាបុគ្គលិកហាងផ្ទាល់ណាបង។ អាវ Work Jacket ពណ៌អូលីវ size M អាចដឹកជូនថ្ងៃនេះម៉ោង ៣ រសៀលបានបង។",
-        ownerRole: "ម្ចាស់ហាង",
-        ownerScope: "ទំនិញ, ផ្ទៀងផ្ទាត់ការបង់ប្រាក់, ការកំណត់",
-        staffRole: "បុគ្គលិក",
-        staffScope: "ឆ្លើយសារ, ផ្អាក AI, វេចខ្ចប់ទំនិញ",
-      },
-    },
-    faqs: {
-      heading: "សំណួរដែលម្ចាស់ហាងតែងសួរ",
-      subtitle:
-        "ចម្លើយត្រង់ៗអំពីអ្វីដែល TokoAI ធ្វើបានក្នុងដំណាក់កាលសាកល្បងដំបូង។",
+        "ចម្លើយច្បាស់លាស់អំពីអ្វីដែលដំណើរការក្នុងដំណាក់កាលសាកល្បងដំបូង របៀបម្ចាស់ហាងផ្ទៀងផ្ទាត់ប្រាក់ និងការភ្ជាប់ផ្ទាល់ដែលនៅផ្អាកសិនរង់ចាំការអនុម័ត។",
+      ctaLabel: "បើក TokoAI",
       items: [
         {
           id: "khmer-chat",
           question: "តើ TokoAI យល់ភាសាខ្មែរឡាតាំង និងខ្មែរនិយាយធម្មតាទេ?",
           answer:
-            "យល់បានល្អ។ ភ្ញៀវអាចសរសេរជាអក្សរខ្មែរ ខ្មែរឡាតាំង ឬលាយឈ្មោះទំនិញជាភាសាអង់គ្លេស។ TokoAI អានតាមបញ្ជីទំនិញ និងលក្ខខណ្ឌហាងរបស់អ្នក ហើយឆ្លើយត្រឡប់ជាភាសាខ្មែរនិយាយធម្មតា និងគួរសម។",
+            "យល់បានល្អ។ ភ្ញៀវអាចសរសេរជាអក្សរខ្មែរ ខ្មែរឡាតាំង ឬលាយឈ្មោះទំនិញជាភាសាអង់គ្លេស។ TokoAI អានតាមបញ្ជីទំនិញ និងលក្ខខណ្ឌហាងរបស់បង ហើយឆ្លើយត្រឡប់ជាភាសាខ្មែរនិយាយធម្មតា និងគួរសម។",
         },
         {
           id: "khqr-confirm",
           question:
             "តើ TokoAI ដាក់ថាបានបង់ប្រាក់ស្វ័យប្រវត្តិពេលភ្ញៀវផ្ញើរូបភាពផ្ទេរប្រាក់ទេ?",
           answer:
-            "ទេ។ TokoAI រៀបចំសេចក្តីសង្ខេបការកម្ម៉ង់ និងព័ត៌មាន Bakong KHQR ឱ្យត្រឹមត្រូវតាមចំនួនទឹកប្រាក់ ប៉ុន្តែម្ចាស់ហាងជាអ្នកពិនិត្យសមតុល្យធនាគារពិតមុនចុចបញ្ជាក់ថាបានបង់។",
+            "ទេ។ TokoAI រៀបចំសេចក្តីសង្ខេបការកម្ម៉ង់ និងទម្រង់ EMVCo Bakong KHQR ឱ្យត្រឹមត្រូវតាមចំនួនទឹកប្រាក់ជាដុល្លារ ប៉ុន្តែម្ចាស់ហាងជាអ្នកពិនិត្យប្រាក់ចូលធនាគារពិតមុនចុចបញ្ជាក់ថាបានបង់។",
         },
         {
           id: "human-takeover",
-          question: "តើបុគ្គលិកអាចចូលឆ្លើយសារជំនួស AI បានគ្រប់ពេលទេ?",
+          question: "តើបុគ្គលិកអាចផ្អាក AI ហើយចូលឆ្លើយសារផ្ទាល់បានគ្រប់ពេលទេ?",
           answer:
-            "បានភ្លាមៗ។ ចុចតែម្តងដើម្បីផ្អាក AI លើសារភ្ញៀវនោះ រួចបុគ្គលិកអាចឆ្លើយផ្ទាល់បានភ្លាម។ បុគ្គលិកគ្រប់គ្រងសារ ការផ្អាក AI និងការវេចខ្ចប់ ចំណែកម្ចាស់ហាងរក្សាសិទ្ធិលើតម្លៃ ការផ្ទៀងផ្ទាត់ប្រាក់ និងការកំណត់ហាង។",
+            "បានភ្លាមៗ។ ចុចតែម្តងដើម្បីផ្អាក AI លើសន្ទនានោះ ដែលបញ្ឈប់ការឆ្លើយស្វ័យប្រវត្តិ និងមិនប្រើកូតា AI ឡើយ ដើម្បីឱ្យបុគ្គលិកឆ្លើយផ្ទាល់។ បុគ្គលិកគ្រប់គ្រងសារ ការផ្អាក AI និងការវេចខ្ចប់ ចំណែកម្ចាស់ហាងរក្សាសិទ្ធិលើតម្លៃ ការផ្ទៀងផ្ទាត់ប្រាក់ និងការកំណត់ហាង។",
+        },
+        {
+          id: "cod-delivery",
+          question:
+            "តើការទូទាត់ COD និងការប្រគល់អីវ៉ាន់ដឹកជញ្ជូនដំណើរការយ៉ាងដូចម្តេច?",
+          answer:
+            "ការរៀបចំអីវ៉ាន់ ការប្រគល់ជូនអ្នកដឹកជញ្ជូនដោយដៃ និងការដឹកដល់ដៃភ្ញៀវ ត្រូវបានកត់ត្រាដាច់ដោយឡែកពីការទូទាត់ប្រាក់។ ការប្រគល់ ឬដឹកអីវ៉ាន់មិនដាក់ថាបានទទួលប្រាក់ COD ស្វ័យប្រវត្តិទេ — ម្ចាស់ហាងជាអ្នកកត់ត្រាការទទួលប្រាក់ដុល្លារពិតដោយផ្ទាល់។",
+        },
+        {
+          id: "catalog-accuracy",
+          question: "តើតម្លៃ និងចំនួនស្តុកដែល AI ឆ្លើយប្រាប់ភ្ញៀវយកមកពីណា?",
+          answer:
+            "រាល់តម្លៃ ទំហំ និងចំនួនស្តុកត្រូវបានផ្ទៀងផ្ទាត់ផ្ទាល់ពីបញ្ជីទំនិញ និងចម្លើយប្រចាំហាងដែលបងបានរក្សាទុក។ TokoAI ពិនិត្យតាមស្តុកពិតជានិច្ច មិនទាយតម្លៃ ឬបញ្ចុះតម្លៃដោយគ្មានការអនុញ្ញាតឡើយ។",
         },
         {
           id: "early-access",
           question:
             "តើអ្វីខ្លះអាចសាកល្បងប្រើបាននៅពេលនេះក្នុងដំណាក់កាលសាកល្បង?",
           answer:
-            "អ្នកអាចបង្កើតគណនីហាង បញ្ចូលទំនិញ និងចម្លើយប្រចាំហាង អញ្ជើញបុគ្គលិក និងសាកល្បងប្រអប់សារ និងការគ្រប់គ្រងការកម្ម៉ង់។ ការផ្ញើសារ TikTok ផ្ទាល់ ការភ្ជាប់ធនាគារស្វ័យប្រវត្តិ និងការកក់ដឹកជញ្ជូននៅផ្អាកសិនរង់ចាំការអនុម័តផ្លូវការ។",
+            "បងអាចបង្កើតកន្លែងគ្រប់គ្រងហាង បញ្ចូលទំនិញ និងចម្លើយប្រចាំហាង អញ្ជើញបុគ្គលិក ព្រមទាំងសាកល្បងប្រអប់សារ និងការគ្រប់គ្រងការកម្ម៉ង់។ ការផ្ញើសារ TikTok ផ្ទាល់ ការភ្ជាប់ធនាគារស្វ័យប្រវត្តិ និងការកក់ដឹកជញ្ជូនតាមប្រព័ន្ធនៅផ្អាកសិនរង់ចាំការអនុម័តផ្លូវការ។",
         },
       ],
     },
@@ -588,13 +465,14 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
         "Bakong KHQR",
         "ស្តុកទំនិញពិតក្នុងហាង",
         "ផ្អាក AI ដោយចុចតែម្តង",
-        "តួនាទីម្ចាស់ហាង និងបុគ្គលិក",
+        "COD ដោយដៃ និងការគ្រប់គ្រងម្ចាស់ហាង",
       ],
-      headingPrefix: "ត្រៀមមើលហាងរបស់បង ",
+      headingLine1: "ត្រៀមមើលហាងរបស់បង",
+      headingLine2Prefix: "",
       headingAccent: "(ដំណើរការ)",
       headingSuffix: " ហើយឬនៅ?",
       subtitle:
-        "បង្កើតបញ្ជីទំនិញ សាកល្បងកន្លែងគ្រប់គ្រងហាងដោយប្រើទំនិញផ្ទាល់ខ្លួន និងគ្រប់គ្រងរាល់ការឆ្លើយសារ និងការផ្ទៀងផ្ទាត់ប្រាក់ដោយផ្ទាល់។",
+        "បង្កើតបញ្ជីទំនិញ សាកល្បងកន្លែងគ្រប់គ្រងហាងដោយប្រើទំនិញផ្ទាល់ខ្លួន និងគ្រប់គ្រងរាល់ការឆ្លើយសារ ការផ្ទៀងផ្ទាត់ប្រាក់ និងការប្រគល់អីវ៉ាន់ដោយផ្ទាល់។",
       primaryCta: "សាកល្បង TokoAI ឥតគិតថ្លៃ",
       secondaryCta: "ចូលគណនី",
     },
@@ -602,8 +480,8 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
       navLabel: "តំណភ្ជាប់ខាងក្រោម",
       links: {
         walkthrough: "ដំណើរការ 3D",
-        howItWorks: "របៀបដំណើរការ",
-        capabilities: "សមត្ថភាព",
+        howItWorks: "ដំណើររឿង",
+        liveTrace: "សាកល្បងផ្ទាល់",
         faqs: "សំណួរញឹកញាប់",
         signIn: "ចូលគណនី",
         openApp: "បើក TokoAI",
