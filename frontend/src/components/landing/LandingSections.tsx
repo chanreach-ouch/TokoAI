@@ -43,7 +43,7 @@ function KhmeringlishCardBody({
         <div className="mt-3.5 flex items-center gap-3.5 rounded-2xl border border-black/[0.07] bg-[#F5F5F7] p-3">
           <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-black/[0.06] bg-white">
             <Image
-              src="/images/landing/canvas-tote.png"
+              src={card.productImage}
               alt={card.productName}
               width={96}
               height={96}
@@ -106,17 +106,17 @@ function KhqrCardBody({
       <div>
         {/* Bakong Teal KHQR Header */}
         <div className="flex items-center justify-between gap-2 bg-[#00897B] px-5 sm:px-6 py-4 text-white">
-          <div>
+          <div className="min-w-0">
             <p className={`text-xs font-medium text-white/85 ${khClass}`}>
               {card.headerTag}
             </p>
             <p
-              className={`mt-0.5 text-sm font-semibold tracking-[-0.01em] ${khClass}`}
+              className={`mt-0.5 truncate text-sm font-semibold tracking-[-0.01em] ${khClass}`}
             >
               {card.orderNumber}
             </p>
           </div>
-          <span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold tracking-[0.02em] text-white">
+          <span className="shrink-0 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold tracking-[0.02em] text-white">
             KHQR
           </span>
         </div>
@@ -127,7 +127,7 @@ function KhqrCardBody({
             <div className="flex items-center gap-3 min-w-0">
               <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-black/[0.07] bg-[#F5F5F7]">
                 <Image
-                  src="/images/landing/canvas-tote.png"
+                  src={card.productImage}
                   alt={card.productName}
                   width={72}
                   height={72}
@@ -139,7 +139,9 @@ function KhqrCardBody({
                 <p className="truncate text-sm font-semibold tracking-[-0.015em] text-[#1D1D1F]">
                   {card.productName}
                 </p>
-                <p className={`truncate text-xs text-[#6E6E73] ${khClass}`}>
+                <p
+                  className={`truncate py-0.5 text-xs text-[#6E6E73] ${khClass}`}
+                >
                   {card.qtyLabel}
                 </p>
               </div>
@@ -166,13 +168,17 @@ function KhqrCardBody({
               </span>
             </div>
             <div className="flex items-center justify-between gap-3 border-b border-black/[0.08] py-3 text-xs sm:text-[13px]">
-              <span className={`text-[#6E6E73] ${khClass}`}>
+              <span className={`shrink-0 text-[#6E6E73] ${khClass}`}>
                 {card.checkLabel}
               </span>
               <span
                 className={`inline-flex items-center gap-1.5 font-medium text-[#00897B] text-right ${khClass}`}
               >
-                <ShieldCheck size={14} aria-hidden="true" className="shrink-0" />
+                <ShieldCheck
+                  size={14}
+                  aria-hidden="true"
+                  className="shrink-0"
+                />
                 <span>{card.checkValue}</span>
               </span>
             </div>
@@ -209,7 +215,7 @@ function TakeoverCardBody({
         {/* Inbox thread header with crimson AI paused pill */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1D1D1F] text-xs font-semibold text-white">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1D1D1F] text-xs font-semibold text-white">
               {card.buyerInitials}
             </span>
             <span className="text-sm font-semibold tracking-[-0.015em] text-[#1D1D1F]">
@@ -228,20 +234,42 @@ function TakeoverCardBody({
           </span>
         </div>
 
+        {/* Thread item context strip */}
+        <div className="mt-3.5 flex items-center gap-3 rounded-2xl border border-black/[0.07] bg-[#F5F5F7] p-2.5">
+          <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-black/[0.06] bg-white">
+            <Image
+              src={card.productImage}
+              alt={card.productName}
+              width={64}
+              height={64}
+              unoptimized
+              className="h-full w-full object-cover"
+            />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs sm:text-[13px] font-semibold tracking-[-0.015em] text-[#1D1D1F]">
+              {card.productName}
+            </p>
+            <p className={`truncate py-0.5 text-[11px] text-[#6E6E73] ${khClass}`}>
+              {card.productMeta}
+            </p>
+          </div>
+        </div>
+
         {/* Manual staff Khmer reply */}
-        <div className="mt-4 rounded-2xl bg-[#1D1D1F] px-4 py-4 text-[#F5F5F7]">
+        <div className="mt-3 rounded-2xl bg-[#1D1D1F] px-4 py-3.5 text-[#F5F5F7]">
           <p className={`text-[11px] font-medium text-[#A1A1AA] ${khClass}`}>
             {card.staffTag}
           </p>
-          <p className="mt-1.5 font-khmer text-[13px] sm:text-sm leading-relaxed text-[#F5F5F7]">
+          <p className="mt-1 font-khmer text-[13px] sm:text-sm leading-relaxed text-[#F5F5F7]">
             &ldquo;{card.staffMessage}&rdquo;
           </p>
         </div>
       </div>
 
       {/* Compact Owner vs Staff Role Summary */}
-      <div className="mt-4 grid grid-cols-2 gap-2.5">
-        <div className="rounded-2xl border border-black/[0.07] bg-[#F5F5F7] p-3.5">
+      <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+        <div className="rounded-2xl border border-black/[0.07] bg-[#F5F5F7] p-3">
           <p className={`text-xs font-semibold text-[#1D1D1F] ${khClass}`}>
             {card.ownerRole}
           </p>
@@ -253,7 +281,7 @@ function TakeoverCardBody({
             {card.ownerScope}
           </p>
         </div>
-        <div className="rounded-2xl border border-black/[0.07] bg-[#F5F5F7] p-3.5">
+        <div className="rounded-2xl border border-black/[0.07] bg-[#F5F5F7] p-3">
           <p className={`text-xs font-semibold text-[#1D1D1F] ${khClass}`}>
             {card.staffRole}
           </p>
@@ -304,7 +332,7 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
       {/* Band 1: Interactive 3D Fanned Commerce Deck */}
       <section
         id="capabilities"
-        className="bg-[#F5F5F7] py-24 sm:py-32 border-t border-black/[0.06] overflow-x-clip"
+        className="bg-[#F5F5F7] py-20 sm:py-28 lg:py-32 border-t border-black/[0.06] overflow-x-clip scroll-mt-16"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mx-auto max-w-3xl text-center">
@@ -331,7 +359,7 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
             </p>
 
             {/* Clean 3-pill selector */}
-            <div className="mt-8 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-black/[0.07] bg-white/80 p-1.5 shadow-2xs">
+            <div className="mt-8 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-[24px] sm:rounded-full border border-black/[0.07] bg-white/85 p-1.5 shadow-2xs">
               {copy.capabilities.tabs.map((tab, index) => {
                 const isSelected = activeDeck === index;
                 return (
@@ -364,7 +392,7 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
           >
             {/* Desktop & Tablet 3D Overlapping Fan */}
             <div
-              className="relative mx-auto hidden md:flex h-[440px] lg:h-[455px] items-center justify-center"
+              className="relative mx-auto hidden md:flex h-[480px] lg:h-[492px] items-center justify-center"
               style={{ perspective: "1400px" }}
             >
               {deckOrder.map((deckId, index) => {
@@ -377,8 +405,8 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
                   slot === 0
                     ? "translate-x-0 translate-y-0 rotate-0 scale-100 z-20 opacity-100 border-black/15 shadow-[0_32px_70px_-24px_rgba(0,0,0,0.22)]"
                     : slot === -1
-                      ? "-translate-x-[175px] lg:-translate-x-[268px] translate-y-5 -rotate-6 scale-[0.9] z-10 opacity-75 hover:opacity-95 border-black/[0.08] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.16)]"
-                      : "translate-x-[175px] lg:translate-x-[268px] translate-y-5 rotate-6 scale-[0.9] z-10 opacity-75 hover:opacity-95 border-black/[0.08] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.16)]";
+                      ? "-translate-x-[178px] lg:-translate-x-[272px] translate-y-5 -rotate-6 scale-[0.9] z-10 opacity-75 hover:opacity-95 hover:border-black/15 border-black/[0.08] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.16)]"
+                      : "translate-x-[178px] lg:translate-x-[272px] translate-y-5 rotate-6 scale-[0.9] z-10 opacity-75 hover:opacity-95 hover:border-black/15 border-black/[0.08] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.16)]";
 
                 return (
                   <button
@@ -387,7 +415,7 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
                     onClick={() => setActiveDeck(index)}
                     aria-pressed={isCenter}
                     aria-label={tabLabel}
-                    className={`absolute h-[396px] lg:h-[408px] w-[360px] lg:w-[412px] cursor-pointer rounded-[28px] border bg-white text-left transition-[transform,opacity,box-shadow,border-color] duration-500 toko-ease focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] ${positionClasses}`}
+                    className={`absolute h-[436px] lg:h-[448px] w-[364px] lg:w-[416px] cursor-pointer rounded-[28px] border bg-white text-left transition-[transform,opacity,box-shadow,border-color] duration-500 toko-ease focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] ${positionClasses}`}
                   >
                     {renderCardContent(deckId)}
                   </button>
@@ -411,7 +439,7 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
       {/* Band 2: Smooth Hairline FAQs */}
       <section
         id="faqs"
-        className="bg-[#F5F5F7] py-20 sm:py-28 border-t border-black/[0.06]"
+        className="bg-[#F5F5F7] py-20 sm:py-28 border-t border-black/[0.06] scroll-mt-16"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
@@ -453,7 +481,7 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
                           prev === item.id ? null : item.id,
                         )
                       }
-                      className="group flex w-full min-h-16 items-center justify-between gap-6 py-5 sm:py-6 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] rounded-lg"
+                      className="group flex w-full min-h-16 items-center justify-between gap-5 sm:gap-6 py-5 sm:py-6 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] rounded-lg"
                     >
                       <span
                         className={`text-base sm:text-[17px] font-medium tracking-[-0.015em] text-[#1D1D1F] group-hover:text-black ${khClass}`}
@@ -462,8 +490,10 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
                       </span>
                       <span
                         aria-hidden="true"
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#1D1D1F] transition-transform duration-300 toko-ease ${
-                          isOpen ? "rotate-45" : "rotate-0"
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all duration-300 toko-ease ${
+                          isOpen
+                            ? "rotate-45 border-[#1D1D1F] bg-[#1D1D1F] text-white"
+                            : "rotate-0 border-black/[0.08] bg-white text-[#1D1D1F] group-hover:border-black/20"
                         }`}
                       >
                         <Plus size={15} />
@@ -480,7 +510,7 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
                     >
                       <div className="overflow-hidden">
                         <p
-                          className={`pb-6 pr-8 text-sm sm:text-[15px] text-[#6E6E73] ${
+                          className={`pb-6 pr-2 sm:pr-8 text-sm sm:text-[15px] text-[#6E6E73] ${
                             lang === "kh"
                               ? "font-khmer leading-relaxed"
                               : "leading-[1.68]"
@@ -498,152 +528,156 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
         </div>
       </section>
 
-      {/* Band 3: Pure-Black Premotio Kinetic Ticker Finale & Minimal Footer */}
-      <div className="bg-[#000000] text-[#F5F5F7]">
-        {/* Infinite Horizontal Typographic Ticker */}
-        <div className="toko-marquee-group border-y border-white/[0.10] py-4 overflow-hidden select-none">
-          <div className="toko-ticker-track flex w-max items-center">
-            {[0, 1].map((halfIdx) => (
-              <div
-                key={halfIdx}
-                aria-hidden={halfIdx === 1}
-                className="flex shrink-0 items-center"
-              >
-                {[0, 1].map((repeatIdx) =>
-                  copy.finale.tickerItems.map((label) => (
-                    <span
-                      key={`${halfIdx}-${repeatIdx}-${label}`}
-                      className="inline-flex items-center gap-6 pr-6"
-                    >
+      {/* Band 3: Pure-Black Premotio Kinetic Ticker Finale & Minimal Monochrome Footer */}
+      <div className="bg-[#F5F5F7] pt-3 sm:pt-5">
+        <div className="rounded-t-[32px] sm:rounded-t-[44px] lg:rounded-t-[56px] bg-[#000000] text-[#F5F5F7] overflow-hidden shadow-[0_-20px_60px_-24px_rgba(0,0,0,0.3)]">
+          {/* Infinite Horizontal Typographic Ticker */}
+          <div className="toko-marquee-group border-b border-white/[0.10] pt-5 pb-4 sm:pt-6 sm:pb-4 overflow-hidden select-none">
+            <div className="toko-ticker-track flex w-max items-center">
+              {[0, 1].map((halfIdx) => (
+                <div
+                  key={halfIdx}
+                  aria-hidden={halfIdx === 1}
+                  className="flex shrink-0 items-center"
+                >
+                  {[0, 1].map((repeatIdx) =>
+                    copy.finale.tickerItems.map((label) => (
                       <span
-                        className={`text-xs sm:text-[13px] font-medium tracking-[0.01em] text-[#A1A1AA] whitespace-nowrap ${khClass}`}
+                        key={`${halfIdx}-${repeatIdx}-${label}`}
+                        className="inline-flex items-center gap-6 pr-6"
                       >
-                        {label}
+                        <span
+                          className={`text-xs sm:text-[13px] font-medium tracking-[0.01em] text-[#A1A1AA] whitespace-nowrap ${khClass}`}
+                        >
+                          {label}
+                        </span>
+                        <span
+                          className="h-1 w-1 rounded-full bg-[#00A896]"
+                          aria-hidden="true"
+                        />
                       </span>
-                      <span
-                        className="h-1 w-1 rounded-full bg-[#00A896]"
-                        aria-hidden="true"
-                      />
-                    </span>
-                  )),
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Monumental Obsidian CTA */}
-        <section className="py-24 sm:py-32 px-4 sm:px-6 text-center">
-          <div className="mx-auto max-w-4xl">
-            <h2
-              className={`text-[#F5F5F7] ${
-                lang === "kh"
-                  ? "font-khmer text-[2.15rem] sm:text-[3.1rem] lg:text-[3.75rem] font-semibold leading-[1.35]"
-                  : "text-[2.65rem] sm:text-[4rem] lg:text-[4.75rem] font-medium tracking-[-0.04em] leading-[1.02]"
-              }`}
-            >
-              {copy.finale.headingPrefix}
-              <span className="text-[#00A896]">
-                {copy.finale.headingAccent}
-              </span>
-              {copy.finale.headingSuffix}
-            </h2>
-
-            <p
-              className={`mx-auto mt-6 max-w-xl text-base sm:text-[1.0625rem] text-[#A1A1AA] ${
-                lang === "kh" ? "font-khmer leading-relaxed" : "leading-[1.6]"
-              }`}
-            >
-              {copy.finale.subtitle}
-            </p>
-
-            <div className="mt-9 sm:mt-11 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-sm sm:max-w-none mx-auto">
-              <Link
-                href="/register"
-                className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-7 text-sm font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] transition-all duration-300 toko-ease hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${khClass}`}
-              >
-                <span>{copy.finale.primaryCta}</span>
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-
-              <Link
-                href="/login"
-                className={`inline-flex min-h-12 items-center justify-center rounded-full border border-white/20 bg-transparent px-7 text-sm font-medium text-[#F5F5F7] hover:bg-white/[0.08] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${khClass}`}
-              >
-                {copy.finale.secondaryCta}
-              </Link>
+                    )),
+                  )}
+                </div>
+              ))}
             </div>
           </div>
-        </section>
 
-        {/* Minimal Obsidian Footer */}
-        <footer className="border-t border-white/[0.10] py-10 px-4 sm:px-6">
-          <div className="mx-auto max-w-7xl">
-            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-              <Link
-                href="/"
-                className="inline-flex min-h-10 items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          {/* Monumental Monochrome CTA */}
+          <section className="py-24 sm:py-32 px-4 sm:px-6 text-center">
+            <div className="mx-auto max-w-4xl">
+              <h2
+                className={`text-[#F5F5F7] ${
+                  lang === "kh"
+                    ? "font-khmer text-[2.15rem] sm:text-[3.1rem] lg:text-[3.75rem] font-semibold leading-[1.35]"
+                    : "text-[2.65rem] sm:text-[4rem] lg:text-[4.75rem] font-medium tracking-[-0.04em] leading-[1.02]"
+                }`}
               >
-                <TokoLogo size="sm" theme="dark" />
-              </Link>
+                {copy.finale.headingPrefix}
+                <span className="text-[#00A896]">
+                  {copy.finale.headingAccent}
+                </span>
+                {copy.finale.headingSuffix}
+              </h2>
 
-              <nav
-                aria-label={copy.footer.navLabel}
-                className={`flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-[#A1A1AA] ${khClass}`}
+              <p
+                className={`mx-auto mt-6 max-w-xl text-base sm:text-[1.0625rem] text-[#A1A1AA] ${
+                  lang === "kh" ? "font-khmer leading-relaxed" : "leading-[1.6]"
+                }`}
               >
-                <a
-                  href="#how-it-works"
-                  className="hover:text-[#F5F5F7] transition-colors"
-                >
-                  {copy.footer.links.howItWorks}
-                </a>
-                <a
-                  href="#walkthrough"
-                  className="hover:text-[#F5F5F7] transition-colors"
-                >
-                  {copy.footer.links.walkthrough}
-                </a>
-                <a
-                  href="#capabilities"
-                  className="hover:text-[#F5F5F7] transition-colors"
-                >
-                  {copy.footer.links.capabilities}
-                </a>
-                <a
-                  href="#faqs"
-                  className="hover:text-[#F5F5F7] transition-colors"
-                >
-                  {copy.footer.links.faqs}
-                </a>
-                <Link
-                  href="/login"
-                  className="hover:text-[#F5F5F7] transition-colors"
-                >
-                  {copy.footer.links.signIn}
-                </Link>
+                {copy.finale.subtitle}
+              </p>
+
+              <div className="mt-9 sm:mt-11 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-sm sm:max-w-none mx-auto">
                 <Link
                   href="/register"
-                  className="text-[#F5F5F7] hover:text-white font-medium transition-colors"
+                  className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-7 text-sm font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] transition-all duration-300 toko-ease hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${khClass}`}
                 >
-                  {copy.footer.links.openApp}
+                  <span>{copy.finale.primaryCta}</span>
+                  <ArrowRight size={15} aria-hidden="true" />
                 </Link>
-              </nav>
-            </div>
 
-            <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-t border-white/[0.08] pt-6 text-xs text-[#86868B]">
-              <p
-                className={
-                  lang === "kh" ? "font-khmer leading-relaxed" : "leading-[1.5]"
-                }
-              >
-                {copy.footer.previewNote}
-              </p>
-              <p className="shrink-0 tabular-nums text-[#A1A1AA]">
-                {copy.footer.copyright}
-              </p>
+                <Link
+                  href="/login"
+                  className={`inline-flex min-h-12 items-center justify-center rounded-full border border-white/20 bg-transparent px-7 text-sm font-medium text-[#F5F5F7] hover:bg-white/[0.08] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${khClass}`}
+                >
+                  {copy.finale.secondaryCta}
+                </Link>
+              </div>
             </div>
-          </div>
-        </footer>
+          </section>
+
+          {/* Minimal Monochrome Footer */}
+          <footer className="border-t border-white/[0.10] py-10 px-4 sm:px-6">
+            <div className="mx-auto max-w-7xl">
+              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <Link
+                  href="/"
+                  className="inline-flex min-h-10 items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  <TokoLogo size="sm" theme="dark" />
+                </Link>
+
+                <nav
+                  aria-label={copy.footer.navLabel}
+                  className={`flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-[#A1A1AA] ${khClass}`}
+                >
+                  <a
+                    href="#walkthrough"
+                    className="hover:text-[#F5F5F7] transition-colors"
+                  >
+                    {copy.footer.links.walkthrough}
+                  </a>
+                  <a
+                    href="#how-it-works"
+                    className="hover:text-[#F5F5F7] transition-colors"
+                  >
+                    {copy.footer.links.howItWorks}
+                  </a>
+                  <a
+                    href="#capabilities"
+                    className="hover:text-[#F5F5F7] transition-colors"
+                  >
+                    {copy.footer.links.capabilities}
+                  </a>
+                  <a
+                    href="#faqs"
+                    className="hover:text-[#F5F5F7] transition-colors"
+                  >
+                    {copy.footer.links.faqs}
+                  </a>
+                  <Link
+                    href="/login"
+                    className="hover:text-[#F5F5F7] transition-colors"
+                  >
+                    {copy.footer.links.signIn}
+                  </Link>
+                  <Link
+                    href="/register"
+                    className="text-[#F5F5F7] hover:text-white font-medium transition-colors"
+                  >
+                    {copy.footer.links.openApp}
+                  </Link>
+                </nav>
+              </div>
+
+              <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-t border-white/[0.08] pt-6 text-xs text-[#86868B]">
+                <p
+                  className={
+                    lang === "kh"
+                      ? "font-khmer leading-relaxed"
+                      : "leading-[1.5]"
+                  }
+                >
+                  {copy.footer.previewNote}
+                </p>
+                <p className="shrink-0 tabular-nums text-[#A1A1AA]">
+                  {copy.footer.copyright}
+                </p>
+              </div>
+            </div>
+          </footer>
+        </div>
       </div>
     </>
   );

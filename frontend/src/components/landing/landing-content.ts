@@ -43,6 +43,7 @@ export interface WallKhqrCard {
 export type WallCardItem = WallProductCard | WallChatCard | WallKhqrCard;
 
 export interface KineticWallCopy {
+  chapterTag: string;
   headingTokens: readonly HeadingToken[];
   subtitle: string;
   hoverHint: string;
@@ -75,6 +76,7 @@ export interface LandingSectionsCopy {
       buyerHandle: string;
       buyerMessage: string;
       catalogBadge: string;
+      productImage: string;
       productName: string;
       productVariant: string;
       price: string;
@@ -85,6 +87,7 @@ export interface LandingSectionsCopy {
     khqrCard: {
       orderNumber: string;
       headerTag: string;
+      productImage: string;
       productName: string;
       qtyLabel: string;
       amount: string;
@@ -99,6 +102,9 @@ export interface LandingSectionsCopy {
       buyerHandle: string;
       buyerInitials: string;
       statusPill: string;
+      productImage: string;
+      productName: string;
+      productMeta: string;
       staffTag: string;
       staffMessage: string;
       ownerRole: string;
@@ -124,8 +130,8 @@ export interface LandingSectionsCopy {
   footer: {
     navLabel: string;
     links: {
-      howItWorks: string;
       walkthrough: string;
+      howItWorks: string;
       capabilities: string;
       faqs: string;
       signIn: string;
@@ -138,6 +144,7 @@ export interface LandingSectionsCopy {
 
 export const KINETIC_WALL_COPY: Record<LandingLang, KineticWallCopy> = {
   en: {
+    chapterTag: "05 · Your Real Catalog",
     headingTokens: [
       { text: "Start" },
       { text: "with" },
@@ -172,24 +179,6 @@ export const KINETIC_WALL_COPY: Record<LandingLang, KineticWallCopy> = {
     columnA: [
       {
         kind: "product",
-        id: "tee",
-        image: "/images/landing/streetwear-tee.png",
-        alt: "Oversized Heavy Tee in Black",
-        name: "Oversized Heavy Tee",
-        variant: "Black",
-        price: "$19",
-        stock: "14 in stock",
-      },
-      {
-        kind: "chat",
-        id: "dm-en-1",
-        handle: "@dara_pp",
-        message: "Bong mean size M ot? tlai ponman?",
-        isKhmer: false,
-        meta: "Catalog match · $19",
-      },
-      {
-        kind: "product",
         id: "tote",
         image: "/images/landing/canvas-tote.png",
         alt: "Heavy Canvas Tote in Natural Ecru",
@@ -199,14 +188,32 @@ export const KINETIC_WALL_COPY: Record<LandingLang, KineticWallCopy> = {
         stock: "9 in stock",
       },
       {
+        kind: "chat",
+        id: "dm-en-1",
+        handle: "@dara_khm",
+        message: "Bong denim indigo mean size 32 ot? tlai ponman?",
+        isKhmer: false,
+        meta: "Catalog match · $28",
+      },
+      {
         kind: "product",
         id: "jacket",
         image: "/images/landing/work-jacket.png",
-        alt: "Twill Chore Jacket in Olive",
-        name: "Twill Chore Jacket",
-        variant: "Olive",
+        alt: "Minimalist Work Jacket in Olive Twill",
+        name: "Minimalist Work Jacket",
+        variant: "Olive Twill",
         price: "$42",
         stock: "4 left",
+      },
+      {
+        kind: "product",
+        id: "tee",
+        image: "/images/landing/streetwear-tee.png",
+        alt: "Oversized Heavy Tee in Black",
+        name: "Oversized Heavy Tee",
+        variant: "Black · Size L",
+        price: "$18",
+        stock: "7 left",
       },
     ],
     columnB: [
@@ -214,17 +221,17 @@ export const KINETIC_WALL_COPY: Record<LandingLang, KineticWallCopy> = {
         kind: "product",
         id: "denim",
         image: "/images/landing/relaxed-denim.png",
-        alt: "Relaxed Straight Jeans in Indigo",
-        name: "Relaxed Straight Jeans",
-        variant: "Indigo",
+        alt: "Relaxed Indigo Denim straight cut jeans",
+        name: "Relaxed Indigo Denim",
+        variant: "Indigo · Size 32",
         price: "$28",
         stock: "6 left",
       },
       {
         kind: "khqr",
         id: "khqr-1",
-        orderCode: "Order #ORD-1042",
-        amount: "$14.00 USD",
+        orderCode: "Order #TK-4108",
+        amount: "$28.00 USD",
         format: "KHQR · EMVCo",
         note: "Owner confirms bank receipt",
       },
@@ -241,14 +248,15 @@ export const KINETIC_WALL_COPY: Record<LandingLang, KineticWallCopy> = {
       {
         kind: "chat",
         id: "dm-kh-1",
-        handle: "@sreyneath_pp",
-        message: "យក ១ ផ្ញើមកផ្លូវ ២០០៤",
+        handle: "@nita_pp",
+        message: "យកកាបូប Ecru ១ ផ្ញើមកផ្លូវ ២០០៤",
         isKhmer: true,
         meta: "Order slip drafted",
       },
     ],
   },
   kh: {
+    chapterTag: "០៥ · បញ្ជីទំនិញពិតរបស់ហាង",
     headingTokens: [
       { text: "ចាប់ផ្តើមពី" },
       { text: "បញ្ជីទំនិញពិត" },
@@ -281,24 +289,6 @@ export const KINETIC_WALL_COPY: Record<LandingLang, KineticWallCopy> = {
     columnA: [
       {
         kind: "product",
-        id: "tee",
-        image: "/images/landing/streetwear-tee.png",
-        alt: "អាវយឺតខ្មៅ Oversized Heavy Tee",
-        name: "Oversized Heavy Tee",
-        variant: "ពណ៌ខ្មៅ",
-        price: "$19",
-        stock: "នៅសល់ ១៤",
-      },
-      {
-        kind: "chat",
-        id: "dm-en-1",
-        handle: "@dara_pp",
-        message: "Bong mean size M ot? tlai ponman?",
-        isKhmer: false,
-        meta: "ផ្ទៀងផ្ទាត់ស្តុក · $19",
-      },
-      {
-        kind: "product",
         id: "tote",
         image: "/images/landing/canvas-tote.png",
         alt: "កាបូបក្រណាត់ Heavy Canvas Tote",
@@ -308,14 +298,32 @@ export const KINETIC_WALL_COPY: Record<LandingLang, KineticWallCopy> = {
         stock: "នៅសល់ ៩",
       },
       {
+        kind: "chat",
+        id: "dm-en-1",
+        handle: "@dara_khm",
+        message: "Bong denim indigo mean size 32 ot? tlai ponman?",
+        isKhmer: false,
+        meta: "ផ្ទៀងផ្ទាត់ស្តុក · $28",
+      },
+      {
         kind: "product",
         id: "jacket",
         image: "/images/landing/work-jacket.png",
-        alt: "អាវក្រៅ Twill Chore Jacket ពណ៌អូលីវ",
-        name: "Twill Chore Jacket",
+        alt: "អាវក្រៅ Minimalist Work Jacket ពណ៌អូលីវ",
+        name: "Minimalist Work Jacket",
         variant: "ពណ៌អូលីវ",
         price: "$42",
         stock: "នៅសល់ ៤",
+      },
+      {
+        kind: "product",
+        id: "tee",
+        image: "/images/landing/streetwear-tee.png",
+        alt: "អាវយឺតខ្មៅ Oversized Heavy Tee",
+        name: "Oversized Heavy Tee",
+        variant: "ពណ៌ខ្មៅ · L",
+        price: "$18",
+        stock: "នៅសល់ ៧",
       },
     ],
     columnB: [
@@ -323,17 +331,17 @@ export const KINETIC_WALL_COPY: Record<LandingLang, KineticWallCopy> = {
         kind: "product",
         id: "denim",
         image: "/images/landing/relaxed-denim.png",
-        alt: "ខោខូវប៊យ Relaxed Straight Jeans",
-        name: "Relaxed Straight Jeans",
-        variant: "ពណ៌ Indigo",
+        alt: "ខោខូវប៊យ Relaxed Indigo Denim",
+        name: "Relaxed Indigo Denim",
+        variant: "ពណ៌ Indigo · 32",
         price: "$28",
         stock: "នៅសល់ ៦",
       },
       {
         kind: "khqr",
         id: "khqr-1",
-        orderCode: "កម្ម៉ង់ #ORD-1042",
-        amount: "$14.00 USD",
+        orderCode: "កម្ម៉ង់ #TK-4108",
+        amount: "$28.00 USD",
         format: "KHQR · EMVCo",
         note: "ម្ចាស់ហាងផ្ទៀងផ្ទាត់ធនាគារ",
       },
@@ -350,8 +358,8 @@ export const KINETIC_WALL_COPY: Record<LandingLang, KineticWallCopy> = {
       {
         kind: "chat",
         id: "dm-kh-1",
-        handle: "@sreyneath_pp",
-        message: "យក ១ ផ្ញើមកផ្លូវ ២០០៤",
+        handle: "@nita_pp",
+        message: "យកកាបូប Ecru ១ ផ្ញើមកផ្លូវ ២០០៤",
         isKhmer: true,
         meta: "បានកត់ត្រាបង្កាន់ដៃ",
       },
@@ -374,9 +382,10 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
       ],
       khmeringlishCard: {
         eyebrow: "Khmeringlish & Stock",
-        buyerHandle: "@sreyneath_pp",
-        buyerMessage: "Bong tote bag ni mean stock ot? tlai ponman?",
+        buyerHandle: "@nita_pp",
+        buyerMessage: "Bong tote bag ecru ni mean stock ot? tlai ponman?",
         catalogBadge: "Saved catalog",
+        productImage: "/images/landing/canvas-tote.png",
         productName: "Heavy Canvas Tote — Natural Ecru",
         productVariant: "$14.00 · 9 in stock",
         price: "$14.00",
@@ -386,11 +395,12 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
           "ចាសបង កាបូបក្រណាត់ Ecru នៅមានស្តុក ៩ តម្លៃ $14.00 ណាបង។ បងចង់ដាក់កម្ម៉ង់មួយទេ?",
       },
       khqrCard: {
-        orderNumber: "Order #ORD-1042",
+        orderNumber: "Order #TK-4108",
         headerTag: "KHQR Prep Slip",
-        productName: "Heavy Canvas Tote — Natural Ecru",
-        qtyLabel: "Qty 1 · Pickup or Phnom Penh delivery",
-        amount: "$14.00",
+        productImage: "/images/landing/relaxed-denim.png",
+        productName: "Relaxed Indigo Denim",
+        qtyLabel: "Qty 1 · Size 32 · Phnom Penh delivery",
+        amount: "$28.00",
         currency: "USD",
         formatLabel: "QR payload",
         formatValue: "EMVCo CRC-16",
@@ -400,12 +410,15 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
           "Transfer screenshots never mark an order paid automatically.",
       },
       takeoverCard: {
-        buyerHandle: "@sokha_pp",
-        buyerInitials: "SP",
+        buyerHandle: "@dara_khm",
+        buyerInitials: "DK",
         statusPill: "AI paused — staff replying",
+        productImage: "/images/landing/work-jacket.png",
+        productName: "Minimalist Work Jacket",
+        productMeta: "Olive Twill · Size M · $42.00",
         staffTag: "Manual staff reply",
         staffMessage:
-          "សួស្តីបង ខ្ញុំជាបុគ្គលិកហាងផ្ទាល់ណាបង។ កាបូប Ecru អាចដឹកជូនថ្ងៃនេះម៉ោង ៣ រសៀលបានបង។",
+          "សួស្តីបង ខ្ញុំជាបុគ្គលិកហាងផ្ទាល់ណាបង។ អាវ Work Jacket ពណ៌អូលីវ size M អាចដឹកជូនថ្ងៃនេះម៉ោង ៣ រសៀលបានបង។",
         ownerRole: "Owner",
         ownerScope: "Catalog, payment check, settings",
         staffRole: "Staff",
@@ -463,8 +476,8 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
     footer: {
       navLabel: "Footer",
       links: {
+        walkthrough: "3D tour",
         howItWorks: "How it works",
-        walkthrough: "Live studio",
         capabilities: "Capabilities",
         faqs: "FAQs",
         signIn: "Sign in",
@@ -489,9 +502,10 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
       ],
       khmeringlishCard: {
         eyebrow: "ខ្មែរឡាតាំង និងស្តុក",
-        buyerHandle: "@sreyneath_pp",
-        buyerMessage: "Bong tote bag ni mean stock ot? tlai ponman?",
+        buyerHandle: "@nita_pp",
+        buyerMessage: "Bong tote bag ecru ni mean stock ot? tlai ponman?",
         catalogBadge: "បញ្ជីទំនិញក្នុងហាង",
+        productImage: "/images/landing/canvas-tote.png",
         productName: "Heavy Canvas Tote — Natural Ecru",
         productVariant: "$14.00 · នៅសល់ ៩",
         price: "$14.00",
@@ -501,11 +515,12 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
           "ចាសបង កាបូបក្រណាត់ Ecru នៅមានស្តុក ៩ តម្លៃ $14.00 ណាបង។ បងចង់ដាក់កម្ម៉ង់មួយទេ?",
       },
       khqrCard: {
-        orderNumber: "ការកម្ម៉ង់ #ORD-1042",
+        orderNumber: "ការកម្ម៉ង់ #TK-4108",
         headerTag: "បង្កាន់ដៃរៀបចំ KHQR",
-        productName: "Heavy Canvas Tote — Natural Ecru",
-        qtyLabel: "ចំនួន ១ · មកយកផ្ទាល់ ឬដឹកក្នុងភ្នំពេញ",
-        amount: "$14.00",
+        productImage: "/images/landing/relaxed-denim.png",
+        productName: "Relaxed Indigo Denim",
+        qtyLabel: "ចំនួន ១ · ទំហំ ៣២ · ដឹកក្នុងភ្នំពេញ",
+        amount: "$28.00",
         currency: "USD",
         formatLabel: "ទម្រង់ QR",
         formatValue: "EMVCo CRC-16",
@@ -515,12 +530,15 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
           "រូបភាពផ្ទេរប្រាក់មិនអាចដាក់ការកម្ម៉ង់ថាបានបង់ដោយស្វ័យប្រវត្តិទេ។",
       },
       takeoverCard: {
-        buyerHandle: "@sokha_pp",
-        buyerInitials: "SP",
+        buyerHandle: "@dara_khm",
+        buyerInitials: "DK",
         statusPill: "បានផ្អាក AI — បុគ្គលិកកំពុងឆ្លើយ",
+        productImage: "/images/landing/work-jacket.png",
+        productName: "Minimalist Work Jacket",
+        productMeta: "ពណ៌អូលីវ · ទំហំ M · $42.00",
         staffTag: "ការឆ្លើយផ្ទាល់ពីបុគ្គលិក",
         staffMessage:
-          "សួស្តីបង ខ្ញុំជាបុគ្គលិកហាងផ្ទាល់ណាបង។ កាបូប Ecru អាចដឹកជូនថ្ងៃនេះម៉ោង ៣ រសៀលបានបង។",
+          "សួស្តីបង ខ្ញុំជាបុគ្គលិកហាងផ្ទាល់ណាបង។ អាវ Work Jacket ពណ៌អូលីវ size M អាចដឹកជូនថ្ងៃនេះម៉ោង ៣ រសៀលបានបង។",
         ownerRole: "ម្ចាស់ហាង",
         ownerScope: "ទំនិញ, ផ្ទៀងផ្ទាត់ការបង់ប្រាក់, ការកំណត់",
         staffRole: "បុគ្គលិក",
@@ -580,8 +598,8 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
     footer: {
       navLabel: "តំណភ្ជាប់ខាងក្រោម",
       links: {
+        walkthrough: "ដំណើរការ 3D",
         howItWorks: "របៀបដំណើរការ",
-        walkthrough: "សាកមើលផ្ទាល់",
         capabilities: "សមត្ថភាព",
         faqs: "សំណួរញឹកញាប់",
         signIn: "ចូលគណនី",

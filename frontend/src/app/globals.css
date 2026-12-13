@@ -155,6 +155,21 @@
   .toko-typing-dot {
     animation: toko-typing-dot 1.2s ease-in-out infinite;
   }
+
+  /* ===== 3D Titanium Smartphone Scrollytelling Primitives ===== */
+  .toko-phone-scene {
+    perspective: 1450px;
+    perspective-origin: 50% 48%;
+  }
+
+  .toko-preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .toko-backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
 }
 
 @keyframes toko-marquee-up {
