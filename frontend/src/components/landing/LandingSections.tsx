@@ -40,7 +40,7 @@ function KhmeringlishCardBody({
         </div>
 
         {/* Matched studio product card */}
-        <div className="mt-3.5 flex items-center gap-3.5 rounded-2xl border border-black/[0.07] bg-[#F5F5F7] p-3">
+        <div className="mt-3.5 flex items-center gap-3.5 rounded-2xl border border-black/[0.08] bg-[#F6F7F9] p-3">
           <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-black/[0.06] bg-white">
             <Image
               src={card.productImage}
@@ -104,8 +104,8 @@ function KhqrCardBody({
   return (
     <div className="flex h-full flex-col justify-between overflow-hidden rounded-[26px]">
       <div>
-        {/* Bakong Teal KHQR Header */}
-        <div className="flex items-center justify-between gap-2 bg-[#00897B] px-5 sm:px-6 py-4 text-white">
+        {/* Official KHQR Crimson Red Header with Angled Right-Corner Notch */}
+        <div className="relative flex items-center justify-between gap-2 bg-[#E1232E] px-5 sm:px-6 py-4 text-white">
           <div className="min-w-0">
             <p className={`text-xs font-medium text-white/85 ${khClass}`}>
               {card.headerTag}
@@ -116,16 +116,24 @@ function KhqrCardBody({
               {card.orderNumber}
             </p>
           </div>
-          <span className="shrink-0 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold tracking-[0.02em] text-white">
+          <span className="shrink-0 rounded-full bg-white/15 px-3 py-1 font-display text-[11px] font-bold tracking-[0.06em] text-white">
             KHQR
           </span>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 28 24"
+            fill="none"
+            className="pointer-events-none absolute -bottom-[19px] right-0 h-[20px] w-[24px]"
+          >
+            <path d="M0 0H28V24L0 0Z" fill="#E1232E" />
+          </svg>
         </div>
 
         {/* Item + Amount */}
         <div className="px-5 sm:px-6 pt-5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-black/[0.07] bg-[#F5F5F7]">
+              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-black/[0.08] bg-[#F6F7F9]">
                 <Image
                   src={card.productImage}
                   alt={card.productName}
@@ -148,7 +156,7 @@ function KhqrCardBody({
             </div>
 
             <div className="shrink-0 text-right">
-              <p className="text-lg font-semibold tracking-[-0.02em] tabular-nums text-[#1D1D1F]">
+              <p className="font-display text-lg font-semibold tracking-[-0.025em] tabular-nums text-[#1D1D1F]">
                 {card.amount}
               </p>
               <p className="text-[11px] font-medium text-[#86868B]">
@@ -189,7 +197,7 @@ function KhqrCardBody({
       {/* Calm truth note */}
       <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-4">
         <p
-          className={`rounded-xl bg-[#F5F5F7] px-3.5 py-2.5 text-xs text-[#6E6E73] ${
+          className={`rounded-xl bg-[#F6F7F9] px-3.5 py-2.5 text-xs text-[#6E6E73] ${
             lang === "kh" ? "font-khmer leading-relaxed" : "leading-[1.5]"
           }`}
         >
@@ -235,7 +243,7 @@ function TakeoverCardBody({
         </div>
 
         {/* Thread item context strip */}
-        <div className="mt-3.5 flex items-center gap-3 rounded-2xl border border-black/[0.07] bg-[#F5F5F7] p-2.5">
+        <div className="mt-3.5 flex items-center gap-3 rounded-2xl border border-black/[0.08] bg-[#F6F7F9] p-2.5">
           <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-black/[0.06] bg-white">
             <Image
               src={card.productImage}
@@ -269,7 +277,7 @@ function TakeoverCardBody({
 
       {/* Compact Owner vs Staff Role Summary */}
       <div className="mt-3.5 grid grid-cols-2 gap-2.5">
-        <div className="rounded-2xl border border-black/[0.07] bg-[#F5F5F7] p-3">
+        <div className="rounded-2xl border border-black/[0.08] bg-[#F6F7F9] p-3">
           <p className={`text-xs font-semibold text-[#1D1D1F] ${khClass}`}>
             {card.ownerRole}
           </p>
@@ -281,7 +289,7 @@ function TakeoverCardBody({
             {card.ownerScope}
           </p>
         </div>
-        <div className="rounded-2xl border border-black/[0.07] bg-[#F5F5F7] p-3">
+        <div className="rounded-2xl border border-black/[0.08] bg-[#F6F7F9] p-3">
           <p className={`text-xs font-semibold text-[#1D1D1F] ${khClass}`}>
             {card.staffRole}
           </p>
@@ -306,6 +314,9 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
     useInViewOnce<HTMLDivElement>(0.15);
 
   const copy = LANDING_SECTIONS_COPY[lang];
+  const capabilitiesIndexLabel =
+    lang === "kh" ? "០៧ / សមត្ថភាព" : "07 / Capabilities";
+  const faqsIndexLabel = lang === "kh" ? "០៨ / សំណួរញឹកញាប់" : "08 / Questions";
   const khClass = lang === "kh" ? "font-khmer leading-relaxed" : "";
 
   const deckOrder: readonly DeckId[] = ["khmeringlish", "khqr", "takeover"];
@@ -332,15 +343,25 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
       {/* Band 1: Interactive 3D Fanned Commerce Deck */}
       <section
         id="capabilities"
-        className="bg-[#F5F5F7] py-20 sm:py-28 lg:py-32 border-t border-black/[0.06] overflow-x-clip scroll-mt-16"
+        className="bg-[#F7F7F9] py-24 sm:py-32 border-t border-black/[0.08] overflow-x-clip scroll-mt-16"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mx-auto max-w-3xl text-center">
+            <p
+              className={`mb-5 text-xs font-medium text-[#6E6E73] ${
+                lang === "kh"
+                  ? "font-khmer leading-relaxed tracking-normal"
+                  : "font-display tracking-[0.04em] tabular-nums"
+              }`}
+            >
+              {capabilitiesIndexLabel}
+            </p>
+
             <h2
               className={`text-[#1D1D1F] ${
                 lang === "kh"
-                  ? "font-khmer text-[2rem] sm:text-[2.65rem] lg:text-[3.1rem] font-semibold leading-[1.35]"
-                  : "text-[2.35rem] sm:text-[3.25rem] lg:text-[3.75rem] font-medium tracking-[-0.04em] leading-[1.02]"
+                  ? "font-khmer text-[2rem] sm:text-[2.65rem] lg:text-[3.1rem] font-semibold leading-[1.35] tracking-normal"
+                  : "font-display text-[2.625rem] sm:text-[3.25rem] lg:text-[3.625rem] font-bold tracking-[-0.04em] leading-[0.98]"
               }`}
             >
               {copy.capabilities.headingPrefix}
@@ -359,7 +380,7 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
             </p>
 
             {/* Clean 3-pill selector */}
-            <div className="mt-8 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-[24px] sm:rounded-full border border-black/[0.07] bg-white/85 p-1.5 shadow-2xs">
+            <div className="mt-9 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-[24px] sm:rounded-full border border-black/[0.08] bg-white p-1.5 shadow-2xs">
               {copy.capabilities.tabs.map((tab, index) => {
                 const isSelected = activeDeck === index;
                 return (
@@ -439,16 +460,26 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
       {/* Band 2: Smooth Hairline FAQs */}
       <section
         id="faqs"
-        className="bg-[#F5F5F7] py-20 sm:py-28 border-t border-black/[0.06] scroll-mt-16"
+        className="bg-white py-24 sm:py-32 border-t border-black/[0.08] scroll-mt-16"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <div className="lg:col-span-4 lg:sticky lg:top-24">
+              <p
+                className={`mb-4 text-xs font-medium text-[#6E6E73] ${
+                  lang === "kh"
+                    ? "font-khmer leading-relaxed tracking-normal"
+                    : "font-display tracking-[0.04em] tabular-nums"
+                }`}
+              >
+                {faqsIndexLabel}
+              </p>
+
               <h2
                 className={`text-[#1D1D1F] ${
                   lang === "kh"
-                    ? "font-khmer text-[1.9rem] sm:text-[2.35rem] font-semibold leading-[1.35]"
-                    : "text-[2.15rem] sm:text-[2.65rem] font-medium tracking-[-0.04em] leading-[1.04]"
+                    ? "font-khmer text-[1.9rem] sm:text-[2.35rem] font-semibold leading-[1.35] tracking-normal"
+                    : "font-display text-[2.375rem] sm:text-[2.85rem] lg:text-[3.125rem] font-bold tracking-[-0.04em] leading-[0.98]"
                 }`}
               >
                 {copy.faqs.heading}
@@ -529,7 +560,7 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
       </section>
 
       {/* Band 3: Pure-Black Premotio Kinetic Ticker Finale & Minimal Monochrome Footer */}
-      <div className="bg-[#F5F5F7] pt-3 sm:pt-5">
+      <div className="bg-white pt-4 sm:pt-6">
         <div className="rounded-t-[32px] sm:rounded-t-[44px] lg:rounded-t-[56px] bg-[#000000] text-[#F5F5F7] overflow-hidden shadow-[0_-20px_60px_-24px_rgba(0,0,0,0.3)]">
           {/* Infinite Horizontal Typographic Ticker */}
           <div className="toko-marquee-group border-b border-white/[0.10] pt-5 pb-4 sm:pt-6 sm:pb-4 overflow-hidden select-none">
@@ -552,7 +583,7 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
                           {label}
                         </span>
                         <span
-                          className="h-1 w-1 rounded-full bg-[#00A896]"
+                          className="h-1 w-1 rounded-full bg-[#5EEAD4]"
                           aria-hidden="true"
                         />
                       </span>
@@ -569,12 +600,12 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
               <h2
                 className={`text-[#F5F5F7] ${
                   lang === "kh"
-                    ? "font-khmer text-[2.15rem] sm:text-[3.1rem] lg:text-[3.75rem] font-semibold leading-[1.35]"
-                    : "text-[2.65rem] sm:text-[4rem] lg:text-[4.75rem] font-medium tracking-[-0.04em] leading-[1.02]"
+                    ? "font-khmer text-[2.15rem] sm:text-[3.1rem] lg:text-[3.75rem] font-semibold leading-[1.35] tracking-normal"
+                    : "font-display text-[2.75rem] sm:text-[3.75rem] lg:text-[4.5rem] font-bold tracking-[-0.04em] leading-[0.95]"
                 }`}
               >
                 {copy.finale.headingPrefix}
-                <span className="text-[#00A896]">
+                <span className="text-[#5EEAD4]">
                   {copy.finale.headingAccent}
                 </span>
                 {copy.finale.headingSuffix}
@@ -624,54 +655,65 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
                 >
                   <a
                     href="#walkthrough"
-                    className="hover:text-[#F5F5F7] transition-colors"
+                    className="toko-link-line hover:text-[#F5F5F7] transition-colors"
                   >
                     {copy.footer.links.walkthrough}
                   </a>
                   <a
                     href="#how-it-works"
-                    className="hover:text-[#F5F5F7] transition-colors"
+                    className="toko-link-line hover:text-[#F5F5F7] transition-colors"
                   >
                     {copy.footer.links.howItWorks}
                   </a>
                   <a
                     href="#capabilities"
-                    className="hover:text-[#F5F5F7] transition-colors"
+                    className="toko-link-line hover:text-[#F5F5F7] transition-colors"
                   >
                     {copy.footer.links.capabilities}
                   </a>
                   <a
                     href="#faqs"
-                    className="hover:text-[#F5F5F7] transition-colors"
+                    className="toko-link-line hover:text-[#F5F5F7] transition-colors"
                   >
                     {copy.footer.links.faqs}
                   </a>
                   <Link
                     href="/login"
-                    className="hover:text-[#F5F5F7] transition-colors"
+                    className="toko-link-line hover:text-[#F5F5F7] transition-colors"
                   >
                     {copy.footer.links.signIn}
                   </Link>
                   <Link
                     href="/register"
-                    className="text-[#F5F5F7] hover:text-white font-medium transition-colors"
+                    className="toko-link-line text-[#F5F5F7] hover:text-white font-medium transition-colors"
                   >
                     {copy.footer.links.openApp}
                   </Link>
                 </nav>
               </div>
 
-              <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-t border-white/[0.08] pt-6 text-xs text-[#86868B]">
-                <p
-                  className={
-                    lang === "kh"
-                      ? "font-khmer leading-relaxed"
-                      : "leading-[1.5]"
-                  }
-                >
-                  {copy.footer.previewNote}
-                </p>
-                <p className="shrink-0 tabular-nums text-[#A1A1AA]">
+              <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 border-t border-white/[0.08] pt-6 text-xs text-[#86868B]">
+                <div className="space-y-1.5">
+                  <p
+                    className={
+                      lang === "kh"
+                        ? "font-khmer leading-relaxed tracking-normal"
+                        : "leading-[1.5]"
+                    }
+                  >
+                    {copy.footer.previewNote}
+                  </p>
+                  <p
+                    className={`text-[11px] text-[#6E6E73] ${
+                      lang === "kh"
+                        ? "font-khmer leading-relaxed tracking-normal"
+                        : "leading-[1.5]"
+                    }`}
+                  >
+                    {copy.footer.modelCredit}
+                  </p>
+                </div>
+                <p className="shrink-0 font-display tabular-nums text-[#A1A1AA]">
                   {copy.footer.copyright}
                 </p>
               </div>

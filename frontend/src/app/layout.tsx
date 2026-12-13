@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
@@ -11,6 +12,14 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ToastProvider } from "@/context/ToastContext";
 
+const interTight = localFont({
+  src: "./fonts/inter-tight-latin.woff2",
+  weight: "100 900",
+  style: "normal",
+  display: "swap",
+  variable: "--font-inter-tight",
+});
+
 export const metadata: Metadata = {
   title: "TokoAI - 24/7 AI Sales Agent",
   description: "B2B SaaS platform for Cambodian TikTok Shop sellers.",
@@ -22,7 +31,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={interTight.variable}>
       <body className="antialiased">
         <AuthProvider>
           <ToastProvider>

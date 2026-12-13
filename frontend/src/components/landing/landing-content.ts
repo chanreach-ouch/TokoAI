@@ -138,6 +138,7 @@ export interface LandingSectionsCopy {
       openApp: string;
     };
     previewNote: string;
+    modelCredit: string;
     copyright: string;
   };
 }
@@ -485,6 +486,8 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
       },
       previewNote:
         "Early Access Preview — live TikTok delivery, bank webhooks, and courier bookings stay paused until provider verification finishes.",
+      modelCredit:
+        "3D iPhone 15 Pro model by Polyman Studio (CC BY 4.0), adapted.",
       copyright: "© 2026 TokoAI",
     },
   },
@@ -607,6 +610,8 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
       },
       previewNote:
         "ដំណាក់កាលសាកល្បងដំបូង — ការផ្ញើសារ TikTok ផ្ទាល់ ការភ្ជាប់ធនាគារស្វ័យប្រវត្តិ និងការកក់ដឹកជញ្ជូននៅផ្អាកសិនរង់ចាំការផ្ទៀងផ្ទាត់ផ្លូវការ។",
+      modelCredit:
+        "ម៉ូដែល 3D iPhone 15 Pro ដោយ Polyman Studio (CC BY 4.0)។",
       copyright: "© 2026 TokoAI",
     },
   },

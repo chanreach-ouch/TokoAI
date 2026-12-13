@@ -1,14 +1,43 @@
 "use client";
-import { apiErrorMessage } from "@/lib/errors";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, Lock, Mail, CheckCircle2, Sparkles, Eye, EyeOff, ShieldCheck } from "lucide-react";
-import { Button, Input } from "@/components/ui/design-system";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  ShieldCheck,
+} from "lucide-react";
+import { TokoLogo } from "@/components/landing/TokoLogo";
+import { apiErrorMessage } from "@/lib/errors";
 import { useAuth } from "@/context/AuthContext";
 import api from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
+
+const SAFEGUARDS = [
+  {
+    number: "01",
+    title: "Spoken Khmer from your saved catalog",
+    detail:
+      "Add your real prices, variants, and store rules once so replies stay truthful.",
+  },
+  {
+    number: "02",
+    title: "Owner-confirmed Bakong KHQR",
+    detail:
+      "Prepare accurate EMVCo KHQR slips while you verify actual bank receipts yourself.",
+  },
+  {
+    number: "03",
+    title: "One-tap Human Takeover",
+    detail:
+      "Invite staff for inbox and packing while keeping owner control over pricing and payments.",
+  },
+] as const;
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");
@@ -25,16 +54,18 @@ export default function RegisterPage() {
     try {
       // 1. Register seller
       await api.post("/auth/register", { email, password });
-      
+
       // 2. Auto-login to obtain session token
       await api.post("/auth/browser-login", { email, password });
       await login("/onboarding");
-      
+
       toast.success("Account created successfully! Welcome to TokoAI.");
       // 3. Forward to Onboarding Wizard for setup
       router.push("/onboarding");
     } catch (err: unknown) {
-      toast.error(apiErrorMessage(err, "Registration failed. Please try again."));
+      toast.error(
+        apiErrorMessage(err, "Registration failed. Please try again."),
+      );
     } finally {
       setIsLoading(false);
     }
@@ -46,119 +77,238 @@ export default function RegisterPage() {
   const hasSpecial = /[@$!%*#?&]/.test(password);
   const isValidPassword = hasLength && hasLetter && hasNumber && hasSpecial;
 
+  const criteria = [
+    { met: hasLength, label: "8+ Characters" },
+    { met: hasLetter, label: "At least 1 letter" },
+    { met: hasNumber, label: "At least 1 number" },
+    { met: hasSpecial, label: "Special symbol (@$!%*#?&)" },
+  ] as const;
+
   return (
-    <div className="min-h-screen bg-[#1B38A6] text-[#0F172A] flex flex-col items-center justify-center p-4 selection:bg-[#1B38A6]/20 selection:text-[#1B38A6] font-sans relative overflow-hidden">
-      
-      {/* Background Decorative Rings */}
-      <div className="pointer-events-none absolute -top-40 -left-40 w-96 h-96 rounded-full bg-white/5 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-blue-400/10 blur-3xl" />
-
-      <div className="w-full max-w-md relative z-10 space-y-6">
-        
-        {/* Brand Header */}
-        <div className="text-center space-y-2">
-          <Link href="/" className="inline-flex items-center gap-2.5 mb-2 group">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-[#1B38A6] shadow-lg group-hover:scale-105 transition-transform">
-              <Sparkles size={20} className="fill-[#1B38A6]/20" />
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-extrabold text-2xl tracking-tight text-white">TokoAI</span>
-              <span className="text-[10px] bg-white/20 text-white px-2 py-0.5 rounded-full font-bold backdrop-blur-xs">
-                KH
-              </span>
-            </div>
+    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] flex flex-col selection:bg-[#00897B]/15 selection:text-[#1D1D1F] font-sans">
+      {/* Floating Translucent Pill Top Bar */}
+      <header className="sticky top-4 z-20 mx-auto w-full max-w-5xl px-4">
+        <div className="flex h-14 items-center justify-between rounded-full border border-black/[0.08] bg-white/80 px-4 sm:px-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(0,0,0,0.12)]">
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center rounded-full px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F]"
+          >
+            <TokoLogo size="sm" theme="light" />
           </Link>
-          <h1 className="text-2xl font-black tracking-tight text-white">Create Seller Account</h1>
-          <p className="text-xs text-blue-100/80 max-w-xs mx-auto">
-            Create a shop and configure your assistant. Live messaging remains disabled.
-          </p>
-        </div>
 
-        {/* Register Card */}
-        <div className="p-7 md:p-8 bg-white border border-slate-200/80 rounded-3xl shadow-[0_16px_40px_-8px_rgba(0,0,0,0.25)] space-y-5">
-          <form onSubmit={handleRegister} className="space-y-4">
-            
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                <Mail size={13} className="text-[#1B38A6]" /> Store Email Address
-              </label>
-              <Input 
-                type="email" 
-                placeholder="store@domain.com" 
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required 
-                className="text-xs md:text-sm bg-slate-50 border-slate-200 focus:bg-white rounded-xl h-11"
-              />
-            </div>
-            
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                <Lock size={13} className="text-[#1B38A6]" /> Password
-              </label>
-              <div className="relative">
-                <Input 
-                  type={showPassword ? "text" : "password"} 
-                  placeholder="Create a strong password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required 
-                  className="text-xs md:text-sm bg-slate-50 border-slate-200 focus:bg-white rounded-xl pr-10 h-11"
+          <Link
+            href="/login"
+            className="toko-link-line inline-flex min-h-11 items-center px-2 text-xs sm:text-[13px] font-medium text-[#1D1D1F] hover:text-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] rounded-full"
+          >
+            Sign in
+          </Link>
+        </div>
+      </header>
+
+      {/* Main Split Editorial Layout */}
+      <main className="mx-auto flex w-full max-w-5xl flex-1 items-center px-4 py-8 sm:py-12 lg:py-14">
+        <div className="grid w-full grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-stretch">
+          {/* Desktop Editorial Obsidian Panel */}
+          <aside className="hidden lg:flex lg:col-span-5 flex-col justify-between rounded-[28px] border border-black/20 bg-[#0A0A0C] p-8 xl:p-9 text-[#F5F5F7] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.38)]">
+            <div>
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.05] px-3 py-1 text-[11px] font-medium text-[#A1A1AA]">
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-full bg-[#5EEAD4]"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 transition-colors"
-                >
-                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                </button>
-              </div>
+                Early Access Preview
+              </p>
 
-              {/* Password criteria indicators */}
-              <div className="grid grid-cols-2 gap-1.5 pt-1.5 text-[10px]">
-                <span className={`flex items-center gap-1 ${hasLength ? 'text-emerald-700 font-bold' : 'text-slate-400'}`}>
-                  <CheckCircle2 size={11} className={hasLength ? 'text-emerald-600' : 'text-slate-300'} /> 8+ Characters
-                </span>
-                <span className={`flex items-center gap-1 ${hasLetter ? 'text-emerald-700 font-bold' : 'text-slate-400'}`}>
-                  <CheckCircle2 size={11} className={hasLetter ? 'text-emerald-600' : 'text-slate-300'} /> At least 1 letter
-                </span>
-                <span className={`flex items-center gap-1 ${hasNumber ? 'text-emerald-700 font-bold' : 'text-slate-400'}`}>
-                  <CheckCircle2 size={11} className={hasNumber ? 'text-emerald-600' : 'text-slate-300'} /> At least 1 number
-                </span>
-                <span className={`flex items-center gap-1 ${hasSpecial ? 'text-emerald-700 font-bold' : 'text-slate-400'}`}>
-                  <CheckCircle2 size={11} className={hasSpecial ? 'text-emerald-600' : 'text-slate-300'} /> Special symbol (@$!%*#?&)
-                </span>
-              </div>
+              <h2 className="mt-6 font-display text-[2.25rem] xl:text-[2.55rem] font-medium tracking-[-0.04em] leading-[1.02] text-[#F5F5F7]">
+                Start with your real{" "}
+                <span className="text-[#5EEAD4]">(catalog)</span>.
+              </h2>
+
+              <p className="mt-4 text-sm leading-[1.6] text-[#A1A1AA]">
+                Set up your shop workspace in minutes and test the assistant
+                against your own items before going live.
+              </p>
+
+              <ol className="mt-8 border-t border-white/[0.10]">
+                {SAFEGUARDS.map((item) => (
+                  <li
+                    key={item.number}
+                    className="border-b border-white/[0.10] py-4"
+                  >
+                    <div className="flex items-baseline gap-3">
+                      <span className="font-display text-xs font-medium tabular-nums text-[#5EEAD4]">
+                        {item.number}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[13px] font-medium text-[#F5F5F7]">
+                          {item.title}
+                        </p>
+                        <p className="mt-1 text-xs leading-[1.55] text-[#A1A1AA]">
+                          {item.detail}
+                        </p>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
 
-            <Button 
-              type="submit" 
-              variant="brand" 
-              className="w-full h-11 text-xs font-bold tracking-wide mt-2 shadow-sm rounded-xl"
-              disabled={isLoading || !isValidPassword}
-            >
-              {isLoading ? "Provisioning..." : "Create Free Account"} <ArrowRight size={14} className="ml-1" />
-            </Button>
-          </form>
+            <p className="mt-6 text-[11px] leading-[1.5] text-[#86868B]">
+              One shop per owner account. Live TikTok delivery and bank webhooks
+              remain disabled during Early Access Preview.
+            </p>
+          </aside>
 
-          {/* Trust Footnote */}
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-            <span className="flex items-center gap-1">
-              <ShieldCheck size={13} className="text-slate-500" /> Plan quota shown after sign-in
-            </span>
-            <span>No credit card required</span>
-          </div>
+          {/* Floating Pure-White Auth Card */}
+          <section className="lg:col-span-7 flex flex-col justify-between rounded-[28px] border border-black/[0.08] bg-white p-6 sm:p-9 lg:p-10 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.12)]">
+            <div>
+              <div className="space-y-2">
+                <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#00897B]">
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 rounded-full bg-[#00897B]"
+                  />
+                  New Shop Workspace
+                </p>
+                <h1 className="font-display text-[1.95rem] sm:text-[2.25rem] font-medium tracking-[-0.04em] leading-[1.04] text-[#1D1D1F]">
+                  Create Seller Account
+                </h1>
+                <p className="text-sm leading-[1.6] text-[#6E6E73]">
+                  Create a shop and configure your assistant. Live messaging
+                  remains disabled.
+                </p>
+              </div>
+
+              <form onSubmit={handleRegister} className="mt-7 space-y-5">
+                <div className="space-y-2">
+                  <label
+                    htmlFor="register-email"
+                    className="flex items-center gap-1.5 text-xs font-medium text-[#1D1D1F]"
+                  >
+                    <Mail
+                      size={14}
+                      aria-hidden="true"
+                      className="text-[#6E6E73]"
+                    />
+                    Store Email Address
+                  </label>
+                  <input
+                    id="register-email"
+                    name="email"
+                    type="email"
+                    placeholder="store@domain.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    autoComplete="email"
+                    className="flex h-12 w-full rounded-2xl border border-black/[0.10] bg-[#F5F5F7]/75 px-4 text-sm text-[#1D1D1F] placeholder:text-[#86868B] caret-[#1D1D1F] transition-colors duration-150 focus-visible:bg-white focus-visible:border-[#1D1D1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F]/15 disabled:cursor-not-allowed disabled:opacity-50"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label
+                    htmlFor="register-password"
+                    className="flex items-center gap-1.5 text-xs font-medium text-[#1D1D1F]"
+                  >
+                    <Lock
+                      size={14}
+                      aria-hidden="true"
+                      className="text-[#6E6E73]"
+                    />
+                    Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="register-password"
+                      name="password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Create a strong password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                      autoComplete="new-password"
+                      className="flex h-12 w-full rounded-2xl border border-black/[0.10] bg-[#F5F5F7]/75 pl-4 pr-12 text-sm text-[#1D1D1F] placeholder:text-[#86868B] caret-[#1D1D1F] transition-colors duration-150 focus-visible:bg-white focus-visible:border-[#1D1D1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F]/15 disabled:cursor-not-allowed disabled:opacity-50"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                      className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-[#6E6E73] hover:text-[#1D1D1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F]"
+                    >
+                      {showPassword ? (
+                        <EyeOff size={16} aria-hidden="true" />
+                      ) : (
+                        <Eye size={16} aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+
+                  {/* Password criteria indicators */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-2xl border border-black/[0.06] bg-[#F5F5F7]/70 px-3.5 py-3 text-xs">
+                    {criteria.map((item) => (
+                      <span
+                        key={item.label}
+                        className={`flex items-center gap-1.5 transition-colors ${
+                          item.met
+                            ? "font-medium text-[#00897B]"
+                            : "text-[#6E6E73]"
+                        }`}
+                      >
+                        <CheckCircle2
+                          size={13}
+                          aria-hidden="true"
+                          className={
+                            item.met ? "text-[#00897B]" : "text-black/20"
+                          }
+                        />
+                        {item.label}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isLoading || !isValidPassword}
+                  className="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#1D1D1F] px-6 text-sm font-medium text-white shadow-xs transition-all duration-200 toko-ease hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-45"
+                >
+                  <span>
+                    {isLoading ? "Provisioning..." : "Create Free Account"}
+                  </span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </button>
+              </form>
+            </div>
+
+            <div className="mt-8 space-y-4">
+              {/* Honest Early Access Preview Footnote */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.08] pt-4 text-xs text-[#6E6E73]">
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck
+                    size={13}
+                    aria-hidden="true"
+                    className="text-[#00897B]"
+                  />
+                  Plan quota shown after sign-in
+                </span>
+                <span className="text-[#86868B]">No credit card required</span>
+              </div>
+
+              <p className="text-center text-xs sm:text-[13px] text-[#6E6E73]">
+                Already selling with TokoAI?{" "}
+                <Link
+                  href="/login"
+                  className="toko-link-line ml-1 font-medium text-[#1D1D1F] hover:text-black"
+                >
+                  Log in
+                </Link>
+              </p>
+            </div>
+          </section>
         </div>
-
-        {/* Footer Link */}
-        <p className="text-center text-xs text-blue-100 font-medium">
-          Already selling with TokoAI?{" "}
-          <Link href="/login" className="text-white hover:underline font-bold ml-1">
-            Log in
-          </Link>
-        </p>
-
-      </div>
+      </main>
     </div>
   );
 }

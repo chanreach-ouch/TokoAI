@@ -20,7 +20,7 @@ function MiniQrGlyph() {
       aria-hidden="true"
       className="shrink-0"
     >
-      <rect width="36" height="36" rx="8" fill="#F5F5F7" />
+      <rect width="36" height="36" rx="8" fill="#F6F7F9" />
       <rect
         x="5"
         y="5"
@@ -72,8 +72,8 @@ function WallCard({
 
   if (card.kind === "product") {
     return (
-      <div className="rounded-[20px] border border-black/[0.08] bg-white p-2.5 sm:p-3 shadow-[0_10px_28px_-16px_rgba(0,0,0,0.14)]">
-        <div className="relative aspect-square w-full overflow-hidden rounded-[14px] bg-[#F5F5F7]">
+      <div className="rounded-[20px] border border-black/[0.08] bg-white p-2.5 sm:p-3 shadow-[0_12px_30px_-18px_rgba(13,13,16,0.14)]">
+        <div className="relative aspect-square w-full overflow-hidden rounded-[14px] bg-[#F6F7F9]">
           <Image
             src={card.image}
             alt={card.alt}
@@ -127,7 +127,7 @@ function WallCard({
         </p>
         <div className="mt-3 flex items-center gap-1.5 border-t border-white/[0.10] pt-2.5 text-[11px] text-[#A1A1AA]">
           <span
-            className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#00A896]"
+            className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#5EEAD4]"
             aria-hidden="true"
           />
           <span className={`truncate py-0.5 ${khClass}`}>{card.meta}</span>
@@ -147,7 +147,7 @@ function WallCard({
       <div className="p-3.5">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-base font-semibold tracking-[-0.02em] tabular-nums text-[#1D1D1F]">
+            <p className="font-display text-base font-semibold tracking-[-0.025em] tabular-nums text-[#1D1D1F]">
               {card.amount}
             </p>
             <p className={`mt-1 text-[11px] text-[#6E6E73] ${khClass}`}>
@@ -167,6 +167,7 @@ export function KineticGalleryWall({ lang }: { lang: LandingLang }) {
   const reducedMotion = usePrefersReducedMotion();
 
   const copy = KINETIC_WALL_COPY[lang];
+  const indexLabel = lang === "kh" ? "០៥ / បញ្ជីទំនិញ" : "05 / Catalog";
   const khClass = lang === "kh" ? "font-khmer leading-relaxed" : "";
   const tokenCount = copy.headingTokens.length;
 
@@ -176,32 +177,27 @@ export function KineticGalleryWall({ lang }: { lang: LandingLang }) {
       ref={ref}
       className="relative bg-[#0A0A0C] pt-5 sm:pt-8 lg:pt-12 scroll-mt-4"
     >
-      {/* Subtle studio top light catch bridging Chapter 4 Obsidian into the rising Alabaster sheet */}
+      {/* Subtle studio top light catch bridging Chapter 4 Obsidian into the rising pure-white gallery sheet */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[radial-gradient(65%_100%_at_50%_100%,rgba(0,168,150,0.12),transparent_72%)]"
       />
 
-      {/* Rising Architectural Alabaster Sheet (Premotio Obsidian -> Alabaster Chapter Handover) */}
-      <div className="relative rounded-t-[32px] sm:rounded-t-[44px] lg:rounded-t-[56px] bg-[#F5F5F7] text-[#1D1D1F] pt-14 pb-20 sm:pt-24 sm:pb-28 lg:pt-28 lg:pb-32 shadow-[0_-24px_70px_-24px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-white/80 overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-white/75 to-transparent"
-        />
-
+      {/* Rising Architectural Pure-White Gallery Sheet (Obsidian -> Pure #FFFFFF Handover) */}
+      <div className="relative rounded-t-[32px] sm:rounded-t-[44px] lg:rounded-t-[56px] bg-white text-[#1D1D1F] py-24 sm:py-32 shadow-[0_-24px_70px_-24px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-black/[0.05] overflow-hidden">
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
             {/* Left 6 cols: Premotio-Inspired Tilted Kinetic Marquee Wall */}
             <div className="lg:col-span-6">
-              <div className="toko-marquee-group relative h-[440px] sm:h-[540px] lg:h-[576px] rounded-[28px] bg-[#EBEBEF] border border-black/[0.07] overflow-hidden shadow-[0_18px_50px_-28px_rgba(0,0,0,0.16)]">
+              <div className="toko-marquee-group relative h-[440px] sm:h-[540px] lg:h-[584px] rounded-[28px] bg-[#F6F7F9] border border-black/[0.08] overflow-hidden shadow-[0_24px_60px_-34px_rgba(13,13,16,0.16)]">
                 {/* Top & bottom soft mask gradients for smooth card entrance/exit */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 z-10 h-20 bg-gradient-to-b from-[#EBEBEF] via-[#EBEBEF]/75 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 top-0 z-10 h-20 bg-gradient-to-b from-[#F6F7F9] via-[#F6F7F9]/80 to-transparent"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-t from-[#EBEBEF] via-[#EBEBEF]/80 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-t from-[#F6F7F9] via-[#F6F7F9]/85 to-transparent"
                 />
 
                 {/* Tilted 2-column opposing infinite marquee */}
@@ -259,7 +255,7 @@ export function KineticGalleryWall({ lang }: { lang: LandingLang }) {
                 {/* Quiet hover-to-pause indicator */}
                 <div className="pointer-events-none absolute bottom-3.5 right-3.5 z-20">
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-white/90 px-3 py-1 text-[11px] font-medium text-[#6E6E73] backdrop-blur-md shadow-2xs ${khClass}`}
+                    className={`inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-white/95 px-3 py-1 text-[11px] font-medium text-[#6E6E73] backdrop-blur-md shadow-2xs ${khClass}`}
                   >
                     <span
                       className="h-1.5 w-1.5 rounded-full bg-[#1D1D1F]/60"
@@ -274,20 +270,20 @@ export function KineticGalleryWall({ lang }: { lang: LandingLang }) {
             {/* Right 6 cols: Scroll-Illuminated Editorial Headline + 3 Interactive Workflow Steps */}
             <div className="lg:col-span-6 lg:pl-4">
               <p
-                className={`mb-4 inline-flex items-center gap-2 rounded-full border border-black/[0.08] bg-white/85 px-3.5 py-1 text-xs font-medium text-[#6E6E73] shadow-2xs ${khClass}`}
+                className={`mb-5 text-xs font-medium text-[#6E6E73] ${
+                  lang === "kh"
+                    ? "font-khmer leading-relaxed tracking-normal"
+                    : "font-display tracking-[0.04em] tabular-nums"
+                }`}
               >
-                <span
-                  className="h-1.5 w-1.5 rounded-full bg-[#00897B]"
-                  aria-hidden="true"
-                />
-                <span>{copy.chapterTag}</span>
+                {indexLabel}
               </p>
 
               <h2
                 className={`text-[#1D1D1F] ${
                   lang === "kh"
-                    ? "font-khmer text-[2rem] sm:text-[2.6rem] lg:text-[3rem] font-semibold leading-[1.35]"
-                    : "text-[2.35rem] sm:text-[3.1rem] lg:text-[3.65rem] font-medium tracking-[-0.04em] leading-[1.02]"
+                    ? "font-khmer text-[2rem] sm:text-[2.6rem] lg:text-[3rem] font-semibold leading-[1.35] tracking-normal"
+                    : "font-display text-[2.625rem] sm:text-[3.25rem] lg:text-[3.625rem] font-bold tracking-[-0.04em] leading-[0.98]"
                 }`}
               >
                 {copy.headingTokens.map((token, idx) => {
@@ -347,7 +343,7 @@ export function KineticGalleryWall({ lang }: { lang: LandingLang }) {
                       >
                         <span className="flex items-baseline gap-4 min-w-0">
                           <span
-                            className={`shrink-0 text-xs font-medium tabular-nums transition-colors duration-300 toko-ease ${
+                            className={`shrink-0 font-display text-xs font-medium tabular-nums transition-colors duration-300 toko-ease ${
                               isActive ? "text-[#00897B]" : "text-[#86868B]"
                             }`}
                           >

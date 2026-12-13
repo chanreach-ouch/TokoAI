@@ -52,13 +52,13 @@ export function PhoneAppScreens({
 
   const s = PHONE_STORY_COPY[lang].screen;
   const isKh = lang === "kh";
-  const khClass = isKh ? "font-khmer leading-relaxed" : "";
+  const khClass = isKh ? "font-khmer leading-relaxed" : "font-display";
   const isDarkSurface = obsidianMix > 0.55 || activeChapter === 3;
   const activeStockText = formatStockForSize(s.stockCount, selectedSize);
 
   return (
     <div
-      className={`relative h-full w-full overflow-hidden transition-colors duration-300 ${
+      className={`relative h-full w-full overflow-hidden font-display antialiased transition-colors duration-300 ${
         isDarkSurface
           ? "bg-[#111215]"
           : activeChapter === 2
@@ -71,7 +71,7 @@ export function PhoneAppScreens({
          ================================================================= */}
       <div
         aria-hidden={activeChapter !== 0}
-        className={`absolute inset-0 flex flex-col bg-white px-3.5 pb-[22px] pt-[42px] text-[#0D0D10] transition-all duration-300 toko-ease ${getPaneTransitionClass(
+        className={`absolute inset-0 flex flex-col bg-white px-3.5 pb-[20px] pt-[44px] text-[#0D0D10] transition-all duration-300 toko-ease ${getPaneTransitionClass(
           0,
           activeChapter,
         )}`}
@@ -79,22 +79,22 @@ export function PhoneAppScreens({
         {/* Thread Header */}
         <div className="mb-2.5 flex items-center justify-between border-b border-black/[0.07] pb-2.5">
           <div className="flex min-w-0 items-center gap-2">
-            <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#111215] text-[11px] font-semibold text-white">
+            <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#111215] font-display text-[11px] font-semibold text-white">
               S
             </div>
             <div className="min-w-0">
-              <div className="truncate text-[11.5px] font-semibold leading-tight text-[#0D0D10]">
+              <div className="truncate font-display text-[11.5px] font-semibold leading-tight text-[#0D0D10]">
                 {s.buyerHandle}
               </div>
               <div
                 className={`mt-0.5 flex items-center gap-1 text-[9.5px] text-[#646975] ${khClass}`}
               >
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#00A896]" />
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#00897B]" />
                 <span className="truncate">{s.buyerActive}</span>
               </div>
             </div>
           </div>
-          <span className="shrink-0 rounded-full bg-[#F2F3F6] px-2 py-0.5 text-[9.5px] font-semibold text-[#1D1D1F]">
+          <span className="shrink-0 rounded-full bg-[#F2F3F6] px-2 py-0.5 font-display text-[9.5px] font-semibold text-[#1D1D1F]">
             {s.channelBadge}
           </span>
         </div>
@@ -152,7 +152,7 @@ export function PhoneAppScreens({
 
         {/* Bottom Status Bar */}
         <div className="mt-auto flex items-center gap-2 rounded-xl border border-black/[0.07] bg-[#F6F7F9] px-3 py-2">
-          <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#00938C]" />
+          <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#00897B]" />
           <span
             className={`truncate text-[10px] font-medium text-[#4B505C] ${khClass}`}
           >
@@ -166,7 +166,7 @@ export function PhoneAppScreens({
          ================================================================= */}
       <div
         aria-hidden={activeChapter !== 1}
-        className={`absolute inset-0 flex flex-col bg-white px-3.5 pb-[22px] pt-[42px] text-[#0D0D10] transition-all duration-300 toko-ease ${getPaneTransitionClass(
+        className={`absolute inset-0 flex flex-col bg-white px-3.5 pb-[20px] pt-[44px] text-[#0D0D10] transition-all duration-300 toko-ease ${getPaneTransitionClass(
           1,
           activeChapter,
         )}`}
@@ -205,7 +205,7 @@ export function PhoneAppScreens({
               {s.catalogMatchedLabel}
             </span>
             <span
-              className={`shrink-0 rounded-full bg-[#00938C]/10 px-2 py-0.5 text-[9.5px] font-semibold tabular-nums text-[#00746E] ${khClass}`}
+              className={`shrink-0 rounded-full bg-[#00897B]/10 px-2 py-0.5 text-[9.5px] font-semibold tabular-nums text-[#00695C] ${khClass}`}
             >
               {activeStockText}
             </span>
@@ -280,64 +280,65 @@ export function PhoneAppScreens({
          ================================================================= */}
       <div
         aria-hidden={activeChapter !== 2}
-        className={`absolute inset-0 flex flex-col bg-[#ECEFF4] px-3.5 pb-[22px] pt-[42px] text-[#0D0D10] transition-all duration-300 toko-ease ${getPaneTransitionClass(
+        className={`absolute inset-0 flex flex-col bg-[#ECEFF4] px-3.5 pb-[20px] pt-[44px] text-[#0D0D10] transition-all duration-300 toko-ease ${getPaneTransitionClass(
           2,
           activeChapter,
         )}`}
       >
-        {/* Tactile KHQR Slip Card */}
-        <div className="flex flex-1 flex-col overflow-hidden rounded-[20px] border border-black/[0.08] bg-white shadow-[0_10px_24px_rgba(13,13,16,0.08)]">
-          {/* Bakong Teal Header */}
-          <div className="bg-[#00938C] px-3.5 py-2.5 text-white">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold tracking-[0.08em]">
-                {s.khqrHeader}
-              </span>
-              <span className="rounded-full bg-white/20 px-2 py-0.5 text-[9px] font-semibold tracking-[0.04em]">
-                USD
-              </span>
+        {/* Authentic Official KHQR Crimson Slip Card */}
+        <div className="flex flex-1 flex-col overflow-hidden rounded-[20px] border border-black/[0.08] bg-white shadow-[0_12px_28px_rgba(13,13,16,0.10)]">
+          {/* Official KHQR Crimson Red Header with Signature Right-Corner Notch */}
+          <div className="relative bg-[#E1232E] px-3.5 pb-2.5 pt-2.5 text-white">
+            <div className="flex items-center justify-center">
+              <KhqrWordmark />
             </div>
-            <div
-              className={`mt-0.5 truncate text-[9.5px] font-medium text-white/90 ${khClass}`}
+            {/* Signature diagonal right-corner fold */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 28 24"
+              fill="none"
+              className="pointer-events-none absolute -bottom-[17px] right-0 h-[18px] w-[21px]"
             >
-              {s.khqrOrderRef.replace("(L)", `(${selectedSize})`)}
-            </div>
+              <path d="M0 0H28V24L0 0Z" fill="#E1232E" />
+            </svg>
           </div>
 
           {/* Slip Body */}
-          <div className="flex flex-1 flex-col px-3.5 pb-3 pt-2.5">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="truncate text-[10px] font-semibold text-[#4B505C]">
-                {s.khqrRecipient}
-              </span>
-              <span
-                className={`shrink-0 text-[9px] font-medium text-[#7B808E] ${khClass}`}
-              >
-                {s.khqrAmountLabel}
-              </span>
-            </div>
-
-            <div className="mt-0.5 flex items-baseline gap-1.5 border-b border-dashed border-black/[0.14] pb-2">
-              <span className="text-[20px] font-bold tracking-[-0.03em] tabular-nums leading-none text-[#0D0D10]">
-                {s.productPrice}
-              </span>
-              <span className="text-[10.5px] font-semibold text-[#5C606B]">
-                USD
-              </span>
-            </div>
-
-            {/* Clean Geometric Monochrome + Bakong Teal Vector QR Matrix */}
-            <div className="my-auto flex items-center justify-center py-2">
-              <div className="rounded-xl border border-black/[0.07] bg-white p-2 shadow-[0_2px_8px_rgba(13,13,16,0.04)]">
-                <KhqrVectorMatrix />
+          <div className="flex flex-1 flex-col px-3.5 pb-3 pt-3">
+            <div className="pr-4">
+              <div className="truncate font-display text-[11px] font-semibold tracking-[0.04em] text-[#0D0D10]">
+                {s.khqrRecipient.toUpperCase()}
               </div>
+              <div className="mt-1 flex items-baseline justify-between gap-2">
+                <div className="flex items-baseline gap-1">
+                  <span className="font-display text-[19px] font-bold tracking-[-0.03em] tabular-nums leading-none text-[#0D0D10]">
+                    {s.productPrice}
+                  </span>
+                  <span className="font-display text-[10px] font-semibold text-[#5C606B]">
+                    USD
+                  </span>
+                </div>
+                <span
+                  className={`truncate text-[9px] font-medium text-[#7B808E] ${khClass}`}
+                >
+                  {s.khqrOrderRef.replace("(L)", `(${selectedSize})`)}
+                </span>
+              </div>
+            </div>
+
+            {/* Official Dashed Perforation Line */}
+            <div className="mt-2.5 border-t border-dashed border-black/[0.16]" />
+
+            {/* Authentic Non-Payable Sample KHQR Matrix with Red Bakong Lotus Badge */}
+            <div className="my-auto flex items-center justify-center py-2">
+              <KhqrVectorMatrix />
             </div>
 
             {/* Status Pill */}
             <div
               className={`mb-2 flex items-center justify-center gap-1.5 rounded-full border px-2.5 py-1 text-[9.5px] font-semibold transition-colors ${khClass} ${
                 khqrPreviewChecked
-                  ? "border-[#00938C]/30 bg-[#00938C]/12 text-[#006B65]"
+                  ? "border-[#00897B]/30 bg-[#00897B]/12 text-[#00695C]"
                   : "border-black/[0.1] bg-[#F5F6F8] text-[#3F4450]"
               }`}
             >
@@ -350,7 +351,7 @@ export function PhoneAppScreens({
                   aria-hidden="true"
                   className="shrink-0"
                 >
-                  <circle cx="6" cy="6" r="5.5" fill="#00938C" />
+                  <circle cx="6" cy="6" r="5.5" fill="#00897B" />
                   <path
                     d="M3.6 6.2L5.2 7.8L8.4 4.4"
                     stroke="#FFFFFF"
@@ -360,7 +361,7 @@ export function PhoneAppScreens({
                   />
                 </svg>
               ) : (
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#00938C]" />
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#00897B]" />
               )}
               <span className="truncate">
                 {khqrPreviewChecked ? s.khqrVerifiedPill : s.khqrPendingPill}
@@ -396,7 +397,7 @@ export function PhoneAppScreens({
          ================================================================= */}
       <div
         aria-hidden={activeChapter !== 3}
-        className={`absolute inset-0 flex flex-col bg-[#111215] px-3.5 pb-[22px] pt-[42px] text-[#F5F5F7] transition-all duration-300 toko-ease ${getPaneTransitionClass(
+        className={`absolute inset-0 flex flex-col bg-[#111215] px-3.5 pb-[20px] pt-[44px] text-[#F5F5F7] transition-all duration-300 toko-ease ${getPaneTransitionClass(
           3,
           activeChapter,
         )}`}
@@ -432,7 +433,7 @@ export function PhoneAppScreens({
           onClick={() => setAiPaused((prev) => !prev)}
           className={`mb-2.5 flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition-colors ${
             aiPaused
-              ? "border-[#00B8A9]/35 bg-[#00B8A9]/[0.11] hover:bg-[#00B8A9]/[0.16]"
+              ? "border-[#14B8A6]/35 bg-[#00897B]/[0.14] hover:bg-[#00897B]/[0.2]"
               : "border-white/[0.12] bg-[#1B1D23] hover:bg-[#22252D]"
           }`}
         >
@@ -440,7 +441,7 @@ export function PhoneAppScreens({
             <div className="flex items-center gap-1.5">
               <span
                 className={`h-2 w-2 shrink-0 rounded-full transition-colors ${
-                  aiPaused ? "bg-[#10B981]" : "bg-[#9499A8]"
+                  aiPaused ? "bg-[#5EEAD4]" : "bg-[#9499A8]"
                 }`}
               />
               <span
@@ -462,7 +463,7 @@ export function PhoneAppScreens({
           <span
             aria-hidden="true"
             className={`relative h-[20px] w-[36px] shrink-0 rounded-full transition-colors ${
-              aiPaused ? "bg-[#00A896]" : "bg-white/20"
+              aiPaused ? "bg-[#00897B]" : "bg-white/20"
             }`}
           >
             <span
@@ -539,39 +540,104 @@ export function PhoneAppScreens({
   );
 }
 
+function KhqrWordmark() {
+  return (
+    <svg
+      width="58"
+      height="16"
+      viewBox="0 0 92 24"
+      fill="none"
+      aria-label="KHQR"
+      className="block h-[15px] w-auto"
+    >
+      {/* K */}
+      <path
+        d="M5 4H8.6V10.8L15.4 4H20L12.4 11.6L20.4 20H15.6L9.8 13.7L8.6 14.9V20H5V4Z"
+        fill="#FFFFFF"
+      />
+      {/* H */}
+      <path
+        d="M24 4H27.6V10.4H35.4V4H39V20H35.4V13.6H27.6V20H24V4Z"
+        fill="#FFFFFF"
+      />
+      {/* Stylized Q square */}
+      <rect
+        x="44"
+        y="4.5"
+        width="15"
+        height="15"
+        rx="2.6"
+        stroke="#FFFFFF"
+        strokeWidth="3.2"
+      />
+      <rect x="49.2" y="9.7" width="4.6" height="4.6" rx="0.8" fill="#FFFFFF" />
+      <path
+        d="M56.4 16.8L61.2 21.5"
+        stroke="#FFFFFF"
+        strokeWidth="3.1"
+        strokeLinecap="round"
+      />
+      {/* Stylized R */}
+      <path
+        d="M66.5 20V11.2C66.5 7.2 69.4 4.5 73.6 4.5C77.5 4.5 80.5 6.8 81.2 10.4H77.4C76.9 8.7 75.5 7.7 73.6 7.7C71.3 7.7 70 9.1 70 11.4V20H66.5Z"
+        fill="#FFFFFF"
+      />
+      <path
+        d="M73.5 13.6L81.4 20"
+        stroke="#FFFFFF"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 function KhqrVectorMatrix() {
   return (
     <svg
-      width="112"
-      height="112"
-      viewBox="0 0 29 29"
+      width="126"
+      height="126"
+      viewBox="0 0 33 33"
       fill="none"
-      shapeRendering="crispEdges"
       aria-hidden="true"
-      className="block h-[108px] w-[108px] xl:h-[118px] xl:w-[118px]"
+      className="block h-[120px] w-[120px] xl:h-[128px] xl:w-[128px]"
     >
-      <rect width="29" height="29" fill="#FFFFFF" />
-      {/* Top-Left Finder Pattern */}
-      <rect x="1" y="1" width="7" height="7" fill="#0D0D10" />
-      <rect x="2" y="2" width="5" height="5" fill="#FFFFFF" />
-      <rect x="3" y="3" width="3" height="3" fill="#0D0D10" />
-      {/* Top-Right Finder Pattern */}
-      <rect x="21" y="1" width="7" height="7" fill="#0D0D10" />
-      <rect x="22" y="2" width="5" height="5" fill="#FFFFFF" />
-      <rect x="23" y="3" width="3" height="3" fill="#0D0D10" />
-      {/* Bottom-Left Finder Pattern */}
-      <rect x="1" y="21" width="7" height="7" fill="#0D0D10" />
-      <rect x="2" y="22" width="5" height="5" fill="#FFFFFF" />
-      <rect x="3" y="23" width="3" height="3" fill="#0D0D10" />
-      {/* Timing & Encoded Data Modules */}
+      <rect width="33" height="33" fill="#FFFFFF" />
+      {/* Crisp QR modules */}
+      <g shapeRendering="crispEdges">
+        {/* Top-Left Finder Pattern */}
+        <rect x="1" y="1" width="7" height="7" fill="#0D0D10" />
+        <rect x="2" y="2" width="5" height="5" fill="#FFFFFF" />
+        <rect x="3" y="3" width="3" height="3" fill="#0D0D10" />
+        {/* Top-Right Finder Pattern */}
+        <rect x="25" y="1" width="7" height="7" fill="#0D0D10" />
+        <rect x="26" y="2" width="5" height="5" fill="#FFFFFF" />
+        <rect x="27" y="3" width="3" height="3" fill="#0D0D10" />
+        {/* Bottom-Left Finder Pattern */}
+        <rect x="1" y="25" width="7" height="7" fill="#0D0D10" />
+        <rect x="2" y="26" width="5" height="5" fill="#FFFFFF" />
+        <rect x="3" y="27" width="3" height="3" fill="#0D0D10" />
+        {/* Bottom-Right Alignment Pattern */}
+        <rect x="23" y="23" width="5" height="5" fill="#0D0D10" />
+        <rect x="24" y="24" width="3" height="3" fill="#FFFFFF" />
+        <rect x="25" y="25" width="1" height="1" fill="#0D0D10" />
+        {/* Dense Non-Payable Sample QR Modules */}
+        <path
+          fill="#0D0D10"
+          d="M10 1h2v1h-2zm3 0h2v2h-2zm4 0h1v2h-1zm3 0h3v1h-3zM9 3h2v2H9zm4 1h2v1h-2zm4-1h2v2h-2zm4 0h2v2h-2zM10 6h1v2h-1zm3 0h3v1h-3zm5 0h2v2h-2zm4 1h1v2h-1zM1 9h2v2H1zm4 0h3v1H5zm4 0h2v2H9zm4-1h2v2h-2zm5 1h2v1h-2zm4 0h2v2h-2zm4 0h2v2h-2zm4 0h2v1h-2zM2 12h2v2H2zm4-1h2v2H6zm4 1h1v2h-1zm12 0h2v2h-2zm4-1h3v1h-3zm4 1h2v2h-2zM1 15h3v2H1zm5 0h2v1H6zm3 0h2v2H9zm13 0h2v2h-2zm4 0h2v1h-2zm3 0h3v2h-3zM2 18h2v2H2zm4 0h2v2H6zm4-1h1v2h-1zm12 1h2v2h-2zm4-1h2v2h-2zm4 1h2v2h-2zM1 21h2v2H1zm4 0h2v1H5zm4 0h2v2H9zm4 1h2v1h-2zm4-1h2v2h-2zm4 0h1v2h-1zm9 0h2v2h-2zM10 24h2v2h-2zm4 0h2v1h-2zm3 0h2v2h-2zm3 1h2v2h-2zm9-1h2v2h-2zM10 27h2v2h-2zm4-1h3v2h-3zm5 1h2v2h-2zm10 0h2v2h-2zM9 30h2v2H9zm4 0h2v2h-2zm4-1h2v3h-2zm4 1h3v2h-3zm5 0h2v2h-2zm4-1h2v3h-2z"
+        />
+      </g>
+      {/* Official Red Circular Bakong Lotus Center Emblem */}
+      <circle cx="16.5" cy="16.5" r="4.6" fill="#FFFFFF" />
+      <circle cx="16.5" cy="16.5" r="3.8" fill="#E1232E" />
       <path
-        fill="#0D0D10"
-        d="M10 1h2v2h-2zm4 0h1v3h-1zm3 1h2v1h-2zm-7 3h3v1h-3zm5 0h2v2h-2zm4 1h1v2h-1zM1 10h2v2H1zm4 0h3v1H5zm5 0h1v2h-1zm9 0h2v2h-2zm4 0h3v1h-3zm4 1h1v3h-1zM1 14h3v1H1zm5 0h2v2H6zm15 0h2v2h-2zm4 1h3v1h-3zM2 17h2v2H2zm4 1h3v1H6zm14 0h2v2h-2zm4 0h2v2h-2zm3 1h1v2h-1zM10 21h2v2h-2zm4 0h2v1h-2zm4 1h2v2h-2zm4-1h3v2h-3zm4 1h2v2h-2zM10 25h3v2h-3zm5-1h2v3h-2zm4 2h3v1h-3zm5-1h2v3h-2zm3 1h1v2h-1zM10 17h1v2h-1zm8-9h2v1h-2zm-9 4h1v2H9z"
+        d="M16.5 13.7L17.4 14.9L18.9 14.9L18.6 16.3L19.4 17.5L18.0 18.0L17.5 19.3L16.5 18.6L15.5 19.3L15.0 18.0L13.6 17.5L14.4 16.3L14.1 14.9L15.6 14.9L16.5 13.7Z"
+        stroke="#FFFFFF"
+        strokeWidth="0.65"
+        strokeLinejoin="round"
+        fill="none"
       />
-      {/* Center Bakong Teal Emblem */}
-      <rect x="11.5" y="11.5" width="6" height="6" rx="1.2" fill="#FFFFFF" />
-      <rect x="12.2" y="12.2" width="4.6" height="4.6" rx="0.9" fill="#00938C" />
-      <circle cx="14.5" cy="14.5" r="1.15" fill="#FFFFFF" />
+      <circle cx="16.5" cy="16.5" r="1.05" stroke="#FFFFFF" strokeWidth="0.65" fill="none" />
     </svg>
   );
 }

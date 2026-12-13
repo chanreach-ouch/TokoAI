@@ -96,8 +96,9 @@ const config: Config = {
   			pill: '999px',
   		},
       fontFamily: {
-        sans:  ['Inter', 'Kantumruy Pro', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-        khmer: ['Kantumruy Pro', 'Inter', 'sans-serif'],
+        sans:    ['Inter', 'Kantumruy Pro', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        display: ['var(--font-inter-tight)', 'Inter', 'Kantumruy Pro', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        khmer:   ['Kantumruy Pro', 'Inter', 'sans-serif'],
       },
   	},
   },
