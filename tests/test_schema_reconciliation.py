@@ -28,9 +28,18 @@ async def pre_channel_fixture(connection):
     """Model an old release only inside this newly created, empty fixture schema."""
     schema = connection.sync_connection.get_execution_options()['schema_translate_map'][None]
     assert schema.startswith('payment_test_') and len(schema) == len('payment_test_') + 32
-    for table in ('channel_connections', 'channel_audits', 'provider_receipts', 'message_attachments'):
+    for table in (
+        'account_tokens',
+        'subscription_invoices',
+        'channel_connections',
+        'channel_audits',
+        'provider_receipts',
+        'message_attachments',
+    ):
         assert await connection.scalar(text(f'SELECT count(*) FROM {table}')) == 0
+    await connection.execute(text('DROP TABLE subscription_invoices, account_tokens'))
     for table, columns in {
+        'sellers': ('subscription_expires_at', 'stripe_customer_id', 'email_verified', 'email_verified_at'),
         'conversations': ('connection_id', 'assigned_to', 'unread_count', 'read_through_at', 'read_through_id'),
         'inbound_events': ('provider_message_id', 'connection_id', 'connection_version', 'provider_occurred_at', 'provider_sequence'),
         'outbound_messages': ('connection_id', 'connection_version', 'delivered_at', 'read_at'),
@@ -135,11 +144,9 @@ async def test_outbox_upgrade_preserves_legacy_message_without_claiming_acceptan
     owner, shop, conversation, message = (uuid.uuid4() for _ in range(4))
     sessions = async_sessionmaker(engine.execution_options(schema_translate_map={None: schema}), expire_on_commit=False)
     async with sessions.begin() as session:
-        session.add(Seller(id=owner, email='outbox-legacy@example.invalid', hashed_password='unused'))
-        await session.flush()
-        session.add(Shop(id=shop, owner_id=owner, name='Retained shop', tiktok_page_id='retained-page'))
-        await session.flush()
         # Seed the frozen 0004 contract; current ORM fields do not exist yet.
+        await session.execute(text(f'INSERT INTO "{schema}".sellers (id,email,hashed_password,role,created_at) VALUES (:o,\'outbox-legacy@example.invalid\',\'unused\',\'OWNER\',now())'), {'o':owner})
+        await session.execute(text(f'INSERT INTO "{schema}".shops (id,owner_id,name,tiktok_page_id,created_at) VALUES (:s,:o,\'Retained shop\',\'retained-page\',now())'), {'s':shop,'o':owner})
         await session.execute(text(f'INSERT INTO "{schema}".conversations (id,seller_id,shop_id,channel,customer_platform_id,created_at,updated_at) VALUES (:c,:o,:s,\'tiktok\',\'buyer\',now(),now())'), {'c':conversation,'o':owner,'s':shop})
         await session.execute(text(f'INSERT INTO "{schema}".messages (id,conversation_id,role,content,delivery_status,created_at) VALUES (:m,:c,\'ai\',\'Retain historical text\',\'submitted\',now())'), {'m':message,'c':conversation})
     await migrate(engine, schema)
