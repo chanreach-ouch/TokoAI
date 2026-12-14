@@ -247,10 +247,11 @@ async def restore_rehearsal(url):
     output, _ = await child.communicate()
     (RESULTS / "repeat-head-upgrade.log").write_bytes(output)
     assert child.returncode == 0
+    from app.core.schema import SCHEMA_HEAD, SCHEMA_TABLE_COUNT
     before = await fingerprint(url)
     assert (
-        before["head"] == "20261119_0007"
-        and before["model_tables"] == 22
+        before["head"] == SCHEMA_HEAD
+        and before["model_tables"] == SCHEMA_TABLE_COUNT
         and before["all_accounts_ai_paused"]
     )
 

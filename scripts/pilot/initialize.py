@@ -48,14 +48,14 @@ async def initialize():
         assert (
             await connection.fetchval("SELECT version_num FROM alembic_version")
             == SCHEMA_HEAD
-            == "20261119_0007"
+            == "20261214_0008"
         )
         assert (
             await connection.fetchval(
                 "SELECT count(*) FROM pg_tables WHERE schemaname='public'"
             )
             == SCHEMA_TABLE_COUNT + 1
-            == 23
+            == 25
         )
         await connection.execute(
             "CREATE TABLE public.synthetic_pilot_guard (run_id text PRIMARY KEY)"

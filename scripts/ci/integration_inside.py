@@ -39,8 +39,9 @@ async def connection(database="tokoai_fixture_test"):
 async def initialize():
     from alembic.config import Config
     from alembic.script import ScriptDirectory
+    from app.core.schema import SCHEMA_HEAD
     heads = ScriptDirectory.from_config(Config("alembic.ini")).get_heads()
-    if heads != ["20261119_0007"]:
+    if heads != [SCHEMA_HEAD]:
         raise RuntimeError("Migration head changed; review before initialization")
     import inside
     inside.RESULTS = RESULTS
@@ -53,14 +54,15 @@ async def initialize():
 
 
 async def validate():
+    from app.core.schema import SCHEMA_HEAD
     c = await connection()
     try:
-        if (await c.fetchval("SELECT version_num FROM alembic_version") != "20261119_0007"
+        if (await c.fetchval("SELECT version_num FROM alembic_version") != SCHEMA_HEAD
                 or await c.fetchval("SELECT count(*) FROM sellers") != 2
                 or await c.fetchval("SELECT count(*) FROM orders") != 0
                 or not await c.fetchval("SELECT bool_and(NOT ai_enabled) FROM sellers")):
             raise RuntimeError("Resume fixture was not the newly initialized synthetic database")
-        return {"resumed_owned_synthetic_fixture": True, "head": "20261119_0007"}
+        return {"resumed_owned_synthetic_fixture": True, "head": SCHEMA_HEAD}
     finally:
         await c.close()
 

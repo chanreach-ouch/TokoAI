@@ -40,7 +40,7 @@ test('patched matcher keeps the APIs used by all lint consumers', () => {
       }
       folder = path.dirname(folder);
     }
-    assert.equal(version, '11.0.5');
+    assert.equal(version, '11.0.13');
     const matcher = require(resolved);
     assert.equal(matcher.minimatch('src/lib/api.ts', 'src/**/*.ts', { dot: true }), true);
     assert.equal(matcher.minimatch('.next/server/page.js', 'src/**/*.ts', { dot: true }), false);

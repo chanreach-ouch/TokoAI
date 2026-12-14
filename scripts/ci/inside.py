@@ -47,10 +47,11 @@ async def initialize():
         await c.close()
     command([sys.executable, "-m", "app.ops.bootstrap_test"], "migration.log")
     from app.models import Base
+    from app.core.schema import SCHEMA_HEAD, SCHEMA_TABLE_COUNT
     c = await asyncpg.connect(host=url.host, user=url.username, password=url.password, database=url.database)
     try:
-        assert await c.fetchval("SELECT version_num FROM alembic_version") == "20261119_0007"
-        assert await c.fetchval("SELECT count(*) FROM pg_tables WHERE schemaname='public'") == len(Base.metadata.tables) + 1 == 23
+        assert await c.fetchval("SELECT version_num FROM alembic_version") == SCHEMA_HEAD
+        assert await c.fetchval("SELECT count(*) FROM pg_tables WHERE schemaname='public'") == len(Base.metadata.tables) + 1 == SCHEMA_TABLE_COUNT + 1
         for name in Base.metadata.tables:
             assert await c.fetchval('SELECT count(*) FROM public."' + name + '"') == 0
     finally:
@@ -83,7 +84,7 @@ async def initialize():
         assert await client.ping() and await client.dbsize() == 0
     finally:
         await client.aclose()
-    return {"head": "20261119_0007", "tables": 22, "synthetic_owners": 2, "synthetic_shops": 2, "ai_paused": True, "initial_regression_public_empty": True, "external_python_network_denied": True}
+    return {"head": SCHEMA_HEAD, "tables": SCHEMA_TABLE_COUNT, "synthetic_owners": 2, "synthetic_shops": 2, "ai_paused": True, "initial_regression_public_empty": True, "external_python_network_denied": True}
 
 
 def main():
