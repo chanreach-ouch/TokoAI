@@ -28,6 +28,27 @@ function formatStockForSize(baseStock: string, size: ShirtSize): string {
     .replace("(L)", `(${size})`);
 }
 
+function formatVariantForSize(baseVariant: string, size: ShirtSize): string {
+  if (size === "L") {
+    return baseVariant;
+  }
+  return baseVariant.replace(/\bL\b/g, size);
+}
+
+interface InboxChannelPill {
+  id: "messenger" | "tiktok" | "instagram" | "telegram";
+  label: string;
+  name: string;
+  active?: boolean;
+}
+
+const UNIFIED_CHANNELS: readonly InboxChannelPill[] = [
+  { id: "messenger", label: "FB", name: "Facebook Messenger", active: true },
+  { id: "tiktok", label: "TikTok", name: "TikTok" },
+  { id: "instagram", label: "IG", name: "Instagram" },
+  { id: "telegram", label: "TG", name: "Telegram" },
+] as const;
+
 function getPaneTransitionClass(
   paneIndex: PhoneChapterIndex,
   activeChapter: PhoneChapterIndex,
@@ -52,9 +73,13 @@ export function PhoneAppScreens({
 
   const s = PHONE_STORY_COPY[lang].screen;
   const isKh = lang === "kh";
-  const khClass = isKh ? "font-khmer leading-relaxed" : "font-display";
+  const khClass = isKh
+    ? "font-khmer leading-relaxed tracking-normal"
+    : "font-display";
   const isDarkSurface = obsidianMix > 0.55 || activeChapter === 3;
   const activeStockText = formatStockForSize(s.stockCount, selectedSize);
+  const activeVariantText = formatVariantForSize(s.productSku, selectedSize);
+  const activeOrderRef = formatVariantForSize(s.khqrOrderRef, selectedSize);
 
   return (
     <div
@@ -67,79 +92,122 @@ export function PhoneAppScreens({
       }`}
     >
       {/* =================================================================
-          CHAPTER 0 — Hero Incoming TikTok DM
+          CHAPTER 0 — Unified 4-App Inbox (Facebook, TikTok, Instagram & Telegram)
          ================================================================= */}
       <div
         aria-hidden={activeChapter !== 0}
-        className={`absolute inset-0 flex flex-col bg-white px-3.5 pb-[20px] pt-[44px] text-[#0D0D10] transition-all duration-300 toko-ease ${getPaneTransitionClass(
+        className={`absolute inset-0 flex flex-col bg-white px-3.5 pb-[18px] pt-[44px] text-[#0D0D10] transition-all duration-300 toko-ease ${getPaneTransitionClass(
           0,
           activeChapter,
         )}`}
       >
-        {/* Thread Header */}
-        <div className="mb-2.5 flex items-center justify-between border-b border-black/[0.07] pb-2.5">
+        {/* Unified 4-App Inbox Header */}
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[#00897B]" />
+            <span
+              className={`truncate text-[11px] font-semibold leading-tight text-[#0D0D10] ${khClass}`}
+            >
+              {s.inboxTitle}
+            </span>
+          </div>
+          <span
+            className={`shrink-0 rounded-full bg-[#00897B]/10 px-2 py-0.5 text-[8.5px] font-semibold text-[#00695C] ${khClass}`}
+          >
+            {s.channelBadge}
+          </span>
+        </div>
+
+        {/* 4-Platform Live Channel Strip */}
+        <div
+          className="mb-2.5 grid grid-cols-4 gap-1 border-b border-black/[0.07] pb-2.5"
+          aria-label="Facebook Messenger, TikTok, Instagram, Telegram"
+        >
+          {UNIFIED_CHANNELS.map((channel) => (
+            <div
+              key={channel.id}
+              title={channel.name}
+              className={`relative flex items-center justify-center gap-1 rounded-lg px-1 py-1 text-[8.5px] font-semibold transition-colors ${
+                channel.active
+                  ? "bg-[#111215] text-white shadow-[0_2px_8px_rgba(13,13,16,0.16)]"
+                  : "border border-black/[0.07] bg-[#F6F7F9] text-[#3F4450]"
+              }`}
+            >
+              <ChannelBrandGlyph
+                channel={channel.id}
+                inverted={Boolean(channel.active)}
+              />
+              <span className="truncate font-display leading-none">
+                {channel.label}
+              </span>
+              {!channel.active ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-[#00897B] ring-1 ring-white"
+                />
+              ) : null}
+            </div>
+          ))}
+        </div>
+
+        {/* Active Buyer Thread Row */}
+        <div className="mb-2.5 flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
-            <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#111215] font-display text-[11px] font-semibold text-white">
+            <div className="relative grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#111215] font-display text-[11px] font-semibold text-white">
               S
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-0.5 -right-0.5 grid h-3.5 w-3.5 place-items-center rounded-full bg-white shadow-sm ring-1 ring-black/[0.08]"
+              >
+                <ChannelBrandGlyph channel="messenger" compact />
+              </span>
             </div>
             <div className="min-w-0">
               <div className="truncate font-display text-[11.5px] font-semibold leading-tight text-[#0D0D10]">
                 {s.buyerHandle}
               </div>
               <div
-                className={`mt-0.5 flex items-center gap-1 text-[9.5px] text-[#646975] ${khClass}`}
+                className={`mt-0.5 flex items-center gap-1 text-[9px] text-[#646975] ${khClass}`}
               >
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#00897B]" />
                 <span className="truncate">{s.buyerActive}</span>
               </div>
             </div>
           </div>
-          <span className="shrink-0 rounded-full bg-[#F2F3F6] px-2 py-0.5 font-display text-[9.5px] font-semibold text-[#1D1D1F]">
-            {s.channelBadge}
+          <span
+            className={`shrink-0 text-[9px] font-medium tabular-nums text-[#8A8F9B] ${khClass}`}
+          >
+            {s.timestamp}
           </span>
         </div>
 
-        {/* Timestamp */}
+        {/* Asked-about Context Tag */}
         <div
-          className={`mb-2.5 text-center text-[9.5px] font-medium tabular-nums text-[#8A8F9B] ${khClass}`}
+          className={`mb-1.5 inline-flex max-w-[92%] items-center gap-1 self-start rounded-full border border-black/[0.06] bg-[#F7F8FA] px-2 py-0.5 text-[8.5px] font-medium text-[#646975] ${khClass}`}
         >
-          {s.timestamp}
+          <span className="truncate">{s.repliedToLabel}</span>
+          <span aria-hidden="true" className="text-[#C2C6D0]">
+            ·
+          </span>
+          <span className="truncate font-display font-semibold text-[#1D1D1F]">
+            {s.productName}
+          </span>
         </div>
 
-        {/* Replied-to-Post Mini Card */}
-        <div className="mb-2.5 flex max-w-[88%] items-center gap-2.5 rounded-xl border border-black/[0.06] bg-[#F7F8FA] p-2">
-          <Image
-            src="/images/landing/streetwear-tee.png"
-            alt={s.productName}
-            width={96}
-            height={96}
-            unoptimized
-            className="h-9 w-9 shrink-0 rounded-lg border border-black/[0.06] bg-[#EAECEF] object-cover"
-          />
-          <div className="min-w-0">
-            <div className={`text-[9px] font-medium text-[#757A87] ${khClass}`}>
-              {s.repliedToLabel}
-            </div>
-            <div className="truncate text-[10.5px] font-semibold text-[#0D0D10]">
-              {s.productName}
-            </div>
-          </div>
-        </div>
-
-        {/* Incoming Buyer DM Bubble */}
-        <div className="mb-3 max-w-[88%] self-start rounded-[16px] rounded-bl-[5px] bg-[#F1F2F6] px-3 py-2 text-[11.5px] leading-[1.45] text-[#0D0D10]">
+        {/* Incoming Buyer Chat Bubble */}
+        <div className="mb-3 max-w-[90%] self-start rounded-[16px] rounded-bl-[5px] bg-[#F1F2F6] px-3 py-2 text-[11.5px] leading-[1.42] text-[#0D0D10]">
           {s.buyerMessage}
         </div>
 
-        {/* Live Intent + Saved Catalog Preview Chip */}
+        {/* Live Matched Product Chip */}
         <div className="mb-3 rounded-2xl border border-black/[0.08] bg-[#F8F9FB] p-2.5 shadow-[0_4px_14px_rgba(13,13,16,0.04)]">
           <div className="mb-2 flex items-center justify-between gap-1.5">
             <div className="flex min-w-0 items-center gap-1.5">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#00897B]" />
               <span
-                className={`truncate text-[9px] font-semibold tracking-[0.01em] text-[#4B505C] ${khClass}`}
+                className={`truncate text-[9px] font-semibold text-[#4B505C] ${khClass}`}
               >
-                {isKh ? "រកឃើញ · បញ្ជីទំនិញ" : "Matched"}
+                {s.catalogMatchedLabel}
               </span>
             </div>
             <span
@@ -156,20 +224,20 @@ export function PhoneAppScreens({
               width={96}
               height={96}
               unoptimized
-              className="h-9 w-9 shrink-0 rounded-lg border border-black/[0.06] bg-white object-cover"
+              className="h-10 w-10 shrink-0 rounded-lg border border-black/[0.06] bg-white object-cover"
             />
             <div className="min-w-0 flex-1">
               <div className="truncate text-[10.5px] font-semibold leading-tight text-[#0D0D10]">
                 {s.productName}
               </div>
               <div className="mt-0.5 flex items-center gap-1.5 text-[9.5px] text-[#646975]">
-                <span className="font-bold tabular-nums text-[#0D0D10]">
+                <span className="shrink-0 font-bold tabular-nums text-[#0D0D10]">
                   {s.productPrice}
                 </span>
                 <span aria-hidden="true" className="text-[#C2C6D0]">
                   ·
                 </span>
-                <span className="truncate">{s.productSku}</span>
+                <span className={`truncate ${khClass}`}>{s.productSku}</span>
               </div>
             </div>
           </div>
@@ -178,7 +246,7 @@ export function PhoneAppScreens({
             <span
               className={`rounded-full border border-black/[0.07] bg-white px-2 py-0.5 text-[8.5px] font-medium text-[#4B505C] ${khClass}`}
             >
-              {isKh ? "សួរទំហំ: L" : "Intent: Size L"}
+              {isKh ? "សួរទំហំ L" : "Size L"}
             </span>
             <span
               className={`rounded-full border border-black/[0.07] bg-white px-2 py-0.5 text-[8.5px] font-medium text-[#4B505C] ${khClass}`}
@@ -250,7 +318,9 @@ export function PhoneAppScreens({
               </div>
             </div>
           </div>
-          <span className="shrink-0 rounded-full bg-[#F2F3F6] px-2 py-0.5 text-[9px] font-semibold text-[#1D1D1F]">
+          <span
+            className={`shrink-0 rounded-full bg-[#F2F3F6] px-2 py-0.5 text-[9px] font-semibold text-[#1D1D1F] ${khClass}`}
+          >
             {s.channelBadge}
           </span>
         </div>
@@ -288,8 +358,10 @@ export function PhoneAppScreens({
               <div className="truncate text-[11px] font-semibold leading-tight text-[#0D0D10]">
                 {s.productName}
               </div>
-              <div className="mt-0.5 text-[9.5px] font-medium tracking-[0.02em] text-[#7A7F8C]">
-                {s.productSku}
+              <div
+                className={`mt-0.5 truncate text-[9.5px] font-medium text-[#7A7F8C] ${khClass}`}
+              >
+                {activeVariantText}
               </div>
               <div className="mt-1 text-[13px] font-bold tabular-nums leading-none text-[#0D0D10]">
                 {s.productPrice}
@@ -333,7 +405,7 @@ export function PhoneAppScreens({
           >
             {s.aiReplyBadge}
           </span>
-          <div className="font-khmer max-w-[94%] rounded-[16px] rounded-br-[5px] bg-[#111215] px-3 py-2 text-[10.5px] leading-relaxed text-white">
+          <div className="font-khmer max-w-[94%] rounded-[16px] rounded-br-[5px] bg-[#111215] px-3 py-2 text-[10.5px] leading-relaxed tracking-normal text-white">
             {s.aiReplyKhmer}
           </div>
         </div>
@@ -354,7 +426,7 @@ export function PhoneAppScreens({
           {/* Official KHQR Crimson Red Header with Signature Right-Corner Notch */}
           <div className="relative bg-[#E1232E] px-3.5 py-2 text-white">
             <div className="flex items-center justify-center">
-              <KhqrWordmark />
+              <KhqrWordmark label={s.khqrHeader} />
             </div>
             {/* Signature diagonal right-corner fold */}
             <svg
@@ -385,7 +457,7 @@ export function PhoneAppScreens({
                 <span
                   className={`truncate text-[9px] font-medium text-[#7B808E] ${khClass}`}
                 >
-                  {s.khqrOrderRef.replace("(L)", `(${selectedSize})`)}
+                  {activeOrderRef}
                 </span>
               </div>
             </div>
@@ -483,7 +555,9 @@ export function PhoneAppScreens({
               </div>
             </div>
           </div>
-          <span className="shrink-0 rounded-full border border-white/[0.1] bg-[#1C1E24] px-2 py-0.5 text-[9px] font-semibold text-[#D6D9E2]">
+          <span
+            className={`shrink-0 rounded-full border border-white/[0.1] bg-[#1C1E24] px-2 py-0.5 text-[9px] font-semibold text-[#D6D9E2] ${khClass}`}
+          >
             {s.channelBadge}
           </span>
         </div>
@@ -492,25 +566,25 @@ export function PhoneAppScreens({
         <button
           type="button"
           role="switch"
-          aria-checked={aiPaused}
+          aria-checked={!aiPaused}
           tabIndex={activeChapter === 3 ? 0 : -1}
           onClick={() => setAiPaused((prev) => !prev)}
           className={`mb-2.5 flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition-colors ${
             aiPaused
-              ? "border-[#14B8A6]/35 bg-[#00897B]/[0.14] hover:bg-[#00897B]/[0.2]"
-              : "border-white/[0.12] bg-[#1B1D23] hover:bg-[#22252D]"
+              ? "border-[#FCA5A5]/30 bg-[#EF4444]/[0.12] hover:bg-[#EF4444]/[0.18]"
+              : "border-[#14B8A6]/35 bg-[#00897B]/[0.14] hover:bg-[#00897B]/[0.2]"
           }`}
         >
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <span
                 className={`h-2 w-2 shrink-0 rounded-full transition-colors ${
-                  aiPaused ? "bg-[#5EEAD4]" : "bg-[#9499A8]"
+                  aiPaused ? "bg-[#F87171]" : "bg-[#5EEAD4]"
                 }`}
               />
               <span
                 className={`truncate text-[10.5px] font-semibold ${khClass} ${
-                  aiPaused ? "text-[#ECFDF5]" : "text-[#F5F5F7]"
+                  aiPaused ? "text-[#FEE2E2]" : "text-[#ECFDF5]"
                 }`}
               >
                 {aiPaused ? s.aiPausedLabel : s.aiActiveLabel}
@@ -523,16 +597,16 @@ export function PhoneAppScreens({
             </div>
           </div>
 
-          {/* Tactile Switch Track */}
+          {/* Tactile Switch Track (Left = AI Paused / Owner Mode, Right = AI Active) */}
           <span
             aria-hidden="true"
             className={`relative h-[20px] w-[36px] shrink-0 rounded-full transition-colors ${
-              aiPaused ? "bg-[#00897B]" : "bg-white/20"
+              aiPaused ? "bg-white/20" : "bg-[#00897B]"
             }`}
           >
             <span
               className={`absolute top-[2px] h-[16px] w-[16px] rounded-full bg-white shadow-sm transition-transform duration-200 ${
-                aiPaused ? "translate-x-[18px]" : "translate-x-[2px]"
+                aiPaused ? "translate-x-[2px]" : "translate-x-[18px]"
               }`}
             />
           </span>
@@ -570,7 +644,7 @@ export function PhoneAppScreens({
           <span className="mb-1 text-[9px] font-medium text-[#8E93A2]">
             {s.buyerHandle} · 2:16 PM
           </span>
-          <div className="font-khmer max-w-[92%] rounded-[16px] rounded-bl-[5px] border border-white/[0.08] bg-[#1C1E26] px-3 py-2 text-[10.5px] leading-relaxed text-[#E9ECF4]">
+          <div className="font-khmer max-w-[92%] rounded-[16px] rounded-bl-[5px] border border-white/[0.08] bg-[#1C1E26] px-3 py-2 text-[10.5px] leading-relaxed tracking-normal text-[#E9ECF4]">
             អរគុណបង! យក size L ១ អាវ លេខ 012 884 921 បឹងកេងកង
           </div>
         </div>
@@ -582,7 +656,7 @@ export function PhoneAppScreens({
           >
             {s.ownerReplyTag}
           </span>
-          <div className="font-khmer max-w-[94%] rounded-[16px] rounded-br-[5px] bg-[#F5F5F7] px-3 py-2 text-[10.5px] leading-relaxed text-[#0D0D10]">
+          <div className="font-khmer max-w-[94%] rounded-[16px] rounded-br-[5px] bg-[#F5F5F7] px-3 py-2 text-[10.5px] leading-relaxed tracking-normal text-[#0D0D10]">
             {s.ownerReplyText}
           </div>
         </div>
@@ -614,14 +688,110 @@ export function PhoneAppScreens({
   );
 }
 
-function KhqrWordmark() {
+function ChannelBrandGlyph({
+  channel,
+  inverted = false,
+  compact = false,
+}: {
+  channel: InboxChannelPill["id"];
+  inverted?: boolean;
+  compact?: boolean;
+}) {
+  const sizeClass = compact ? "h-2.5 w-2.5" : "h-[11px] w-[11px]";
+
+  if (channel === "messenger") {
+    return (
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        aria-hidden="true"
+        className={`${sizeClass} shrink-0`}
+      >
+        <path
+          d="M8 1.5C4.27 1.5 1.35 4.21 1.35 7.66C1.35 9.57 2.26 11.27 3.7 12.4V14.6L5.82 13.44C6.51 13.63 7.24 13.73 8 13.73C11.73 13.73 14.65 11.02 14.65 7.66C14.65 4.21 11.73 1.5 8 1.5Z"
+          fill={inverted ? "#4BA3FF" : "#0084FF"}
+        />
+        <path
+          d="M4.6 9.15L6.85 6.75L8.45 7.95L11.4 6.15L9.15 8.55L7.55 7.35L4.6 9.15Z"
+          fill="#FFFFFF"
+        />
+      </svg>
+    );
+  }
+
+  if (channel === "tiktok") {
+    return (
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        aria-hidden="true"
+        className={`${sizeClass} shrink-0`}
+      >
+        <path
+          d="M10.45 2.1H8.75V10.05C8.75 11.15 7.88 12.05 6.78 12.05C5.68 12.05 4.8 11.15 4.8 10.05C4.8 8.98 5.65 8.1 6.72 8.05V6.3C4.7 6.36 3.1 8.02 3.1 10.05C3.1 12.12 4.76 13.8 6.8 13.8C8.84 13.8 10.5 12.12 10.5 10.05V5.9C11.24 6.45 12.16 6.78 13.15 6.8V5.08C11.7 5.02 10.52 3.7 10.45 2.1Z"
+          fill={inverted ? "#FFFFFF" : "#111215"}
+        />
+      </svg>
+    );
+  }
+
+  if (channel === "instagram") {
+    return (
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        aria-hidden="true"
+        className={`${sizeClass} shrink-0`}
+      >
+        <rect
+          x="2.1"
+          y="2.1"
+          width="11.8"
+          height="11.8"
+          rx="3.4"
+          stroke={inverted ? "#FF6B9D" : "#E1306C"}
+          strokeWidth="1.5"
+        />
+        <circle
+          cx="8"
+          cy="8"
+          r="2.6"
+          stroke={inverted ? "#FF6B9D" : "#E1306C"}
+          strokeWidth="1.45"
+        />
+        <circle
+          cx="11.35"
+          cy="4.65"
+          r="0.85"
+          fill={inverted ? "#FF6B9D" : "#E1306C"}
+        />
+      </svg>
+    );
+  }
+
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      className={`${sizeClass} shrink-0`}
+    >
+      <path
+        d="M14.2 2.45L1.85 7.22C1.28 7.45 1.3 8.27 1.88 8.46L4.88 9.42L11.78 5.05L6.52 9.95L6.32 13.12C6.32 13.12 6.76 13.12 7.12 12.78L8.88 11.1L11.82 13.28C12.36 13.62 12.92 13.38 13.08 12.72L14.9 3.22C15.04 2.55 14.68 2.26 14.2 2.45Z"
+        fill={inverted ? "#5BC0F8" : "#229ED9"}
+      />
+    </svg>
+  );
+}
+
+function KhqrWordmark({ label }: { label: string }) {
   return (
     <svg
       width="58"
       height="16"
       viewBox="0 0 92 24"
       fill="none"
-      aria-label="KHQR"
+      aria-label={label}
       className="block h-[15px] w-auto"
     >
       {/* K */}

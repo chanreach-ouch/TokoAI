@@ -186,8 +186,8 @@ export const KINETIC_WALL_COPY: Record<LandingLang, KineticWallCopy> = {
         id: "khqr-1",
         orderCode: "Order #TK-4108",
         amount: "$28.00 USD",
-        format: "KHQR · EMVCo",
-        note: "Owner confirms bank receipt",
+        format: "Bakong KHQR",
+        note: "You confirm real bank receipt",
       },
       {
         kind: "product",
@@ -296,8 +296,8 @@ export const KINETIC_WALL_COPY: Record<LandingLang, KineticWallCopy> = {
         id: "khqr-1",
         orderCode: "កម្ម៉ង់ #TK-4108",
         amount: "$28.00 USD",
-        format: "KHQR · EMVCo",
-        note: "ម្ចាស់ហាងផ្ទៀងផ្ទាត់ធនាគារ",
+        format: "Bakong KHQR",
+        note: "បងពិនិត្យប្រាក់ចូលធនាគារផ្ទាល់",
       },
       {
         kind: "product",
@@ -325,82 +325,90 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
   en: {
     faqs: {
       indexLabel: "07 / Questions",
-      headingLine1: "Honest answers",
+      headingLine1: "Clear answers",
       headingLine2Prefix: "before you ",
       headingAccent: "(start)",
       headingSuffix: "",
       subtitle:
-        "Straight answers on what works in Early Access Preview today, how payment verification stays with the owner, and which live provider connections remain paused until approval.",
+        "Simple, honest answers about how TokoAI helps any Cambodian business sell on Facebook, TikTok, Instagram & Telegram — and what is open right now during Early Access.",
       ctaLabel: "Open TokoAI",
       items: [
         {
-          id: "khmer-chat",
-          question: "Does TokoAI understand Khmeringlish and spoken Khmer?",
+          id: "business-types",
+          question: "What kinds of businesses can use TokoAI?",
           answer:
-            "Yes. Shoppers can write in Khmer script, Romanized Khmeringlish, or a mix with English product names. TokoAI reads your saved catalog and store rules, then replies in natural, everyday spoken Khmer.",
+            "Any business that sells products or takes bookings by chat — skincare & beauty, phones & electronics, cafés & bakeries, fashion, baby & home goods, clinics, salons, or wholesale. Just add your own items, prices, stock, or service list once and TokoAI sells what you sell.",
         },
         {
-          id: "khqr-confirm",
-          question: "Does TokoAI mark orders paid from a transfer screenshot?",
+          id: "social-apps",
+          question: "Which social apps does TokoAI work with?",
           answer:
-            "No. TokoAI drafts the order summary and EMVCo Bakong KHQR payload with the exact USD amount, while the shop owner verifies the actual bank receipt before marking an order paid.",
+            "TokoAI is built for Facebook Messenger, TikTok, Instagram, and Telegram in one calm inbox. During Early Access, you can add your catalog and test Khmer replies right away, while live channel webhooks open step-by-step for approved Early Access businesses.",
+        },
+        {
+          id: "khmer-chat",
+          question:
+            "Does it really understand Khmer & Khmeringlish like “tlai ponman?”",
+          answer:
+            "Yes. Buyers can message in Khmer script, Khmeringlish like “tlai ponman?” or “mean stock ot?”, or mix in English product names. TokoAI checks your real prices, options, and delivery fees, then replies in polite, everyday Phnom Penh Khmer — never stiff or robotic.",
+        },
+        {
+          id: "fake-screenshots",
+          question: "Can fake transfer screenshots trick TokoAI?",
+          answer:
+            "Never. TokoAI prepares the exact order total and Bakong KHQR details for your customer, and it never marks an order paid just because someone sent a screenshot. You confirm real money in your own bank app before packing or serving.",
         },
         {
           id: "human-takeover",
-          question: "Can my staff pause AI and take over a conversation anytime?",
+          question: "Can I jump into a chat myself anytime?",
           answer:
-            "Yes. One tap pauses automation on that specific thread right away, halting AI replies and token usage so your team can answer directly. Staff can handle chats, pause AI, and pack orders while the owner controls pricing, payment checks, and shop settings.",
+            "Yes — anytime. Tap once to pause AI on any chat whenever you want to help a VIP buyer, confirm delivery or booking details, or handle COD personally. The full chat stays in one place, and you can resume AI whenever you like.",
         },
         {
-          id: "cod-delivery",
-          question: "How do cash-on-delivery (COD) and courier handovers work?",
+          id: "cod-couriers",
+          question:
+            "What about Cash on Delivery (COD) and Phnom Penh delivery?",
           answer:
-            "Order preparation, manual courier handover, and parcel delivery are tracked separately from payment. Dispatching or delivering a parcel never settles a COD order automatically — the shop owner confirms actual USD cash receipt once collected.",
-        },
-        {
-          id: "catalog-accuracy",
-          question: "Where do prices and stock counts in AI replies come from?",
-          answer:
-            "Every price, size, and stock check comes strictly from your shop's saved catalog and FAQ rules. TokoAI checks your live inventory instead of guessing prices or promising unauthorized discounts.",
-        },
-        {
-          id: "early-access",
-          question: "What is ready to try in Early Access Preview today?",
-          answer:
-            "You can create your shop workspace, upload products and store answers, invite staff, and test the inbox and manual order flow. Live TikTok message delivery, automated bank webhooks, and courier API booking stay paused until official provider approvals are completed.",
+            "TokoAI collects the buyer’s phone number and delivery location cleanly inside the chat so your team can pack and hand parcels to your rider without scrolling back through messages. Handing over or delivering a parcel never marks cash as paid — you confirm cash received yourself.",
         },
       ],
     },
     finale: {
       tickerItems: [
-        "Spoken Khmer",
-        "Khmeringlish",
+        "Skincare & Beauty",
+        "Electronics & Gadgets",
+        "Cafés & Food",
+        "Fashion & Retail",
+        "Home Goods & Services",
+        "Facebook Messenger",
+        "TikTok DM",
+        "Instagram DM",
+        "Telegram",
+        "Khmer & Khmeringlish",
         "Bakong KHQR",
-        "Saved Catalog Stock",
-        "One-Tap Human Takeover",
-        "Manual COD & Owner Control",
+        "1-Tap Takeover",
       ],
-      headingLine1: "Ready to see",
-      headingLine2Prefix: "your shop ",
-      headingAccent: "(move)",
-      headingSuffix: "?",
+      headingLine1: "Stop losing sales",
+      headingLine2Prefix: "while you ",
+      headingAccent: "(sleep)",
+      headingSuffix: "",
       subtitle:
-        "Add your catalog, test the workspace with your own products, and keep full control over every reply, payment check, and handover.",
-      primaryCta: "Try TokoAI free",
+        "Whatever your business sells — add your products or services once, test your 24/7 Khmer sales helper across Facebook, TikTok, Instagram & Telegram, and stay in full control of every payment.",
+      primaryCta: "Join Early Access",
       secondaryCta: "Sign in",
     },
     footer: {
       navLabel: "Footer",
       links: {
-        walkthrough: "3D tour",
-        howItWorks: "Story",
-        liveTrace: "Live sandbox",
+        walkthrough: "How it works",
+        howItWorks: "Your day",
+        liveTrace: "Try it live",
         faqs: "FAQs",
         signIn: "Sign in",
         openApp: "Open TokoAI",
       },
       previewNote:
-        "Early Access Preview — live TikTok delivery, bank webhooks, and courier bookings stay paused until provider verification finishes.",
+        "Early Access — live channel messaging across Facebook, TikTok, Instagram & Telegram, automatic bank updates, and courier bookings open step-by-step for approved shops.",
       modelCredit:
         "3D iPhone 15 Pro model by Polyman Studio (CC BY 4.0), adapted.",
       copyright: "© 2026 TokoAI",
@@ -409,85 +417,90 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
   kh: {
     faqs: {
       indexLabel: "០៧ / សំណួរញឹកញាប់",
-      headingLine1: "ចម្លើយត្រង់ៗ",
+      headingLine1: "ចម្លើយងាយយល់",
       headingLine2Prefix: "មុនពេលបង ",
       headingAccent: "(ចាប់ផ្តើម)",
       headingSuffix: "",
       subtitle:
-        "ចម្លើយច្បាស់លាស់អំពីអ្វីដែលដំណើរការក្នុងដំណាក់កាលសាកល្បងដំបូង របៀបម្ចាស់ហាងផ្ទៀងផ្ទាត់ប្រាក់ និងការភ្ជាប់ផ្ទាល់ដែលនៅផ្អាកសិនរង់ចាំការអនុម័ត។",
+        "ចម្លើយត្រង់ៗអំពីរបៀបដែល TokoAI ជួយលក់ឱ្យគ្រប់អាជីវកម្មនៅកម្ពុជាលើ Facebook, TikTok, Instagram និង Telegram ព្រមទាំងអ្វីដែលបងអាចសាកល្បងបានក្នុងដំណាក់កាល Early Access។",
       ctaLabel: "បើក TokoAI",
       items: [
         {
-          id: "khmer-chat",
-          question: "តើ TokoAI យល់ភាសាខ្មែរឡាតាំង និងខ្មែរនិយាយធម្មតាទេ?",
+          id: "business-types",
+          question: "តើអាជីវកម្មប្រភេទណាខ្លះអាចប្រើ TokoAI បាន?",
           answer:
-            "យល់បានល្អ។ ភ្ញៀវអាចសរសេរជាអក្សរខ្មែរ ខ្មែរឡាតាំង ឬលាយឈ្មោះទំនិញជាភាសាអង់គ្លេស។ TokoAI អានតាមបញ្ជីទំនិញ និងលក្ខខណ្ឌហាងរបស់បង ហើយឆ្លើយត្រឡប់ជាភាសាខ្មែរនិយាយធម្មតា និងគួរសម។",
+            "ប្រើបានសម្រាប់គ្រប់អាជីវកម្មដែលលក់ ឬទទួលការកក់តាមឆាត — គ្រឿងសម្អាង និងថែរក្សាស្បែក ទូរស័ព្ទ និងគ្រឿងអេឡិចត្រូនិក ហាងកាហ្វេ និងនំ សម្លៀកបំពាក់ របស់ប្រើប្រាស់ក្នុងផ្ទះ គ្លីនិក ហាងកាត់សក់ ឬលក់ដុំ។ គ្រាន់តែបញ្ចូលទំនិញ ឬសេវាកម្ម និងតម្លៃរបស់បងម្តង TokoAI នឹងជួយលក់តាមអ្វីដែលហាងបងមាន។",
         },
         {
-          id: "khqr-confirm",
-          question:
-            "តើ TokoAI ដាក់ថាបានបង់ប្រាក់ស្វ័យប្រវត្តិពេលភ្ញៀវផ្ញើរូបភាពផ្ទេរប្រាក់ទេ?",
+          id: "social-apps",
+          question: "តើ TokoAI ប្រើជាមួយកម្មវិធីសង្គមណាខ្លះ?",
           answer:
-            "ទេ។ TokoAI រៀបចំសេចក្តីសង្ខេបការកម្ម៉ង់ និងទម្រង់ EMVCo Bakong KHQR ឱ្យត្រឹមត្រូវតាមចំនួនទឹកប្រាក់ជាដុល្លារ ប៉ុន្តែម្ចាស់ហាងជាអ្នកពិនិត្យប្រាក់ចូលធនាគារពិតមុនចុចបញ្ជាក់ថាបានបង់។",
+            "TokoAI បង្កើតឡើងសម្រាប់ Facebook Messenger, TikTok, Instagram និង Telegram ក្នុងប្រអប់សារតែមួយ។ ក្នុងដំណាក់កាល Early Access បងអាចបញ្ចូលទំនិញ និងសាកល្បងការឆ្លើយសារជាភាសាខ្មែរភ្លាមៗ ហើយការភ្ជាប់សារផ្ទាល់នឹងបើកជូនជាជំហានៗសម្រាប់អាជីវកម្មដែលបានអនុម័ត។",
+        },
+        {
+          id: "khmer-chat",
+          question:
+            "តើវាពិតជាយល់ភាសាខ្មែរ និងខ្មែរឡាតាំងដូចជា «tlai ponman?» មែនទេ?",
+          answer:
+            "ពិតជាយល់ច្បាស់ណាស់បង! ភ្ញៀវឆាតជាអក្សរខ្មែរ ខ្មែរឡាតាំងដូច «tlai ponman?» ឬ «mean stock ot?» ឬលាយឈ្មោះទំនិញអង់គ្លេសក៏យល់ដែរ។ TokoAI មើលតម្លៃ ជម្រើស ស្តុក និងថ្លៃដឹកពិតរបស់អាជីវកម្មបង ហើយឆ្លើយតបយ៉ាងរួសរាយជាភាសាខ្មែរធម្មតា មិនរឹងដូចម៉ាស៊ីនឡើយ។",
+        },
+        {
+          id: "fake-screenshots",
+          question: "តើរូបភាពផ្ទេរប្រាក់ក្លែងក្លាយអាចបន្លំ TokoAI បានទេ?",
+          answer:
+            "មិនអាចឡើយបង។ TokoAI ជួយគិតលុយ និងរៀបចំព័ត៌មាន Bakong KHQR ឱ្យត្រឹមត្រូវ ហើយមិនដែលដាក់ថាភ្ញៀវបង់រួចដោយគ្រាន់តែមើលរូបភាពផ្ទេរប្រាក់ទេ។ បងជាអ្នកពិនិត្យលុយចូលពិតក្នុងកម្មវិធីធនាគាររបស់បងផ្ទាល់មុនពេលវេចខ្ចប់ ឬផ្តល់សេវា។",
         },
         {
           id: "human-takeover",
-          question: "តើបុគ្គលិកអាចផ្អាក AI ហើយចូលឆ្លើយសារផ្ទាល់បានគ្រប់ពេលទេ?",
+          question: "តើខ្ញុំអាចចូលឆ្លើយឆាតភ្ញៀវដោយផ្ទាល់បានគ្រប់ពេលទេ?",
           answer:
-            "បានភ្លាមៗ។ ចុចតែម្តងដើម្បីផ្អាក AI លើសន្ទនានោះ ដែលបញ្ឈប់ការឆ្លើយស្វ័យប្រវត្តិ និងមិនប្រើកូតា AI ឡើយ ដើម្បីឱ្យបុគ្គលិកឆ្លើយផ្ទាល់។ បុគ្គលិកគ្រប់គ្រងសារ ការផ្អាក AI និងការវេចខ្ចប់ ចំណែកម្ចាស់ហាងរក្សាសិទ្ធិលើតម្លៃ ការផ្ទៀងផ្ទាត់ប្រាក់ និងការកំណត់ហាង។",
+            "បានគ្រប់ពេលបង! ចុចតែម្តងដើម្បីផ្អាក AI លើឆាតណាមួយ ពេលបងចង់ជជែកជាមួយភ្ញៀវ VIP បញ្ជាក់ទីតាំងដឹក ឬការកក់ ឬរៀបចំ COD ដោយផ្ទាល់។ ប្រវត្តិឆាតនៅពេញលេញទាំងអស់ ហើយបងអាចបើកឱ្យ AI ជួយឆ្លើយវិញពេលណាក៏បាន។",
         },
         {
-          id: "cod-delivery",
+          id: "cod-couriers",
           question:
-            "តើការទូទាត់ COD និងការប្រគល់អីវ៉ាន់ដឹកជញ្ជូនដំណើរការយ៉ាងដូចម្តេច?",
+            "ចុះការទូទាត់ពេលទទួល (COD) និងការដឹកជញ្ជូននៅភ្នំពេញវិញ?",
           answer:
-            "ការរៀបចំអីវ៉ាន់ ការប្រគល់ជូនអ្នកដឹកជញ្ជូនដោយដៃ និងការដឹកដល់ដៃភ្ញៀវ ត្រូវបានកត់ត្រាដាច់ដោយឡែកពីការទូទាត់ប្រាក់។ ការប្រគល់ ឬដឹកអីវ៉ាន់មិនដាក់ថាបានទទួលប្រាក់ COD ស្វ័យប្រវត្តិទេ — ម្ចាស់ហាងជាអ្នកកត់ត្រាការទទួលប្រាក់ដុល្លារពិតដោយផ្ទាល់។",
-        },
-        {
-          id: "catalog-accuracy",
-          question: "តើតម្លៃ និងចំនួនស្តុកដែល AI ឆ្លើយប្រាប់ភ្ញៀវយកមកពីណា?",
-          answer:
-            "រាល់តម្លៃ ទំហំ និងចំនួនស្តុកត្រូវបានផ្ទៀងផ្ទាត់ផ្ទាល់ពីបញ្ជីទំនិញ និងចម្លើយប្រចាំហាងដែលបងបានរក្សាទុក។ TokoAI ពិនិត្យតាមស្តុកពិតជានិច្ច មិនទាយតម្លៃ ឬបញ្ចុះតម្លៃដោយគ្មានការអនុញ្ញាតឡើយ។",
-        },
-        {
-          id: "early-access",
-          question:
-            "តើអ្វីខ្លះអាចសាកល្បងប្រើបាននៅពេលនេះក្នុងដំណាក់កាលសាកល្បង?",
-          answer:
-            "បងអាចបង្កើតកន្លែងគ្រប់គ្រងហាង បញ្ចូលទំនិញ និងចម្លើយប្រចាំហាង អញ្ជើញបុគ្គលិក ព្រមទាំងសាកល្បងប្រអប់សារ និងការគ្រប់គ្រងការកម្ម៉ង់។ ការផ្ញើសារ TikTok ផ្ទាល់ ការភ្ជាប់ធនាគារស្វ័យប្រវត្តិ និងការកក់ដឹកជញ្ជូនតាមប្រព័ន្ធនៅផ្អាកសិនរង់ចាំការអនុម័តផ្លូវការ។",
+            "TokoAI ជួយសួរលេខទូរស័ព្ទ និងទីតាំងដឹកពីភ្ញៀវឱ្យស្អាតបាត ដើម្បីឱ្យក្រុមការងារបងងាយស្រួលវេចខ្ចប់ និងប្រគល់អីវ៉ាន់ឱ្យអ្នកដឹកដោយមិនបាច់រាវរកសារ។ ការប្រគល់ ឬដឹកអីវ៉ាន់មិនដាក់ថាបានលុយស្វ័យប្រវត្តិទេ — បងជាអ្នកបញ្ជាក់ការទទួលលុយផ្ទាល់។",
         },
       ],
     },
     finale: {
       tickerItems: [
-        "ភាសាខ្មែរធម្មជាតិ",
-        "ខ្មែរឡាតាំង",
+        "គ្រឿងសម្អាង និងថែស្បែក",
+        "ទូរស័ព្ទ និងអេឡិចត្រូនិក",
+        "កាហ្វេ និងអាហារ",
+        "សម្លៀកបំពាក់",
+        "របស់ប្រើផ្ទះ និងសេវាកម្ម",
+        "Facebook Messenger",
+        "TikTok DM",
+        "Instagram DM",
+        "Telegram",
+        "ខ្មែរ និងខ្មែរឡាតាំង",
         "Bakong KHQR",
-        "ស្តុកទំនិញពិតក្នុងហាង",
-        "ផ្អាក AI ដោយចុចតែម្តង",
-        "COD ដោយដៃ និងការគ្រប់គ្រងម្ចាស់ហាង",
+        "ផ្អាក AI ដោយចុចម្តង",
       ],
-      headingLine1: "ត្រៀមមើលហាងរបស់បង",
-      headingLine2Prefix: "",
-      headingAccent: "(ដំណើរការ)",
-      headingSuffix: " ហើយឬនៅ?",
+      headingLine1: "ឈប់បាត់ភ្ញៀវ",
+      headingLine2Prefix: "ពេលបង ",
+      headingAccent: "(សម្រាក)",
+      headingSuffix: "",
       subtitle:
-        "បង្កើតបញ្ជីទំនិញ សាកល្បងកន្លែងគ្រប់គ្រងហាងដោយប្រើទំនិញផ្ទាល់ខ្លួន និងគ្រប់គ្រងរាល់ការឆ្លើយសារ ការផ្ទៀងផ្ទាត់ប្រាក់ និងការប្រគល់អីវ៉ាន់ដោយផ្ទាល់។",
-      primaryCta: "សាកល្បង TokoAI ឥតគិតថ្លៃ",
+        "មិនថាបងលក់អ្វី ឬផ្តល់សេវាអ្វីទេ — បញ្ចូលបញ្ជីមុខទំនិញម្តង សាកល្បងអ្នកជួយលក់ ២៤ ម៉ោងលើ Facebook, TikTok, Instagram និង Telegram ហើយបងនៅតែជាអ្នកពិនិត្យលុយផ្ទាល់ជានិច្ច។",
+      primaryCta: "ចុះឈ្មោះប្រើសាកល្បង",
       secondaryCta: "ចូលគណនី",
     },
     footer: {
       navLabel: "តំណភ្ជាប់ខាងក្រោម",
       links: {
-        walkthrough: "ដំណើរការ 3D",
-        howItWorks: "ដំណើររឿង",
+        walkthrough: "របៀបដំណើរការ",
+        howItWorks: "ជីវិតលក់ដូរ",
         liveTrace: "សាកល្បងផ្ទាល់",
         faqs: "សំណួរញឹកញាប់",
         signIn: "ចូលគណនី",
         openApp: "បើក TokoAI",
       },
       previewNote:
-        "ដំណាក់កាលសាកល្បងដំបូង — ការផ្ញើសារ TikTok ផ្ទាល់ ការភ្ជាប់ធនាគារស្វ័យប្រវត្តិ និងការកក់ដឹកជញ្ជូននៅផ្អាកសិនរង់ចាំការផ្ទៀងផ្ទាត់ផ្លូវការ។",
+        "ដំណាក់កាល Early Access — ការផ្ញើសារផ្ទាល់លើ Facebook, TikTok, Instagram និង Telegram ការភ្ជាប់ធនាគារស្វ័យប្រវត្តិ និងការកក់អ្នកដឹក នឹងបើកជូនជាជំហានៗសម្រាប់ហាងដែលបានអនុម័ត។",
       modelCredit:
         "ម៉ូដែល 3D iPhone 15 Pro ដោយ Polyman Studio (CC BY 4.0)។",
       copyright: "© 2026 TokoAI",

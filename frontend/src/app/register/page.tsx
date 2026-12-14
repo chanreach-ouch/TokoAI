@@ -21,21 +21,21 @@ import { useToast } from "@/context/ToastContext";
 const SAFEGUARDS = [
   {
     number: "01",
-    title: "Spoken Khmer from your saved catalog",
+    title: "Natural Khmer across all 4 apps",
     detail:
-      "Add your real prices, variants, and store rules once so replies stay truthful.",
+      "Add your products and prices once for Facebook, TikTok, Instagram & Telegram chats.",
   },
   {
     number: "02",
-    title: "Owner-confirmed Bakong KHQR",
+    title: "Clean Bakong KHQR — you confirm bank receipt",
     detail:
-      "Prepare accurate EMVCo KHQR slips while you verify actual bank receipts yourself.",
+      "TokoAI prepares exact order totals while you check real money in your bank app.",
   },
   {
     number: "03",
-    title: "One-tap Human Takeover",
+    title: "1-tap pause & team control",
     detail:
-      "Invite staff for inbox and packing while keeping owner control over pricing and payments.",
+      "Let staff handle chats and packing while you keep control of prices, payments, and COD.",
   },
 ] as const;
 
@@ -116,17 +116,17 @@ export default function RegisterPage() {
                   aria-hidden="true"
                   className="h-1.5 w-1.5 rounded-full bg-[#5EEAD4]"
                 />
-                Early Access Preview
+                Early Access
               </p>
 
               <h2 className="mt-6 font-display text-[2.25rem] xl:text-[2.55rem] font-medium tracking-[-0.04em] leading-[1.02] text-[#F5F5F7]">
                 Start with your real{" "}
-                <span className="text-[#5EEAD4]">(catalog)</span>.
+                <span className="text-[#5EEAD4]">(products)</span>.
               </h2>
 
               <p className="mt-4 text-sm leading-[1.6] text-[#A1A1AA]">
-                Set up your shop workspace in minutes and test the assistant
-                against your own items before going live.
+                Create your shop workspace in minutes, add your items once, and
+                test your Khmer sales helper before live channels open.
               </p>
 
               <ol className="mt-8 border-t border-white/[0.10]">
@@ -154,8 +154,9 @@ export default function RegisterPage() {
             </div>
 
             <p className="mt-6 text-[11px] leading-[1.5] text-[#86868B]">
-              One shop per owner account. Live TikTok delivery and bank webhooks
-              remain disabled during Early Access Preview.
+              One shop per owner. Live channel messaging for Facebook, TikTok,
+              Instagram &amp; Telegram and automatic bank updates stay paused
+              during Early Access.
             </p>
           </aside>
 
@@ -171,11 +172,11 @@ export default function RegisterPage() {
                   New Shop Workspace
                 </p>
                 <h1 className="font-display text-[1.95rem] sm:text-[2.25rem] font-medium tracking-[-0.04em] leading-[1.04] text-[#1D1D1F]">
-                  Create Seller Account
+                  Create your shop account
                 </h1>
                 <p className="text-sm leading-[1.6] text-[#6E6E73]">
-                  Create a shop and configure your assistant. Live messaging
-                  remains disabled.
+                  Add your products and test your Khmer sales helper. Live
+                  channel messaging opens step-by-step during Early Access.
                 </p>
               </div>
 
@@ -275,7 +276,7 @@ export default function RegisterPage() {
                   className="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#1D1D1F] px-6 text-sm font-medium text-white shadow-xs transition-all duration-200 toko-ease hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-45"
                 >
                   <span>
-                    {isLoading ? "Provisioning..." : "Create Free Account"}
+                    {isLoading ? "Creating your shop..." : "Create free account"}
                   </span>
                   <ArrowRight size={15} aria-hidden="true" />
                 </button>
@@ -283,7 +284,7 @@ export default function RegisterPage() {
             </div>
 
             <div className="mt-8 space-y-4">
-              {/* Honest Early Access Preview Footnote */}
+              {/* Honest Early Access Footnote */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.08] pt-4 text-xs text-[#6E6E73]">
                 <span className="inline-flex items-center gap-1.5">
                   <ShieldCheck
@@ -291,18 +292,18 @@ export default function RegisterPage() {
                     aria-hidden="true"
                     className="text-[#00897B]"
                   />
-                  Plan quota shown after sign-in
+                  Message limits shown after sign-in
                 </span>
                 <span className="text-[#86868B]">No credit card required</span>
               </div>
 
               <p className="text-center text-xs sm:text-[13px] text-[#6E6E73]">
-                Already selling with TokoAI?{" "}
+                Already have a shop on TokoAI?{" "}
                 <Link
                   href="/login"
                   className="toko-link-line ml-1 font-medium text-[#1D1D1F] hover:text-black"
                 >
-                  Log in
+                  Sign in
                 </Link>
               </p>
             </div>

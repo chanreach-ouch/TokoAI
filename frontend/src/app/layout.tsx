@@ -21,8 +21,9 @@ const interTight = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "TokoAI - 24/7 AI Sales Agent",
-  description: "B2B SaaS platform for Cambodian TikTok Shop sellers.",
+  title: "TokoAI — 24/7 Khmer AI Sales Helper",
+  description:
+    "24/7 Khmer AI sales helper for Cambodian shops across Facebook Messenger, TikTok, Instagram, and Telegram.",
 };
 
 export default function RootLayout({

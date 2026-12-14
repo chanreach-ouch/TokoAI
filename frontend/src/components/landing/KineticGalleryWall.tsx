@@ -30,55 +30,53 @@ const LIT_INK_RGB: readonly [number, number, number] = [13, 13, 16]; // #0D0D10
 const LIT_JADE_RGB: readonly [number, number, number] = [0, 137, 123]; // #00897B
 
 const EN_MANIFESTO_TOKENS: readonly ManifestoToken[] = [
-  { text: "Your" },
-  { text: "shop" },
-  { text: "never" },
-  { text: "closes" },
-  { text: "when" },
   { text: "Phnom" },
   { text: "Penh" },
-  { text: "scrolls" },
+  { text: "buys" },
   { text: "at" },
   { text: "midnight." },
-  { text: "TokoAI" },
-  { text: "reads" },
-  { text: "real", accent: true },
-  { text: "spoken", accent: true },
-  { text: "Khmer,", accent: true },
-  { text: "checks" },
-  { text: "your" },
-  { text: "actual", accent: true },
-  { text: "shelf,", accent: true },
-  { text: "prepares" },
-  { text: "exact" },
-  { text: "Bakong", accent: true },
-  { text: "KHQR,", accent: true },
+  { text: "You" },
+  { text: "shouldn't" },
+  { text: "lose" },
+  { text: "sleep" },
+  { text: "to" },
+  { text: "sell." },
+  { text: "Connect" },
+  { text: "Facebook,", accent: true },
+  { text: "TikTok,", accent: true },
+  { text: "Instagram", accent: true },
+  { text: "&", accent: true },
+  { text: "Telegram", accent: true },
+  { text: "once" },
+  { text: "—" },
+  { text: "wake" },
+  { text: "up" },
+  { text: "to" },
+  { text: "neat", accent: true },
+  { text: "orders,", accent: true },
+  { text: "happy" },
+  { text: "buyers," },
   { text: "and" },
-  { text: "steps" },
-  { text: "aside" },
-  { text: "the" },
-  { text: "instant" },
-  { text: "you" },
-  { text: "tap" },
-  { text: "pause." },
+  { text: "zero", accent: true },
+  { text: "missed", accent: true },
+  { text: "chats.", accent: true },
 ];
 
 // Never split Khmer by character — keep natural phrases intact so ligatures and diacritics never break.
 const KH_MANIFESTO_TOKENS: readonly ManifestoToken[] = [
-  { text: "ហាងរបស់អ្នកមិនបិទទ្វារឡើយ" },
-  { text: "ទោះភ្ញៀវឆាតមកពាក់កណ្តាលអធ្រាត្រ។" },
-  { text: "TokoAI យល់" },
-  { text: "ភាសាខ្មែរនិយាយពិត", accent: true },
-  { text: "ពិនិត្យ" },
-  { text: "ស្តុកលើធ្នើរពិត", accent: true },
-  { text: "រៀបចំសន្លឹក" },
-  { text: "Bakong KHQR", accent: true },
-  { text: "និងផ្អាកភ្លាមៗពេលអ្នកចង់ឆ្លើយផ្ទាល់។" },
+  { text: "ភ្ញៀវភ្នំពេញឆាតទិញដល់យប់ជ្រៅ" },
+  { text: "តែបងមិនបាច់អត់ងងុយទេ។" },
+  { text: "ភ្ជាប់" },
+  { text: "Facebook, TikTok, Instagram និង Telegram", accent: true },
+  { text: "ម្តង — ព្រឹកឡើងមាន" },
+  { text: "បញ្ជីអីវ៉ាន់រៀបរយ", accent: true },
+  { text: "ភ្ញៀវសប្បាយចិត្ត និង" },
+  { text: "មិនបាត់សារសូម្បីមួយ។", accent: true },
 ];
 
 const CHAPTER_FIVE_COPY: Record<LandingLang, ChapterFiveCopy> = {
   en: {
-    sectionLabel: "05 / Philosophy",
+    sectionLabel: "05 / Your Day",
     lookbookAriaLabel: "TokoAI editorial studio lookbook",
     manifestoTokens: EN_MANIFESTO_TOKENS,
     plates: [
@@ -86,30 +84,30 @@ const CHAPTER_FIVE_COPY: Record<LandingLang, ChapterFiveCopy> = {
         id: "editorial-boutique",
         image: "/images/landing/editorial-boutique.png",
         alt: "Sunlit architectural Phnom Penh boutique interior with neatly racked garments and warm shelving",
-        label: "01 · Saved shelf truth",
+        label: "01 · Connect all 4 social apps",
         caption:
-          "Every reply quotes your real saved stock and sizes — never invented prices.",
+          "Bring Facebook, TikTok, Instagram & Telegram chats together in one calm shop inbox.",
       },
       {
         id: "editorial-packing",
         image: "/images/landing/editorial-packing.png",
         alt: "Merchant hands packing a matte-black garment parcel on a clean studio counter",
-        label: "02 · Manual parcel control",
+        label: "02 · Add your products once",
         caption:
-          "Your team packs and hands off parcels cleanly with owner-attested COD tracking.",
+          "Your real photos, prices, and remaining sizes guide every reply — never guessed.",
       },
       {
         id: "editorial-counter",
         image: "/images/landing/editorial-counter.png",
         alt: "Sunlit architectural boutique counter with a smartphone and canvas tote",
-        label: "03 · Instant human takeover",
+        label: "03 · Wake up ready to pack",
         caption:
-          "Step into any buyer conversation in one tap without losing a single message.",
+          "Clean Bakong KHQR and COD orders wait neatly for your morning check and handover.",
       },
     ],
   },
   kh: {
-    sectionLabel: "០៥ / គោលការណ៍",
+    sectionLabel: "០៥ / ជីវិតលក់ដូរ",
     lookbookAriaLabel: "វិចិត្រសាលទិដ្ឋភាពហាង TokoAI",
     manifestoTokens: KH_MANIFESTO_TOKENS,
     plates: [
@@ -117,25 +115,25 @@ const CHAPTER_FIVE_COPY: Record<LandingLang, ChapterFiveCopy> = {
         id: "editorial-boutique",
         image: "/images/landing/editorial-boutique.png",
         alt: "ទិដ្ឋភាពហាងសម្លៀកបំពាក់ទំនើបមានពន្លឺថ្ងៃ និងធ្នើររៀបចំទំនិញស្អាតបាត",
-        label: "០១ · ស្តុកពិតលើធ្នើរ",
+        label: "០១ · ភ្ជាប់គ្រប់ ៤ កម្មវិធីសង្គម",
         caption:
-          "រាល់ការឆ្លើយសារដកស្រង់ចំនួនស្តុក និងទំហំដែលអ្នកបានរក្សាទុកពិតប្រាកដ — មិនប្រឌិតតម្លៃឡើយ។",
+          "ប្រមូលសារពី Facebook, TikTok, Instagram និង Telegram ចូលក្នុងប្រអប់សារហាងតែមួយយ៉ាងស្រួល។",
       },
       {
         id: "editorial-packing",
         image: "/images/landing/editorial-packing.png",
         alt: "ដៃម្ចាស់ហាងកំពុងវេចខ្ចប់សម្លៀកបំពាក់ក្នុងប្រអប់ពណ៌ខ្មៅស្អាតបាត",
-        label: "០២ · គ្រប់គ្រងការវេចខ្ចប់ដោយផ្ទាល់",
+        label: "០២ · បញ្ចូលបញ្ជីទំនិញម្តងគត់",
         caption:
-          "ក្រុមការងាររបស់អ្នកវេចខ្ចប់ និងប្រគល់កញ្ចប់ទំនិញដោយរលូន ជាមួយកំណត់ត្រា COD ដែលម្ចាស់ហាងបញ្ជាក់ផ្ទាល់។",
+          "រូបភាព តម្លៃ និងទំហំស្តុកពិតរបស់បងជាមូលដ្ឋានសម្រាប់រាល់ការឆ្លើយតប — មិនច្រឡំឡើយ។",
       },
       {
         id: "editorial-counter",
         image: "/images/landing/editorial-counter.png",
         alt: "តុគិតលុយហាងទំនើបមានពន្លឺថ្ងៃ ជាមួយទូរស័ព្ទ និងកាបូបក្រណាត់",
-        label: "០៣ · ប្តូរមកឆ្លើយផ្ទាល់ភ្លាមៗ",
+        label: "០៣ · ព្រឹកឡើងរៀបចំវេចខ្ចប់តែម្តង",
         caption:
-          "ចូលឆ្លើយសារភ្ញៀវដោយផ្ទាល់បានភ្លាមដោយចុចតែម្តង ដោយមិនបាត់សារណាមួយឡើយ។",
+          "បញ្ជីអីវ៉ាន់ Bakong KHQR និង COD រៀបរយស្រាប់ រង់ចាំបងពិនិត្យ និងរៀបចំដឹកជូនពេលព្រឹក។",
       },
     ],
   },
@@ -388,7 +386,9 @@ export function KineticGalleryWall({ lang }: { lang: LandingLang }) {
               </span>
               <span
                 className={`text-[13.5px] sm:text-[14.5px] text-[#6E6E73] sm:text-right max-w-xl ${
-                  isKh ? "font-khmer leading-relaxed" : "leading-[1.55]"
+                  isKh
+                    ? "font-khmer leading-relaxed tracking-normal"
+                    : "leading-[1.55]"
                 }`}
               >
                 {leadPlate.caption}
@@ -449,7 +449,9 @@ export function KineticGalleryWall({ lang }: { lang: LandingLang }) {
                 </span>
                 <span
                   className={`text-[13.5px] sm:text-[14.5px] text-[#6E6E73] md:text-right max-w-md ${
-                    isKh ? "font-khmer leading-relaxed" : "leading-[1.55]"
+                    isKh
+                      ? "font-khmer leading-relaxed tracking-normal"
+                      : "leading-[1.55]"
                   }`}
                 >
                   {packingPlate.caption}
@@ -508,7 +510,9 @@ export function KineticGalleryWall({ lang }: { lang: LandingLang }) {
                 </span>
                 <span
                   className={`text-[13.5px] sm:text-[14.5px] text-[#6E6E73] xl:text-right max-w-sm ${
-                    isKh ? "font-khmer leading-relaxed" : "leading-[1.55]"
+                    isKh
+                      ? "font-khmer leading-relaxed tracking-normal"
+                      : "leading-[1.55]"
                   }`}
                 >
                   {counterPlate.caption}

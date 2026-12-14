@@ -8,11 +8,11 @@ import { TokoLogo } from "./TokoLogo";
 import { LANDING_SECTIONS_COPY } from "./landing-content";
 
 export function LandingSections({ lang }: { lang: LandingLang }) {
-  const [openFaqId, setOpenFaqId] = useState<string | null>("khmer-chat");
+  const [openFaqId, setOpenFaqId] = useState<string | null>("business-types");
 
   const copy = LANDING_SECTIONS_COPY[lang];
   const isKh = lang === "kh";
-  const khClass = isKh ? "font-khmer leading-relaxed" : "";
+  const khClass = isKh ? "font-khmer leading-relaxed tracking-normal" : "";
 
   return (
     <>
@@ -47,7 +47,7 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
                 <h2
                   className={`text-[#0D0D10] ${
                     isKh
-                      ? "font-khmer text-[2.1rem] sm:text-[2.85rem] lg:text-[3.35rem] font-semibold leading-[1.34] tracking-normal"
+                      ? "font-khmer text-[2.1rem] sm:text-[2.85rem] lg:text-[3.35rem] font-semibold leading-[1.36] tracking-normal"
                       : "font-display text-[2.6rem] sm:text-[3.6rem] lg:text-[4.4rem] font-bold leading-[0.94] tracking-[-0.032em]"
                   }`}
                 >
@@ -62,7 +62,9 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
 
                 <p
                   className={`mt-6 max-w-md text-[15px] sm:text-base text-[#5C606B] ${
-                    isKh ? "font-khmer leading-relaxed" : "leading-[1.65]"
+                    isKh
+                      ? "font-khmer leading-relaxed tracking-normal"
+                      : "leading-[1.65]"
                   }`}
                 >
                   {copy.faqs.subtitle}
@@ -118,7 +120,11 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
                             {rowNumber}
                           </span>
                           <span
-                            className={`text-[17px] sm:text-[19px] font-medium tracking-[-0.018em] text-[#0D0D10] group-hover:text-black ${khClass}`}
+                            className={`text-[17px] sm:text-[19px] font-medium text-[#0D0D10] group-hover:text-black ${
+                              isKh
+                                ? "font-khmer leading-relaxed tracking-normal"
+                                : "tracking-[-0.018em]"
+                            }`}
                           >
                             {item.question}
                           </span>
@@ -148,7 +154,7 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
                           <p
                             className={`pb-7 pl-8 sm:pl-9 pr-2 sm:pr-10 text-[15px] sm:text-base text-[#5C606B] ${
                               isKh
-                                ? "font-khmer leading-relaxed"
+                                ? "font-khmer leading-relaxed tracking-normal"
                                 : "leading-[1.7]"
                             }`}
                           >
@@ -167,7 +173,10 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
 
       {/* Monumental Pure-Black #000000 Curtain Finale & Minimal Monochrome Footer */}
       <div className="bg-white pt-4 sm:pt-8">
-        <div className="relative rounded-t-[36px] sm:rounded-t-[52px] lg:rounded-t-[64px] bg-black text-white overflow-hidden shadow-[0_-28px_80px_-28px_rgba(0,0,0,0.36)]">
+        <div
+          data-dark-band="true"
+          className="relative rounded-t-[36px] sm:rounded-t-[52px] lg:rounded-t-[64px] bg-black text-white overflow-hidden shadow-[0_-28px_80px_-28px_rgba(0,0,0,0.36)]"
+        >
           {/* Full-Bleed Monochrome Infinite Capability Ticker */}
           <div className="toko-marquee-group relative border-b border-white/[0.10] py-5 sm:py-6 overflow-hidden select-none">
             <div
@@ -193,7 +202,11 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
                         className="inline-flex items-center gap-7 pr-7"
                       >
                         <span
-                          className={`text-xs sm:text-[13px] font-medium tracking-[0.015em] text-[#A1A1AA] whitespace-nowrap ${khClass}`}
+                          className={`text-xs sm:text-[13px] font-medium text-[#A1A1AA] whitespace-nowrap ${
+                            isKh
+                              ? "font-khmer leading-relaxed tracking-normal"
+                              : "tracking-[0.015em]"
+                          }`}
                         >
                           {label}
                         </span>
@@ -210,7 +223,7 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
           </div>
 
           {/* Monumental Closing Display CTA */}
-          <section className="relative mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16 py-24 sm:py-32 lg:py-40 text-center">
+          <section className="relative mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16 pt-28 pb-20 sm:pt-32 sm:pb-24 lg:pt-36 lg:pb-28 text-center">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
@@ -224,7 +237,7 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
               <h2
                 className={`text-white ${
                   isKh
-                    ? "font-khmer text-[2.2rem] sm:text-[3.25rem] lg:text-[4rem] font-semibold leading-[1.34] tracking-normal"
+                    ? "font-khmer text-[2.2rem] sm:text-[3.25rem] lg:text-[4rem] font-semibold leading-[1.36] tracking-normal"
                     : "font-display text-[2.8rem] sm:text-[4.4rem] lg:text-[5.5rem] font-bold leading-[0.92] tracking-[-0.035em]"
                 }`}
               >
@@ -240,7 +253,9 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
 
               <p
                 className={`mx-auto mt-7 max-w-xl text-base sm:text-[1.0625rem] text-[#A1A1AA] ${
-                  isKh ? "font-khmer leading-relaxed" : "leading-[1.65]"
+                  isKh
+                    ? "font-khmer leading-relaxed tracking-normal"
+                    : "leading-[1.65]"
                 }`}
               >
                 {copy.finale.subtitle}

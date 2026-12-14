@@ -45,6 +45,8 @@ export interface WebGLPhoneStageProps {
   cursorRef?: MutableRefObject<CursorFieldState>;
   /** Discrete active chapter (0..3) — only changes on chapter boundary */
   activeChapter: PhoneChapterIndex;
+  /** Synced rolling social channel index (0..3) matching Hero headline */
+  activeChannelIndex?: number;
   /** Language for the interactive screen mounted on the 3D iPhone display */
   lang: LandingLang;
   /** Compact mobile viewport mode */

@@ -20,21 +20,21 @@ const serverLocalLogout = () => false;
 const SAFEGUARDS = [
   {
     number: "01",
-    title: "Spoken Khmer from your saved catalog",
+    title: "Natural Khmer across all 4 apps",
     detail:
-      "Every reply reads directly from your real inventory, sizes, and store rules.",
+      "Answers “tlai ponman?” on Facebook, TikTok, Instagram & Telegram using your real prices and stock.",
   },
   {
     number: "02",
-    title: "Owner-confirmed Bakong KHQR",
+    title: "Clean Bakong KHQR — you confirm bank receipt",
     detail:
-      "EMVCo slips prepare exact totals; transfer screenshots never auto-mark paid.",
+      "Prepares exact order totals while you check real money in your bank app before packing.",
   },
   {
     number: "03",
-    title: "One-tap Human Takeover",
+    title: "1-tap pause to reply yourself",
     detail:
-      "Pause AI on any thread immediately so staff reply directly with zero AI tokens spent.",
+      "Jump into any buyer chat anytime for VIP customers, delivery details, or COD.",
   },
 ] as const;
 
@@ -97,17 +97,17 @@ export default function LoginPage() {
                   aria-hidden="true"
                   className="h-1.5 w-1.5 rounded-full bg-[#5EEAD4]"
                 />
-                Early Access Preview
+                Early Access
               </p>
 
               <h2 className="mt-6 font-display text-[2.25rem] xl:text-[2.55rem] font-medium tracking-[-0.04em] leading-[1.02] text-[#F5F5F7]">
-                Your shop inbox, under your{" "}
+                All your shop chats, under your{" "}
                 <span className="text-[#5EEAD4]">(control)</span>.
               </h2>
 
               <p className="mt-4 text-sm leading-[1.6] text-[#A1A1AA]">
-                Manage products, Khmer reply rules, staff handoffs, and order
-                records from one calm merchant cockpit.
+                Manage products, Khmer replies, staff handoffs, and orders for
+                Facebook, TikTok, Instagram &amp; Telegram from one calm inbox.
               </p>
 
               <ol className="mt-8 border-t border-white/[0.10]">
@@ -135,8 +135,9 @@ export default function LoginPage() {
             </div>
 
             <p className="mt-6 text-[11px] leading-[1.5] text-[#86868B]">
-              Live TikTok message delivery, bank webhooks, and courier bookings
-              stay paused until provider verification finishes.
+              Early Access — live channel messaging across Facebook, TikTok,
+              Instagram &amp; Telegram, automatic bank updates, and courier
+              bookings open step-by-step for approved shops.
             </p>
           </aside>
 
@@ -149,14 +150,14 @@ export default function LoginPage() {
                     aria-hidden="true"
                     className="h-1.5 w-1.5 rounded-full bg-[#00897B]"
                   />
-                  Merchant Cockpit
+                  Shop Workspace
                 </p>
                 <h1 className="font-display text-[1.95rem] sm:text-[2.25rem] font-medium tracking-[-0.04em] leading-[1.04] text-[#1D1D1F]">
                   Sign in to your shop
                 </h1>
                 <p className="text-sm leading-[1.6] text-[#6E6E73]">
-                  Sign in to manage your shop, catalog and conversations. Live
-                  integrations remain disabled.
+                  Open your shop inbox, products, and orders. Live social
+                  messaging and bank updates stay paused during Early Access.
                 </p>
               </div>
 
@@ -243,7 +244,7 @@ export default function LoginPage() {
                   className="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#1D1D1F] px-6 text-sm font-medium text-white shadow-xs transition-all duration-200 toko-ease hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-45"
                 >
                   <span>
-                    {isLoading ? "Authenticating..." : "Sign In to Cockpit"}
+                    {isLoading ? "Signing in..." : "Sign in to your shop"}
                   </span>
                   <ArrowRight size={15} aria-hidden="true" />
                 </button>
@@ -251,7 +252,7 @@ export default function LoginPage() {
             </div>
 
             <div className="mt-8 space-y-4">
-              {/* Honest Early Access Preview Footnote */}
+              {/* Honest Early Access Footnote */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.08] pt-4 text-xs text-[#6E6E73]">
                 <span className="inline-flex items-center gap-1.5">
                   <Shield
@@ -259,13 +260,13 @@ export default function LoginPage() {
                     aria-hidden="true"
                     className="text-[#00897B]"
                   />
-                  Bank verification disabled
+                  You always confirm bank payments yourself
                 </span>
-                <span className="text-[#86868B]">Early Access Preview</span>
+                <span className="text-[#86868B]">Early Access</span>
               </div>
 
               <p className="text-center text-xs sm:text-[13px] text-[#6E6E73]">
-                New TikTok retailer in Cambodia?{" "}
+                New shop in Cambodia?{" "}
                 <Link
                   href="/register"
                   className="toko-link-line ml-1 font-medium text-[#1D1D1F] hover:text-black"

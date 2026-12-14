@@ -43,8 +43,8 @@ const CHAPTER_TARGETS: readonly [number, number, number, number] = [
 ];
 
 const HERO_ROLLING_WORDS: Record<LandingLang, readonly string[]> = {
-  en: ["orders", "KHQR", "sales"],
-  kh: ["ការបញ្ជាទិញ", "KHQR", "ការលក់"],
+  en: ["Facebook", "TikTok", "Instagram", "Telegram"],
+  kh: ["Facebook", "TikTok", "Instagram", "Telegram"],
 };
 
 function clamp(value: number, min: number, max: number): number {
@@ -292,12 +292,12 @@ export function PhoneStoryStage({
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  // Premotio-style inline rolling parenthetical word cadence
+  // Premotio-style inline rolling parenthetical channel cadence
   useEffect(() => {
     if (reducedMotion) return;
     const id = window.setInterval(() => {
-      setRollingWordIdx((prev) => (prev + 1) % 3);
-    }, 3200);
+      setRollingWordIdx((prev) => (prev + 1) % 4);
+    }, 2600);
     return () => window.clearInterval(id);
   }, [reducedMotion]);
 
@@ -642,9 +642,9 @@ export function PhoneStoryStage({
           <div
             ref={watermarkRef}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-[10vh] z-10 flex justify-center overflow-hidden select-none"
+            className="pointer-events-none absolute inset-x-0 bottom-[14vh] z-10 flex justify-center overflow-hidden select-none"
           >
-            <span className="font-display text-[17.5vw] font-bold leading-[0.82] tracking-[-0.045em] text-[#0D0D10]/[0.05] whitespace-nowrap">
+            <span className="font-display text-[17.5vw] font-bold leading-[0.82] tracking-[-0.045em] text-[#0D0D10]/[0.04] whitespace-nowrap">
               TokoAI
             </span>
           </div>
@@ -656,6 +656,7 @@ export function PhoneStoryStage({
                 poseRef={desktopPoseRef}
                 cursorRef={cursorRef}
                 activeChapter={desktopChapter}
+                activeChannelIndex={rollingWordIdx}
                 lang={lang}
                 isVisible={stageVisible}
                 onLoadProgress={onModelProgress}
@@ -810,7 +811,7 @@ export function PhoneStoryStage({
                       >
                         <ArrowDown size={14} aria-hidden="true" />
                         <span>
-                          {lang === "kh" ? "មើលបញ្ជីទំនិញ" : "Explore catalog"}
+                          {lang === "kh" ? "មើលជីវិតលក់ដូរ" : "See your day"}
                         </span>
                       </a>
                     </div>
@@ -1006,6 +1007,7 @@ export function PhoneStoryStage({
               <Phone3DWebGL
                 poseRef={mobilePoseRef}
                 activeChapter={mobileScreenChapter}
+                activeChannelIndex={rollingWordIdx}
                 lang={lang}
                 compact
                 isVisible={stageVisible}

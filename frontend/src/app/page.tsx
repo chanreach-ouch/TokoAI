@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { TokoLogo } from "@/components/landing/TokoLogo";
@@ -14,18 +14,18 @@ import type { LandingLang } from "@/components/landing/types";
 const NAV_COPY = {
   en: {
     skip: "Skip to main content",
-    walkthrough: "3D tour",
-    howItWorks: "Story",
-    liveTrace: "Live sandbox",
+    walkthrough: "How it works",
+    howItWorks: "Your day",
+    liveTrace: "Try it live",
     faqs: "FAQs",
     signIn: "Sign in",
     cta: "Open TokoAI",
   },
   kh: {
     skip: "រំលងទៅមាតិកាសំខាន់",
-    walkthrough: "ដំណើរការ 3D",
-    howItWorks: "សាច់រឿង",
-    liveTrace: "សាកល្បងឆាត",
+    walkthrough: "របៀបដំណើរការ",
+    howItWorks: "ជីវិតលក់ដូរ",
+    liveTrace: "សាកល្បងផ្ទាល់",
     faqs: "សំណួរញឹកញាប់",
     signIn: "ចូលគណនី",
     cta: "បើក TokoAI",
@@ -34,12 +34,38 @@ const NAV_COPY = {
 
 export default function LandingPage() {
   const [lang, setLang] = useState<LandingLang>("en");
-  const [navDark, setNavDark] = useState(false);
+  const [stageDark, setStageDark] = useState(false);
+  const [bandDark, setBandDark] = useState(false);
   const [modelProgress, setModelProgress] = useState(0);
 
   const handleDarkThemeChange = useCallback((isDark: boolean) => {
-    setNavDark(isDark);
+    setStageDark(isDark);
   }, []);
+
+  useEffect(() => {
+    const checkDarkBands = () => {
+      const probeY = 44;
+      const bands = document.querySelectorAll<HTMLElement>("[data-dark-band='true']");
+      let insideDark = false;
+      bands.forEach((band) => {
+        const rect = band.getBoundingClientRect();
+        if (rect.top <= probeY && rect.bottom >= probeY) {
+          insideDark = true;
+        }
+      });
+      setBandDark((prev) => (prev === insideDark ? prev : insideDark));
+    };
+
+    checkDarkBands();
+    window.addEventListener("scroll", checkDarkBands, { passive: true });
+    window.addEventListener("resize", checkDarkBands, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", checkDarkBands);
+      window.removeEventListener("resize", checkDarkBands);
+    };
+  }, []);
+
+  const navDark = stageDark || bandDark;
 
   const handleModelProgress = useCallback((pct: number) => {
     setModelProgress((prev) => (pct > prev ? pct : prev));

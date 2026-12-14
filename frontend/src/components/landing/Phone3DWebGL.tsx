@@ -158,6 +158,7 @@ export function Phone3DWebGL({
   poseRef,
   cursorRef,
   activeChapter,
+  activeChannelIndex = 0,
   lang,
   compact = false,
   isVisible = true,
@@ -1038,6 +1039,7 @@ export function Phone3DWebGL({
               <PhoneAppScreens
                 lang={lang}
                 activeChapter={activeChapter}
+                activeChannelIndex={activeChannelIndex}
                 obsidianMix={isDarkChrome ? 1 : 0}
               />
             </div>
@@ -1074,6 +1076,7 @@ export function Phone3DWebGL({
               <PhoneAppScreens
                 lang={lang}
                 activeChapter={activeChapter}
+                activeChannelIndex={activeChannelIndex}
                 obsidianMix={isDarkChrome ? 1 : 0}
               />
             </Phone3DChassis>

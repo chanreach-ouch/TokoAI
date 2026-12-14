@@ -98,16 +98,52 @@ const SAMPLE_CATALOG: readonly SampleProduct[] = [
   },
 ] as const;
 
+type SocialChannelId = "messenger" | "tiktok" | "instagram" | "telegram";
+
+interface SocialChannelMeta {
+  id: SocialChannelId;
+  label: string;
+  buyerHandle: string;
+  dotColor: string;
+}
+
+const SOCIAL_CHANNELS: readonly SocialChannelMeta[] = [
+  {
+    id: "messenger",
+    label: "Messenger",
+    buyerHandle: "Sokha Phan",
+    dotColor: "#0084FF",
+  },
+  {
+    id: "tiktok",
+    label: "TikTok",
+    buyerHandle: "@dara_khm",
+    dotColor: "#5EEAD4",
+  },
+  {
+    id: "instagram",
+    label: "Instagram",
+    buyerHandle: "@nita.pp",
+    dotColor: "#F472B6",
+  },
+  {
+    id: "telegram",
+    label: "Telegram",
+    buyerHandle: "@vanna_kh",
+    dotColor: "#38BDF8",
+  },
+] as const;
+
 const SANDBOX_COPY = {
   en: {
-    indexLabel: "06 / Live Sandbox",
-    headlineTop: "Try typing real Khmer",
-    headlineBottomPrefix: "into the",
-    headlineAccent: "(agent)",
+    indexLabel: "06 / Try It Live",
+    headlineTop: "Try chatting with TokoAI",
+    headlineBottomPrefix: "right",
+    headlineAccent: "(now)",
     subtitle:
-      "Type any Khmer, Khmeringlish, or English buyer message below — or pause AI in one tap to reply as the shop owner. Move your cursor across the crimson KHQR slip on the right.",
-    liveBadge: "AI auto-reply active",
-    pausedBadge: "AI paused · Owner mode",
+      "Pick a social app and type any Khmer, Khmeringlish, or English buyer message — or tap Pause AI to reply yourself. Move your cursor over the KHQR card to tilt it in 3D.",
+    liveBadge: "AI replying for you",
+    pausedBadge: "AI paused · You're replying",
     pauseBtn: "Pause AI",
     resumeBtn: "Resume AI",
     resetBtn: "Reset",
@@ -117,32 +153,33 @@ const SANDBOX_COPY = {
       "Can I pay COD in Phnom Penh? Denim 32",
       "Work jacket size M mean ot?",
     ],
-    buyerPlaceholder: "Type a buyer DM (e.g. “tote 2 qr” or “jacket tlai ponman?”)...",
-    ownerPlaceholder: "AI paused — type a direct owner reply to @dara_khm...",
+    buyerPlaceholder:
+      "Type a buyer message (e.g. “tote 2 qr” or “jacket tlai ponman?”)...",
+    ownerPlaceholder: "AI paused — type your own reply to the buyer...",
     ownerModeNotice:
-      "Human takeover active · 0 AI tokens spent. Your next message sends directly as the shop owner.",
+      "You're in control · AI is paused on this chat. Your next message goes straight from you.",
     ownerTag: "You (Owner)",
     aiTag: "TokoAI · Spoken Khmer",
-    buyerTag: "@dara_khm · Buyer",
+    buyerTag: "Buyer",
     passHint: "Move cursor over card to tilt in 3D",
-    khqrPending: "Awaiting owner check",
-    khqrVerified: "Owner receipt previewed",
-    khqrToggleBtn: "Preview owner check",
-    khqrResetBtn: "Reset to pending",
-    codBadge: "Manual handover · COD pending",
-    codSub: "Owner attests USD cash on delivery — never auto-settled.",
+    khqrPending: "Waiting for your check",
+    khqrVerified: "Payment checked (preview)",
+    khqrToggleBtn: "Try checking payment",
+    khqrResetBtn: "Reset preview",
+    codBadge: "Cash on delivery · Ready to pack",
+    codSub: "You confirm cash received once the rider delivers.",
     honestyFoot:
-      "Client-side sample catalog sandbox — live TikTok delivery, bank webhooks, and carrier booking remain paused in Early Access.",
+      "Sample shop preview · Real social app links and payment checks stay in your control during Early Access.",
   },
   kh: {
     indexLabel: "០៦ / សាកល្បងផ្ទាល់",
-    headlineTop: "សាកវាយសារខ្មែរពិត",
-    headlineBottomPrefix: "ជាមួយ",
-    headlineAccent: "(ជំនួយការ AI)",
+    headlineTop: "សាកឆាតលេងជាមួយ TokoAI",
+    headlineBottomPrefix: "ភ្លាមៗ",
+    headlineAccent: "(ឥឡូវនេះ)",
     subtitle:
-      "វាយសារភាសាខ្មែរ ខ្មែរឡាតាំង ឬអង់គ្លេសខាងក្រោម ឬចុចផ្អាក AI ដើម្បីឆ្លើយផ្ទាល់ជាម្ចាស់ហាង។ រំកិលកណ្តុរលើសន្លឹក KHQR ខាងស្តាំដើម្បីមើលពន្លឺ 3D។",
-    liveBadge: "AI កំពុងឆ្លើយស្វ័យប្រវត្តិ",
-    pausedBadge: "បានផ្អាក AI · ម្ចាស់ហាង",
+      "ជ្រើសរើសកម្មវិធីសង្គម រួចវាយសារខ្មែរ ខ្មែរឡាតាំង ឬអង់គ្លេសខាងក្រោម ឬចុចផ្អាក AI ដើម្បីឆ្លើយផ្ទាល់។ រំកិលកណ្តុរលើសន្លឹក KHQR ខាងស្តាំដើម្បីមើលពន្លឺ 3D។",
+    liveBadge: "AI កំពុងជួយឆ្លើយ",
+    pausedBadge: "បានផ្អាក AI · បងកំពុងឆ្លើយ",
     pauseBtn: "ផ្អាក AI",
     resumeBtn: "បើក AI វិញ",
     resetBtn: "ចាប់ផ្តើមឡើងវិញ",
@@ -152,22 +189,23 @@ const SANDBOX_COPY = {
       "Can I pay COD in Phnom Penh? Denim 32",
       "Work jacket size M mean ot?",
     ],
-    buyerPlaceholder: "វាយសារភ្ញៀវ (ឧ. «យកកាបូប ២ ផ្ញើ QR» ឬ «jacket tlai ponman?»)...",
-    ownerPlaceholder: "បានផ្អាក AI — វាយសារឆ្លើយផ្ទាល់ជាម្ចាស់ហាង...",
+    buyerPlaceholder:
+      "វាយសារភ្ញៀវ (ឧ. «យកកាបូប ២ ផ្ញើ QR» ឬ «jacket tlai ponman?»)...",
+    ownerPlaceholder: "បានផ្អាក AI — វាយសារឆ្លើយផ្ទាល់ទៅកាន់ភ្ញៀវ...",
     ownerModeNotice:
-      "បានបើកការចូលឆ្លើយផ្ទាល់ · មិនប្រើកូតា AI ឡើយ។ សារបន្ទាប់នឹងផ្ញើចេញជាម្ចាស់ហាងផ្ទាល់។",
-    ownerTag: "អ្នក (ម្ចាស់ហាង)",
+      "បងជាអ្នកគ្រប់គ្រង · បានផ្អាក AI លើឆាតនេះហើយ។ សារបន្ទាប់នឹងផ្ញើចេញពីបងផ្ទាល់។",
+    ownerTag: "បង (ម្ចាស់ហាង)",
     aiTag: "TokoAI · ភាសាខ្មែរធម្មជាតិ",
-    buyerTag: "@dara_khm · ភ្ញៀវ",
+    buyerTag: "ភ្ញៀវ",
     passHint: "រំកិលកណ្តុរលើសន្លឹកដើម្បីបង្វិល 3D",
-    khqrPending: "រង់ចាំម្ចាស់ហាងពិនិត្យ",
-    khqrVerified: "បានសាកល្បងការពិនិត្យ",
-    khqrToggleBtn: "សាកចុចបញ្ជាក់ការពិនិត្យ",
+    khqrPending: "រង់ចាំបងពិនិត្យ",
+    khqrVerified: "បានសាកពិនិត្យប្រាក់",
+    khqrToggleBtn: "សាកចុចពិនិត្យការទូទាត់",
     khqrResetBtn: "ត្រឡប់ទៅរង់ចាំ",
-    codBadge: "ប្រគល់ដោយដៃ · COD រង់ចាំទទួល",
-    codSub: "ម្ចាស់ហាងបញ្ជាក់ការទទួលប្រាក់ដោយដៃក្រោយប្រគល់អីវ៉ាន់។",
+    codBadge: "ទូទាត់ពេលទទួល (COD) · រួចរាល់វេចខ្ចប់",
+    codSub: "បងបញ្ជាក់ការទទួលប្រាក់ដោយផ្ទាល់ក្រោយដឹកជញ្ជូនដល់ដៃភ្ញៀវ។",
     honestyFoot:
-      "ការសាកល្បងជាមួយបញ្ជីទំនិញគំរូ — ការផ្ញើសារពិត ធនាគារ និងការកក់ដឹកជញ្ជូនមិនទាន់បើកទេ។",
+      "ការសាកល្បងគំរូហាង · ការភ្ជាប់កម្មវិធីសង្គមពិត និងការពិនិត្យប្រាក់ស្ថិតក្រោមការគ្រប់គ្រងរបស់បងជានិច្ច។",
   },
 } as const;
 
@@ -306,7 +344,7 @@ const INITIAL_MESSAGES: readonly SandboxMessage[] = [
     id: "init-2",
     sender: "ai",
     text: "ចាសបង! កាបូប Heavy Canvas Tote (One Size · Natural Ecru) នៅមានស្តុក ៩ តម្លៃ $14.00 ណាបង។ បងចង់យកប៉ុន្មាន ដើម្បីខ្ញុំរៀបចំសន្លឹក KHQR ជូន?",
-    meta: "SKU-TOTE-ECR · $14.00 · 9 in stock",
+    meta: "Heavy Canvas Tote · $14.00 · 9 in stock",
   },
 ];
 
@@ -316,9 +354,12 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
   const khClass = isKh ? "font-khmer leading-relaxed" : "";
   const reducedMotion = usePrefersReducedMotion();
 
+  const [channelId, setChannelId] = useState<SocialChannelId>("messenger");
   const [messages, setMessages] = useState<readonly SandboxMessage[]>(
     INITIAL_MESSAGES,
   );
+  const activeChannel =
+    SOCIAL_CHANNELS.find((ch) => ch.id === channelId) ?? SOCIAL_CHANNELS[0];
   const [inputVal, setInputVal] = useState("");
   const [aiPaused, setAiPaused] = useState(false);
   const [pass, setPass] = useState<ActivePassState>({
@@ -402,7 +443,7 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
         id: `ai-${ts}`,
         sender: "ai",
         text: result.reply,
-        meta: `${result.product.sku} · $${(result.product.price * result.qty).toFixed(2)} · ${result.product.stock} in stock`,
+        meta: `${result.product.name} · $${(result.product.price * result.qty).toFixed(2)} · ${result.product.stock} in stock`,
       },
     ]);
     setInputVal("");
@@ -444,6 +485,7 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
   return (
     <section
       id="live-trace"
+      data-dark-band="true"
       aria-label={copy.indexLabel}
       className="scroll-mt-28 relative overflow-hidden bg-[#0A0A0C] py-28 sm:py-36 text-[#F5F5F7]"
     >
@@ -542,8 +584,44 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
               </div>
             </div>
 
+            {/* 4-Channel Switcher Strip (Facebook Messenger · TikTok · Instagram · Telegram) */}
+            <div
+              role="tablist"
+              aria-label="Choose social channel"
+              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-white/[0.06] bg-[#121419] px-5 sm:px-6 py-2.5"
+            >
+              {SOCIAL_CHANNELS.map((channel) => {
+                const isActive = channel.id === channelId;
+                return (
+                  <button
+                    key={channel.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setChannelId(channel.id)}
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                      isActive
+                        ? "bg-white text-[#0A0A0C]"
+                        : "border border-white/10 bg-white/[0.03] text-[#A1A5B0] hover:border-white/20 hover:text-white"
+                    }`}
+                  >
+                    <span
+                      className="h-1.5 w-1.5 rounded-full"
+                      style={{
+                        backgroundColor: isActive
+                          ? "#00897B"
+                          : channel.dotColor,
+                      }}
+                      aria-hidden="true"
+                    />
+                    <span>{channel.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
             {/* Quick Clickable Phnom Penh Prompts */}
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-white/[0.06] px-5 sm:px-6 py-3">
+            <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] px-5 sm:px-6 py-3">
               {copy.quickPrompts.map((prompt) => (
                 <button
                   key={prompt}
@@ -552,7 +630,7 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
                     if (aiPaused) setAiPaused(false);
                     sendMessage(prompt);
                   }}
-                  className="shrink-0 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-[#D5D8E2] transition-colors hover:border-white/25 hover:bg-white/[0.10] hover:text-white"
+                  className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#D5D8E2] transition-colors hover:border-white/25 hover:bg-white/[0.10] hover:text-white"
                 >
                   {prompt}
                 </button>
@@ -571,8 +649,13 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
                       key={msg.id}
                       className="toko-msg-enter flex flex-col items-start"
                     >
-                      <span className="mb-1.5 text-[11px] font-medium text-[#8E93A0]">
-                        {copy.buyerTag}
+                      <span className="mb-1.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#8E93A0]">
+                        <span
+                          className="h-1.5 w-1.5 rounded-full"
+                          style={{ backgroundColor: activeChannel.dotColor }}
+                          aria-hidden="true"
+                        />
+                        {activeChannel.buyerHandle} · {activeChannel.label}
                       </span>
                       <div className="max-w-[85%] rounded-[20px] rounded-tl-md bg-white/[0.10] px-4 py-3 text-sm sm:text-[15px] leading-[1.55] text-white">
                         {msg.text}
