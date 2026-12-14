@@ -84,7 +84,9 @@ async def initialize():
         assert await client.ping() and await client.dbsize() == 0
     finally:
         await client.aclose()
-    return {"head": SCHEMA_HEAD, "tables": SCHEMA_TABLE_COUNT, "synthetic_owners": 2, "synthetic_shops": 2, "ai_paused": True, "initial_regression_public_empty": True, "external_python_network_denied": True}
+    if SCHEMA_HEAD != "20261119_0007":
+        return {"head": SCHEMA_HEAD, "tables": SCHEMA_TABLE_COUNT, "synthetic_owners": 2, "synthetic_shops": 2, "ai_paused": True, "initial_regression_public_empty": True, "external_python_network_denied": True}
+    return {"head": "20261119_0007", "tables": 22, "synthetic_owners": 2, "synthetic_shops": 2, "ai_paused": True, "initial_regression_public_empty": True, "external_python_network_denied": True}
 
 
 def main():

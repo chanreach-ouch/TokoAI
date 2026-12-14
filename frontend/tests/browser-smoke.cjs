@@ -155,6 +155,7 @@ if (!appURL || !binary) {
       }
       else if(pathname==='/api/v1/products/extract-vision')body={name:'Visible tee draft',price:null,min_negotiation_price:null,description:'Unverified visible draft'};
       else if(pathname==='/api/v1/products')body=merchantMode==='commerce'?[{id:'fixture-product',name:'Fixture product',price:10,stock:1,variants:[],image_url:'/api/v1/products/images/'+asset}]:[];
+      else if(pathname==='/api/v1/auth/staff')body=[];
       else if(pathname==='/api/v1/seller/faqs')body=[];
       else if(pathname.startsWith('/api/v1/products/images/')) {
         type='image/png';status=imageAvailable?200:404;
@@ -226,7 +227,7 @@ if (!appURL || !binary) {
     merchantMode='empty';await viewport(1440,1000);
     assert.equal(await evaluate(`localStorage.getItem('tokoai_token')`),null);
     assert.ok(!await evaluate(`document.cookie.includes('tokoai_session')`));
-    for(const [route,expected] of [['/dashboard','No products recorded'],['/dashboard/analytics','No owner-attested receipts in the last 30 days'],['/dashboard/customers','No customers recorded yet'],['/dashboard/payments','No owner-attested receipts recorded'],['/dashboard/integrations','connection unverified'],['/dashboard/settings','Self-service billing unavailable'],['/dashboard/consultant','No product data yet']]){
+    for(const [route,expected] of [['/dashboard','No products recorded'],['/dashboard/analytics','No owner-attested receipts in the last 30 days'],['/dashboard/customers','No customers recorded yet'],['/dashboard/payments','No owner-attested receipts recorded'],['/dashboard/integrations','connection unverified'],['/dashboard/settings','Manage plan & billing'],['/dashboard/consultant','No product data yet']]){
       await navigate(route); await wait(`document.body.textContent.includes(${JSON.stringify(expected)})`);
       const text=await evaluate('document.body.textContent');
       for(const fake of ['54,143','Sokha Ry','TX-9201','84%','Bakong Verified','8,200 / 10,000']) assert.ok(!text.includes(fake),route+' contains '+fake);
