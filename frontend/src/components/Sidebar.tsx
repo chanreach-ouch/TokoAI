@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { LayoutDashboard, MessageSquare, BookOpen, BarChart3, ShoppingBag, Link2, Settings, Users, LogOut, Shield, Sparkles, QrCode, Bot, CircleHelp, type LucideIcon } from "lucide-react";
+import { LayoutDashboard, MessageSquare, BookOpen, BarChart3, ShoppingBag, Link2, Settings, Users, LogOut, Shield, Sparkles, QrCode, Bot, CircleHelp, CreditCard, type LucideIcon } from "lucide-react";
 type Item = { name: string; href: string; icon: LucideIcon; owner?: boolean; admin?: boolean };
 const groups: { title: string; items: Item[] }[] = [
   { title: "Commerce", items: [
@@ -21,6 +21,7 @@ const groups: { title: string; items: Item[] }[] = [
   { title: "Workspace", items: [
     { name: "Analytics", href: "/dashboard/analytics", icon: BarChart3, owner: true },
     { name: "Business assistant", href: "/dashboard/consultant", icon: Bot, owner: true },
+    { name: "Billing & plan", href: "/dashboard/billing", icon: CreditCard, owner: true },
     { name: "Merchant Help", href: "/dashboard/help", icon: CircleHelp },
     { name: "Platform Admin", href: "/dashboard/admin", icon: Shield, admin: true },
   ] },

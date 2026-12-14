@@ -16,7 +16,7 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
 
   return (
     <>
-      {/* Section 07: Seamless Obsidian -> Pure-White Rising Editorial FAQs */}
+      {/* Section 04: Seamless Obsidian -> Pure-White Rising Editorial FAQs */}
       <section
         id="faqs"
         aria-label={copy.faqs.indexLabel}
@@ -211,7 +211,7 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
                           {label}
                         </span>
                         <span
-                          className="h-1 w-1 rounded-full bg-[#5EEAD4]"
+                          className="h-1 w-1 rounded-full bg-white/25"
                           aria-hidden="true"
                         />
                       </span>
@@ -223,13 +223,13 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
           </div>
 
           {/* Monumental Closing Display CTA */}
-          <section className="relative mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16 pt-28 pb-20 sm:pt-32 sm:pb-24 lg:pt-36 lg:pb-28 text-center">
+          <section className="relative mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16 pt-32 pb-20 sm:pt-36 sm:pb-24 lg:pt-40 lg:pb-28 text-center">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  "radial-gradient(56% 58% at 50% 0%, rgba(255,255,255,0.06) 0%, rgba(0,0,0,0) 72%)",
+                  "radial-gradient(52% 48% at 50% 0%, rgba(255,255,255,0.045) 0%, rgba(0,0,0,0) 70%)",
               }}
             />
 
@@ -264,7 +264,7 @@ export function LandingSections({ lang }: { lang: LandingLang }) {
               <div className="mt-10 sm:mt-12 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 max-w-sm sm:max-w-none mx-auto">
                 <Link
                   href="/register"
-                  className={`group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-7 text-sm font-medium text-[#0A0A0C] shadow-[0_0_40px_-10px_rgba(255,255,255,0.45)] hover:bg-[#F5F5F7] transition-all duration-300 toko-ease hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${khClass}`}
+                  className={`group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-7 text-sm font-medium text-[#0A0A0C] hover:bg-[#F2F2F5] transition-all duration-300 toko-ease hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${khClass}`}
                 >
                   <span>{copy.finale.primaryCta}</span>
                   <ArrowRight

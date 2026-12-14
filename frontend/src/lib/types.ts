@@ -9,7 +9,7 @@ export interface Product {
 export interface FAQ { id: string; question: string; answer: string }
 export interface OrderItem { name?: string; sku?: string; qty?: number; size?: string | null; color?: string | null; inventory_version?: number }
 export interface OrderView {
-  id: number; user_id: number; status: string; order_status: string; payment_method: string;
+  id: number; shop_id?: string; user_id?: number; status: string; order_status: string; payment_method: string;
   payment_status: string; shipment_status: string; cod_status: string; total_amount_usd: number;
   customer_phone?: string | null; delivery_address?: string | null; created_at?: string;
   items: OrderItem; legacy_shipping_unverified?: boolean; tracking_number?: string | null;

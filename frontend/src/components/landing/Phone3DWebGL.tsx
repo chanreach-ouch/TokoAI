@@ -1,17 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import {
-  CSS3DObject,
-  CSS3DRenderer,
-} from "three/addons/renderers/CSS3DRenderer.js";
 import { Phone3DChassis } from "./Phone3DChassis";
 import { PhoneAppScreens } from "./PhoneAppScreens";
+import {
+  preloadProductImages,
+  renderPhoneScreen,
+  SCREEN_CANVAS_H,
+  SCREEN_CANVAS_W,
+  SCREEN_LOGICAL_H,
+  SCREEN_LOGICAL_W,
+  type BusinessPresetId,
+  type PhoneScreenRenderState,
+  type ScreenHitRect,
+} from "./phone-screen-renderer";
 import type { Phone3DPose, WebGLPhoneStageProps } from "./types";
 
 const MODEL_URL = "/models/iphone-15-pro.glb";
@@ -26,14 +32,9 @@ const SCREEN_MATERIAL_NAME = "pIJKfZsazmcpEiU";
 const HIDDEN_MESH_NAMES = new Set(["IkoiNqATMVoZFKD", "IykfmVvLplTsTEW"]);
 const HIDDEN_MATERIAL_NAMES = new Set(["hiVunnLeAHkwGEo", "PaletteMaterial004"]);
 
-// Logical screen aspect matches xXDHkMplTIDAXLN (0.071278 / 0.154030 = 0.46275)
-const DOM_SCREEN_LOGICAL_W = 280;
-const DOM_SCREEN_LOGICAL_H = 605;
-// 2x Retina backing layer prevents CSS3DRenderer text/SVG blur on HiDPI displays
-const RETINA_SCALE = 2;
-const SCREEN_CORNER_RADIUS_PX = 38;
-
 const CAMERA_FOV = 32;
+const CAMERA_NEAR = 0.1;
+const CAMERA_FAR = 100;
 const CAMERA_Z_DESKTOP = 11.5;
 const CAMERA_Z_COMPACT = 9.4;
 
@@ -166,24 +167,36 @@ export function Phone3DWebGL({
 }: WebGLPhoneStageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const webglMountRef = useRef<HTMLDivElement | null>(null);
-  const cssMountRef = useRef<HTMLDivElement | null>(null);
   const shadowRef = useRef<HTMLDivElement | null>(null);
   const shadowCoreRef = useRef<HTMLDivElement | null>(null);
   const shadowOuterRef = useRef<HTMLDivElement | null>(null);
   const shadowObsidianRef = useRef<HTMLDivElement | null>(null);
   const obsidianHaloRef = useRef<HTMLDivElement | null>(null);
-  const glareRef = useRef<HTMLDivElement | null>(null);
+
+  const [renderMode, setRenderMode] = useState<RenderMode>("loading");
+  const [fallbackPose, setFallbackPose] = useState<Phone3DPose>(
+    DEFAULT_FALLBACK_POSE,
+  );
+
+  // Interactive phone UI state (redraws 4x CanvasTexture only on user/chapter changes)
+  const [selectedPreset, setSelectedPreset] =
+    useState<BusinessPresetId>("beauty");
+  const [khqrChecked, setKhqrChecked] = useState(false);
+  const [aiPaused, setAiPaused] = useState(true);
 
   const isVisibleRef = useRef(isVisible);
   const cursorRefProp = useRef(cursorRef);
   const onLoadProgressRef = useRef(onLoadProgress);
   const wakeLoopRef = useRef<(() => void) | null>(null);
-
-  const [renderMode, setRenderMode] = useState<RenderMode>("loading");
-  const [portalHost, setPortalHost] = useState<HTMLDivElement | null>(null);
-  const [fallbackPose, setFallbackPose] = useState<Phone3DPose>(
-    DEFAULT_FALLBACK_POSE,
-  );
+  const redrawScreenRef = useRef<(() => void) | null>(null);
+  const screenStateRef = useRef<PhoneScreenRenderState>({
+    activeChapter,
+    activeChannelIndex,
+    lang,
+    selectedPreset,
+    khqrChecked,
+    aiPaused,
+  });
 
   // Sync optional refs without tearing down WebGL or reloading the GLB
   useEffect(() => {
@@ -201,6 +214,26 @@ export function Phone3DWebGL({
       wakeLoopRef.current?.();
     }
   }, [isVisible]);
+
+  // Redraw the 4x HiDPI CanvasTexture whenever screen inputs change (zero per-frame overhead)
+  useEffect(() => {
+    screenStateRef.current = {
+      activeChapter,
+      activeChannelIndex,
+      lang,
+      selectedPreset,
+      khqrChecked,
+      aiPaused,
+    };
+    redrawScreenRef.current?.();
+  }, [
+    activeChapter,
+    activeChannelIndex,
+    lang,
+    selectedPreset,
+    khqrChecked,
+    aiPaused,
+  ]);
 
   // Animate fallback CSS 3D chassis while GLB is loading or when WebGL is unavailable
   useEffect(() => {
@@ -226,12 +259,11 @@ export function Phone3DWebGL({
     };
   }, [renderMode, isVisible, poseRef]);
 
-  // Main photorealistic WebGL + CSS3D hybrid rig
+  // Main photorealistic WebGL rig with 4x HiDPI CanvasTexture OLED display & raycast interaction
   useEffect(() => {
     const container = containerRef.current;
     const webglMount = webglMountRef.current;
-    const cssMount = cssMountRef.current;
-    if (!container || !webglMount || !cssMount) {
+    if (!container || !webglMount) {
       return;
     }
 
@@ -253,7 +285,6 @@ export function Phone3DWebGL({
       reportProgress(100);
       fallbackScheduleId = window.requestAnimationFrame(() => {
         if (!disposed) {
-          setPortalHost(null);
           setRenderMode("fallback");
         }
       });
@@ -268,7 +299,6 @@ export function Phone3DWebGL({
     }
 
     let renderer: THREE.WebGLRenderer | null = null;
-    let cssRenderer: CSS3DRenderer | null = null;
     let pmremGenerator: THREE.PMREMGenerator | null = null;
     let roomEnvironment: RoomEnvironment | null = null;
     let envRenderTarget: THREE.WebGLRenderTarget | null = null;
@@ -277,7 +307,6 @@ export function Phone3DWebGL({
     let rafId = 0;
 
     const webglScene = new THREE.Scene();
-    const cssScene = new THREE.Scene();
     const replacedMaterials = new Set<THREE.Material>();
 
     try {
@@ -286,7 +315,7 @@ export function Phone3DWebGL({
         alpha: true,
         powerPreference: "high-performance",
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.12;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -298,19 +327,9 @@ export function Phone3DWebGL({
       canvas.style.width = "100%";
       canvas.style.height = "100%";
       canvas.style.display = "block";
-      canvas.style.pointerEvents = "none";
-      canvas.setAttribute("aria-hidden", "true");
+      canvas.style.pointerEvents = "auto";
+      canvas.style.touchAction = "pan-y";
       webglMount.appendChild(canvas);
-
-      cssRenderer = new CSS3DRenderer();
-      const cssDom = cssRenderer.domElement;
-      cssDom.style.position = "absolute";
-      cssDom.style.inset = "0";
-      cssDom.style.width = "100%";
-      cssDom.style.height = "100%";
-      cssDom.style.pointerEvents = "none";
-      cssDom.style.overflow = "hidden";
-      cssMount.appendChild(cssDom);
 
       // Studio HDRI reflections via RoomEnvironment + PMREM
       pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -326,9 +345,6 @@ export function Phone3DWebGL({
         renderer.domElement.remove();
         renderer.dispose();
       }
-      if (cssRenderer) {
-        cssRenderer.domElement.remove();
-      }
       scheduleFallback();
       return () => {
         disposed = true;
@@ -337,7 +353,48 @@ export function Phone3DWebGL({
     }
 
     const activeRenderer = renderer;
-    const activeCssRenderer = cssRenderer;
+
+    // Dedicated 4x HiDPI offscreen canvas (1120 × 2420) for razor-sharp WebGL OLED display
+    const offscreenCanvas = document.createElement("canvas");
+    offscreenCanvas.width = SCREEN_CANVAS_W;
+    offscreenCanvas.height = SCREEN_CANVAS_H;
+    const screenCtx = offscreenCanvas.getContext("2d");
+
+    const screenTexture = new THREE.CanvasTexture(offscreenCanvas);
+    screenTexture.colorSpace = THREE.SRGBColorSpace;
+    screenTexture.generateMipmaps = true;
+    screenTexture.minFilter = THREE.LinearMipmapLinearFilter;
+    screenTexture.magFilter = THREE.LinearFilter;
+    screenTexture.anisotropy = Math.min(
+      16,
+      activeRenderer.capabilities.getMaxAnisotropy(),
+    );
+
+    let activeHitRects: ScreenHitRect[] = [];
+    let screenPlaneMesh: THREE.Mesh | null = null;
+    let lastFacingDot = 1;
+
+    const redrawScreen = () => {
+      if (disposed || !screenCtx) return;
+      activeHitRects = renderPhoneScreen(screenCtx, screenStateRef.current);
+      screenTexture.needsUpdate = true;
+    };
+    redrawScreenRef.current = redrawScreen;
+
+    // Initial draw + redraw once webfonts and real studio product photos finish loading
+    redrawScreen();
+    const unsubscribeImages = preloadProductImages(() => {
+      if (!disposed) {
+        redrawScreen();
+      }
+    });
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        if (!disposed) {
+          redrawScreen();
+        }
+      });
+    }
 
     // 3-point studio lighting + dynamic obsidian dual rim
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.26);
@@ -362,7 +419,13 @@ export function Phone3DWebGL({
     );
 
     const cameraZ = compact ? CAMERA_Z_COMPACT : CAMERA_Z_DESKTOP;
-    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
+    const targetHeight = compact ? 4.1 : 4.6;
+    const camera = new THREE.PerspectiveCamera(
+      CAMERA_FOV,
+      1,
+      CAMERA_NEAR,
+      CAMERA_FAR,
+    );
     camera.position.set(0, 0, cameraZ);
 
     // Match CSS rotateY -> rotateX -> rotateZ choreography order
@@ -371,28 +434,6 @@ export function Phone3DWebGL({
     const modelPivot = new THREE.Group();
     phoneGroup.add(modelPivot);
     webglScene.add(phoneGroup);
-
-    const cssPhoneGroup = new THREE.Group();
-    cssPhoneGroup.rotation.order = "YXZ";
-    cssScene.add(cssPhoneGroup);
-
-    // Retina 2x host for React portal screen inside CSS3DRenderer
-    const hostW = DOM_SCREEN_LOGICAL_W * RETINA_SCALE;
-    const hostH = DOM_SCREEN_LOGICAL_H * RETINA_SCALE;
-    const screenHost = document.createElement("div");
-    screenHost.style.width = `${hostW}px`;
-    screenHost.style.height = `${hostH}px`;
-    screenHost.style.borderRadius = `${SCREEN_CORNER_RADIUS_PX * RETINA_SCALE}px`;
-    screenHost.style.overflow = "hidden";
-    screenHost.style.isolation = "isolate";
-    screenHost.style.backfaceVisibility = "hidden";
-    screenHost.style.setProperty("-webkit-backface-visibility", "hidden");
-    screenHost.style.willChange = "transform, opacity";
-    screenHost.style.opacity = "0";
-    screenHost.style.pointerEvents = "none";
-
-    const screenCssObject = new CSS3DObject(screenHost);
-    cssPhoneGroup.add(screenCssObject);
 
     let stageWidth = Math.max(1, container.clientWidth);
     let stageHeight = Math.max(1, container.clientHeight);
@@ -406,13 +447,108 @@ export function Phone3DWebGL({
       camera.aspect = stageWidth / stageHeight;
       camera.updateProjectionMatrix();
 
+      activeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
       activeRenderer.setSize(stageWidth, stageHeight, false);
-      activeCssRenderer.setSize(stageWidth, stageHeight);
     };
 
     updateSize();
     resizeObserver = new ResizeObserver(updateSize);
     resizeObserver.observe(container);
+
+    // Scratch vectors & raycaster allocated once (zero per-frame GC pressure)
+    const frontNormal = new THREE.Vector3();
+    const toCamera = new THREE.Vector3();
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    const fovTanHalf = Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV) / 2);
+
+    const hitTestScreen = (
+      clientX: number,
+      clientY: number,
+    ): ScreenHitRect | null => {
+      if (
+        disposed ||
+        !modelLoaded ||
+        !screenPlaneMesh ||
+        lastFacingDot <= 0.1 ||
+        activeHitRects.length === 0
+      ) {
+        return null;
+      }
+
+      const rect = activeRenderer.domElement.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) {
+        return null;
+      }
+
+      pointerNdc.set(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        -((clientY - rect.top) / rect.height) * 2 + 1,
+      );
+
+      raycaster.setFromCamera(pointerNdc, camera);
+      const intersections = raycaster.intersectObject(screenPlaneMesh, false);
+      if (intersections.length === 0) {
+        return null;
+      }
+
+      const uv = intersections[0]?.uv;
+      if (!uv) {
+        return null;
+      }
+
+      const logicalX = uv.x * SCREEN_LOGICAL_W;
+      const logicalY = (1 - uv.y) * SCREEN_LOGICAL_H;
+
+      for (const hit of activeHitRects) {
+        if (
+          logicalX >= hit.x &&
+          logicalX <= hit.x + hit.w &&
+          logicalY >= hit.y &&
+          logicalY <= hit.y + hit.h
+        ) {
+          return hit;
+        }
+      }
+      return null;
+    };
+
+    let lastCursorStr = "";
+    const setCanvasCursor = (nextCursor: string) => {
+      if (nextCursor !== lastCursorStr) {
+        activeRenderer.domElement.style.cursor = nextCursor;
+        lastCursorStr = nextCursor;
+      }
+    };
+
+    const handlePointerMove = (event: PointerEvent) => {
+      const hit = hitTestScreen(event.clientX, event.clientY);
+      setCanvasCursor(hit ? "pointer" : "");
+    };
+
+    const handlePointerLeave = () => {
+      setCanvasCursor("");
+    };
+
+    const handleCanvasClick = (event: MouseEvent) => {
+      const hit = hitTestScreen(event.clientX, event.clientY);
+      if (!hit) {
+        return;
+      }
+
+      switch (hit.action.type) {
+        case "selectPreset":
+          setSelectedPreset(hit.action.presetId);
+          setKhqrChecked(false);
+          break;
+        case "toggleKhqrCheck":
+          setKhqrChecked((prev) => !prev);
+          break;
+        case "toggleAiPaused":
+          setAiPaused((prev) => !prev);
+          break;
+      }
+    };
 
     const handleContextLost = (event: Event) => {
       event.preventDefault();
@@ -422,20 +558,16 @@ export function Phone3DWebGL({
       }
       scheduleFallback();
     };
-    activeRenderer.domElement.addEventListener(
-      "webglcontextlost",
-      handleContextLost,
-      false,
-    );
 
-    // Scratch vectors allocated once (zero per-frame GC pressure)
-    const frontNormal = new THREE.Vector3();
-    const toCamera = new THREE.Vector3();
-    const fovTanHalf = Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV) / 2);
-
-    let lastOpacityStr = "";
-    let lastPointerStr = "";
-    let lastVisibilityStr = "";
+    const domCanvas = activeRenderer.domElement;
+    domCanvas.addEventListener("pointermove", handlePointerMove, {
+      passive: true,
+    });
+    domCanvas.addEventListener("pointerleave", handlePointerLeave, {
+      passive: true,
+    });
+    domCanvas.addEventListener("click", handleCanvasClick);
+    domCanvas.addEventListener("webglcontextlost", handleContextLost, false);
 
     // Damped cursor position & velocity state for lenticular specular light sweep
     let lastFrameTime = performance.now();
@@ -460,8 +592,10 @@ export function Phone3DWebGL({
       const cursor = cursorRefProp.current?.current;
       const posEase = 1 - Math.exp(-dt * 0.0095);
       const velEase = 1 - Math.exp(-dt * 0.0085);
-      const targetCx = cursor && cursor.active ? clamp(cursor.x * 2 - 1, -1, 1) : 0;
-      const targetCy = cursor && cursor.active ? clamp(cursor.y * 2 - 1, -1, 1) : 0;
+      const targetCx =
+        cursor && cursor.active ? clamp(cursor.x * 2 - 1, -1, 1) : 0;
+      const targetCy =
+        cursor && cursor.active ? clamp(cursor.y * 2 - 1, -1, 1) : 0;
       const targetVx = cursor && cursor.active ? Math.tanh(cursor.vx * 0.6) : 0;
       const targetVy = cursor && cursor.active ? Math.tanh(cursor.vy * 0.6) : 0;
 
@@ -485,10 +619,6 @@ export function Phone3DWebGL({
         -THREE.MathUtils.degToRad(p.rotateZ),
       );
       phoneGroup.scale.setScalar(p.scale);
-
-      cssPhoneGroup.position.copy(phoneGroup.position);
-      cssPhoneGroup.rotation.copy(phoneGroup.rotation);
-      cssPhoneGroup.scale.copy(phoneGroup.scale);
 
       // Sweep key & dual rim directional lights across the brushed titanium frame
       keyLight.position.set(
@@ -517,63 +647,15 @@ export function Phone3DWebGL({
       ambientLight.intensity = 0.26 - obsidian * 0.11;
       activeRenderer.toneMappingExposure = 1.12 + obsidian * 0.08;
 
-      // Flawless 360-degree flip occlusion via world front normal dot camera vector
+      // Track front-facing dot for pointer hit-testing during 360-degree flip
       frontNormal.set(0, 0, 1).applyQuaternion(phoneGroup.quaternion).normalize();
       toCamera.subVectors(camera.position, phoneGroup.position).normalize();
-      const facingDot = frontNormal.dot(toCamera);
-
-      let opacityStr = "1";
-      let pointerStr = "auto";
-      let visibilityStr = "visible";
-
-      if (facingDot <= 0.04) {
-        opacityStr = "0";
-        pointerStr = "none";
-        visibilityStr = "hidden";
-      } else if (facingDot < 0.14) {
-        const ramp = (facingDot - 0.04) / 0.1;
-        opacityStr = ramp.toFixed(3);
-        pointerStr = facingDot > 0.1 ? "auto" : "none";
-        visibilityStr = "visible";
+      lastFacingDot = frontNormal.dot(toCamera);
+      if (lastFacingDot <= 0.1) {
+        setCanvasCursor("");
       }
 
-      if (opacityStr !== lastOpacityStr) {
-        screenHost.style.opacity = opacityStr;
-        lastOpacityStr = opacityStr;
-      }
-      if (pointerStr !== lastPointerStr) {
-        screenHost.style.pointerEvents = pointerStr;
-        lastPointerStr = pointerStr;
-      }
-      if (visibilityStr !== lastVisibilityStr) {
-        screenHost.style.visibility = visibilityStr;
-        lastVisibilityStr = visibilityStr;
-      }
-
-      // Imperative diagonal glass specular sheen on the hybrid OLED overlay
-      const glareEl = glareRef.current;
-      if (glareEl && visibilityStr === "visible") {
-        const normY = (((p.rotateY % 360) + 540) % 360) - 180;
-        const ryRad = THREE.MathUtils.degToRad(p.rotateY);
-        const glareShift =
-          (clamp(p.glareProgress, 0, 1) - 0.5) * 90 +
-          clamp(normY * 0.85, -42, 42) +
-          lightSweepX * 34;
-        const glareShiftY = -lightSweepY * 16;
-        const glareTilt = lightSweepX * 4.5;
-        const glareOpacity = clamp(
-          0.26 +
-            Math.abs(Math.sin(ryRad)) * 0.34 +
-            Math.sin(clamp(p.glareProgress, 0, 1) * Math.PI) * 0.12 +
-            velEnergy * 0.14,
-          0.2,
-          0.76,
-        );
-        glareEl.style.transform = `translate3d(${glareShift.toFixed(1)}px, ${glareShiftY.toFixed(1)}px, 0) rotate(${glareTilt.toFixed(2)}deg)`;
-        glareEl.style.opacity = glareOpacity.toFixed(3);
-      }
-
-      // Subtle monochrome Obsidian backlight rim separation (strictly scales with obsidianMix: 0 on light, 1 on Obsidian)
+      // Subtle monochrome Obsidian backlight rim separation (strictly scales with obsidianMix)
       const obsidianHaloEl = obsidianHaloRef.current;
       if (obsidianHaloEl) {
         const haloScale = clamp(p.scale, 0.78, 1.08);
@@ -581,30 +663,28 @@ export function Phone3DWebGL({
         obsidianHaloEl.style.opacity = obsidian.toFixed(3);
       }
 
-      // Imperative two-tier studio contact shadow on #FFFFFF transitioning into subtle Obsidian floor aura
+      // Tight Apple-style studio contact shadow grounded closely under the phone base
       const shadowEl = shadowRef.current;
       if (shadowEl) {
         const ryRad = THREE.MathUtils.degToRad(p.rotateY);
-        const faceWidthFactor = 0.34 + 0.66 * Math.abs(Math.cos(ryRad));
-        // Positive p.y moves phone closer to floor; negative p.y lifts phone higher (inverse scale with float height)
+        const faceWidthFactor = 0.36 + 0.64 * Math.abs(Math.cos(ryRad));
         const floatHeightPx = -p.y;
-        const heightScale = clamp(1 - floatHeightPx / 160, 0.8, 1.12);
+        const heightScale = clamp(1 - floatHeightPx / 180, 0.82, 1.1);
         const phoneScale = clamp(p.scale, 0.76, 1.08);
-        const shadowDropY = Math.round((1 - phoneScale) * -18);
+        const shadowDropY = Math.round((1 - phoneScale) * -14);
 
         shadowEl.style.transform = `translate3d(calc(-50% + ${p.x.toFixed(2)}px), ${shadowDropY}px, 0)`;
 
-        // Smooth transition from two-tier light studio shadow into subtle dark studio floor aura across obsidianMix > 0.5
         const darkFloorMix = clamp((obsidian - 0.38) / 0.34, 0, 1);
         const lightFloorMix = 1 - darkFloorMix;
-        const heightOpacity = clamp(1 - floatHeightPx / 260, 0.72, 1.08);
+        const heightOpacity = clamp(1 - floatHeightPx / 260, 0.72, 1.05);
 
         const coreEl = shadowCoreRef.current;
         if (coreEl) {
           const coreScaleX = faceWidthFactor * heightScale * phoneScale;
-          const coreScaleY = clamp(0.86 - floatHeightPx / 190, 0.7, 1.1);
+          const coreScaleY = clamp(0.88 - floatHeightPx / 210, 0.72, 1.08);
           const coreOpacity =
-            lightFloorMix * heightOpacity * (0.72 + 0.28 * faceWidthFactor);
+            lightFloorMix * heightOpacity * (0.76 + 0.24 * faceWidthFactor);
           coreEl.style.transform = `translate3d(-50%, -50%, 0) scale(${coreScaleX.toFixed(3)}, ${coreScaleY.toFixed(3)})`;
           coreEl.style.opacity = coreOpacity.toFixed(3);
         }
@@ -612,20 +692,20 @@ export function Phone3DWebGL({
         const outerEl = shadowOuterRef.current;
         if (outerEl) {
           const outerScaleX =
-            (0.5 + 0.5 * faceWidthFactor) *
-            clamp(1 + floatHeightPx / 320, 0.9, 1.14) *
+            (0.52 + 0.48 * faceWidthFactor) *
+            clamp(1 + floatHeightPx / 340, 0.9, 1.12) *
             phoneScale;
-          const outerScaleY = clamp(0.92 - floatHeightPx / 280, 0.78, 1.08);
+          const outerScaleY = clamp(0.92 - floatHeightPx / 300, 0.8, 1.06);
           const outerOpacity =
-            lightFloorMix * (0.86 - Math.max(0, floatHeightPx) / 360);
+            lightFloorMix * (0.88 - Math.max(0, floatHeightPx) / 380);
           outerEl.style.transform = `translate3d(-50%, -50%, 0) scale(${outerScaleX.toFixed(3)}, ${outerScaleY.toFixed(3)})`;
           outerEl.style.opacity = clamp(outerOpacity, 0, 1).toFixed(3);
         }
 
         const darkEl = shadowObsidianRef.current;
         if (darkEl) {
-          const darkScaleX = (0.46 + 0.54 * faceWidthFactor) * phoneScale;
-          const darkScaleY = clamp(0.9 - floatHeightPx / 240, 0.76, 1.08);
+          const darkScaleX = (0.48 + 0.52 * faceWidthFactor) * phoneScale;
+          const darkScaleY = clamp(0.9 - floatHeightPx / 260, 0.78, 1.06);
           const darkOpacity =
             darkFloorMix * (0.78 + 0.22 * faceWidthFactor);
           darkEl.style.transform = `translate3d(-50%, -50%, 0) scale(${darkScaleX.toFixed(3)}, ${darkScaleY.toFixed(3)})`;
@@ -634,7 +714,6 @@ export function Phone3DWebGL({
       }
 
       activeRenderer.render(webglScene, camera);
-      activeCssRenderer.render(cssScene, camera);
 
       rafId = window.requestAnimationFrame(renderFrame);
     };
@@ -669,7 +748,6 @@ export function Phone3DWebGL({
         const rawCenter = rawBox.getCenter(new THREE.Vector3());
         const rawSize = rawBox.getSize(new THREE.Vector3());
 
-        const targetHeight = compact ? 4.1 : 4.6;
         const normScale = rawSize.y > 0 ? targetHeight / rawSize.y : 1;
 
         root.position.set(-rawCenter.x, -rawCenter.y, -rawCenter.z);
@@ -678,7 +756,7 @@ export function Phone3DWebGL({
 
         let screenMesh: THREE.Mesh | null = null;
         const maxAnisotropy = Math.min(
-          8,
+          16,
           activeRenderer.capabilities.getMaxAnisotropy(),
         );
         const oledScreenMaterial = new THREE.MeshPhysicalMaterial({
@@ -705,7 +783,7 @@ export function Phone3DWebGL({
             return;
           }
 
-          // Replace front display surface with sleek deep OLED glass
+          // Replace front display surface with sleek deep OLED bezel backing
           if (
             obj.name === SCREEN_MESH_NAME ||
             matNames.includes(SCREEN_MATERIAL_NAME)
@@ -749,6 +827,14 @@ export function Phone3DWebGL({
 
         // Guarantee front screen ALWAYS faces +Z toward camera at rotateY = 0
         phoneGroup.updateMatrixWorld(true);
+
+        const screenMaterial = new THREE.MeshBasicMaterial({
+          map: screenTexture,
+          transparent: true,
+          side: THREE.FrontSide,
+          toneMapped: false,
+        });
+
         if (screenMesh) {
           const preScreenBox = new THREE.Box3().setFromObject(screenMesh);
           const preScreenCenter = preScreenBox.getCenter(new THREE.Vector3());
@@ -761,26 +847,32 @@ export function Phone3DWebGL({
           const alignedCenter = alignedScreenBox.getCenter(new THREE.Vector3());
           const alignedSize = alignedScreenBox.getSize(new THREE.Vector3());
 
-          screenCssObject.position.set(
+          const screenGeometry = new THREE.PlaneGeometry(
+            alignedSize.x * 0.994,
+            alignedSize.y * 0.994,
+          );
+          screenPlaneMesh = new THREE.Mesh(screenGeometry, screenMaterial);
+          screenPlaneMesh.position.set(
             alignedCenter.x,
             alignedCenter.y,
-            alignedScreenBox.max.z + 0.015,
+            alignedScreenBox.max.z + 0.012,
           );
-          screenCssObject.scale.set(
-            (alignedSize.x * 0.996) / hostW,
-            (alignedSize.y * 0.996) / hostH,
-            1,
-          );
+          phoneGroup.add(screenPlaneMesh);
         } else {
           // Fallback bounding calibration if screen mesh identifier is absent
-          const fallbackW = targetHeight * (DOM_SCREEN_LOGICAL_W / DOM_SCREEN_LOGICAL_H) * 0.96;
+          const fallbackW =
+            targetHeight * (SCREEN_LOGICAL_W / SCREEN_LOGICAL_H) * 0.96;
           const fallbackH = targetHeight * 0.96;
-          screenCssObject.position.set(0, 0, 0.2);
-          screenCssObject.scale.set(fallbackW / hostW, fallbackH / hostH, 1);
+          const screenGeometry = new THREE.PlaneGeometry(fallbackW, fallbackH);
+          screenPlaneMesh = new THREE.Mesh(screenGeometry, screenMaterial);
+          screenPlaneMesh.position.set(0, 0, 0.2);
+          phoneGroup.add(screenPlaneMesh);
         }
 
+        // Ensure texture reflects latest React state right as WebGL activates
+        redrawScreen();
+
         modelLoaded = true;
-        setPortalHost(screenHost);
         setRenderMode("webgl");
         reportProgress(100);
         startLoop();
@@ -803,26 +895,25 @@ export function Phone3DWebGL({
     return () => {
       disposed = true;
       wakeLoopRef.current = null;
+      redrawScreenRef.current = null;
+      unsubscribeImages();
       window.cancelAnimationFrame(fallbackScheduleId);
       if (rafId) {
         window.cancelAnimationFrame(rafId);
       }
       resizeObserver?.disconnect();
-      activeRenderer.domElement.removeEventListener(
-        "webglcontextlost",
-        handleContextLost,
-        false,
-      );
+      domCanvas.removeEventListener("pointermove", handlePointerMove);
+      domCanvas.removeEventListener("pointerleave", handlePointerLeave);
+      domCanvas.removeEventListener("click", handleCanvasClick);
+      domCanvas.removeEventListener("webglcontextlost", handleContextLost, false);
       dracoLoader?.dispose();
-      cssPhoneGroup.remove(screenCssObject);
-      screenHost.remove();
       disposeObject3D(webglScene, replacedMaterials);
+      screenTexture.dispose();
       envRenderTarget?.dispose();
       roomEnvironment?.dispose();
       pmremGenerator?.dispose();
       activeRenderer.dispose();
-      activeRenderer.domElement.remove();
-      activeCssRenderer.domElement.remove();
+      domCanvas.remove();
     };
   }, [compact, poseRef]);
 
@@ -853,220 +944,65 @@ export function Phone3DWebGL({
         }}
       />
 
-      {/* Two-Tier Grounded Studio Contact Shadow / Obsidian Floor Aura */}
+      {/* Tight Grounded Apple-Style Contact Shadow / Obsidian Floor Aura */}
       <div
         ref={shadowRef}
         aria-hidden="true"
-        className={`pointer-events-none absolute bottom-[10%] left-1/2 h-0 w-0 transition-opacity duration-300 will-change-transform ${
+        className={`pointer-events-none absolute ${
+          compact ? "bottom-[11.2%]" : "bottom-[14.2%]"
+        } left-1/2 h-0 w-0 transition-opacity duration-300 will-change-transform ${
           isWebGLActive ? "opacity-100" : "opacity-0"
         }`}
         style={{
           transform: "translate3d(-50%, 0, 0)",
         }}
       >
-        {/* Tier 1: Wide ultra-soft ambient floor falloff */}
+        {/* Tier 1: Subtle soft ambient contact falloff (0.06 outer) */}
         <div
           ref={shadowOuterRef}
-          className="absolute left-0 top-0 rounded-full blur-[18px] will-change-transform"
+          className="absolute left-0 top-0 rounded-full blur-[12px] will-change-transform"
           style={{
-            width: compact ? "244px" : "312px",
-            height: compact ? "32px" : "42px",
+            width: compact ? "196px" : "236px",
+            height: compact ? "20px" : "24px",
             transform: "translate3d(-50%, -50%, 0)",
             background:
-              "radial-gradient(ellipse at center, rgba(13, 13, 16, 0.11) 0%, rgba(13, 13, 16, 0.045) 52%, rgba(13, 13, 16, 0) 76%)",
+              "radial-gradient(ellipse at center, rgba(13, 13, 16, 0.06) 0%, rgba(13, 13, 16, 0.024) 54%, rgba(13, 13, 16, 0) 78%)",
           }}
         />
-        {/* Tier 2: Tighter darker core occlusion shadow directly beneath chassis */}
+        {/* Tier 2: Crisp tighter core occlusion directly under titanium chin (0.12 core) */}
         <div
           ref={shadowCoreRef}
-          className="absolute left-0 top-0 rounded-full blur-[7px] will-change-transform"
+          className="absolute left-0 top-0 rounded-full blur-[5px] will-change-transform"
           style={{
-            width: compact ? "142px" : "178px",
-            height: compact ? "15px" : "18px",
+            width: compact ? "118px" : "146px",
+            height: compact ? "10px" : "12px",
             transform: "translate3d(-50%, -50%, 0)",
             background:
-              "radial-gradient(ellipse at center, rgba(13, 13, 16, 0.22) 0%, rgba(13, 13, 16, 0.09) 54%, rgba(13, 13, 16, 0) 78%)",
+              "radial-gradient(ellipse at center, rgba(13, 13, 16, 0.12) 0%, rgba(13, 13, 16, 0.045) 56%, rgba(13, 13, 16, 0) 80%)",
           }}
         />
         {/* Obsidian dark-studio ambient floor reflection aura */}
         <div
           ref={shadowObsidianRef}
-          className="absolute left-0 top-0 rounded-full blur-[16px] will-change-transform"
+          className="absolute left-0 top-0 rounded-full blur-[12px] will-change-transform"
           style={{
-            width: compact ? "226px" : "284px",
-            height: compact ? "28px" : "34px",
+            width: compact ? "188px" : "224px",
+            height: compact ? "20px" : "24px",
             opacity: 0,
             transform: "translate3d(-50%, -50%, 0)",
             background:
-              "radial-gradient(ellipse at center, rgba(255, 255, 255, 0.1) 0%, rgba(94, 234, 212, 0.05) 44%, rgba(10, 10, 12, 0) 74%)",
+              "radial-gradient(ellipse at center, rgba(255, 255, 255, 0.08) 0%, rgba(94, 234, 212, 0.04) 46%, rgba(10, 10, 12, 0) 76%)",
           }}
         />
       </div>
 
-      {/* WebGL 3D iPhone 15 Pro Canvas Layer */}
+      {/* WebGL 3D iPhone 15 Pro + 4x HiDPI CanvasTexture OLED Canvas Layer */}
       <div
         ref={webglMountRef}
         className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
           isWebGLActive ? "opacity-100" : "opacity-0"
         }`}
       />
-
-      {/* CSS3DRenderer Hybrid Interactive Screen Layer */}
-      <div
-        ref={cssMountRef}
-        className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
-          isWebGLActive ? "opacity-100" : "opacity-0"
-        }`}
-      />
-
-      {/* React Portal mounting the live interactive app UI at 2x Retina sharpness */}
-      {portalHost &&
-        isWebGLActive &&
-        createPortal(
-          <div
-            style={{
-              width: `${DOM_SCREEN_LOGICAL_W}px`,
-              height: `${DOM_SCREEN_LOGICAL_H}px`,
-              transform: `scale(${RETINA_SCALE})`,
-              transformOrigin: "0 0",
-            }}
-            className={`relative overflow-hidden rounded-[38px] antialiased transition-colors duration-300 ${
-              isDarkChrome ? "bg-[#111215]" : "bg-white"
-            }`}
-          >
-            {/* Crisp iOS Status Bar */}
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute inset-x-0 top-0 z-30 flex h-[38px] items-center justify-between px-5 font-display text-[11px] font-semibold tracking-[-0.01em] tabular-nums transition-colors duration-300 ${
-                isDarkChrome ? "text-[#F5F5F7]" : "text-[#0D0D10]"
-              }`}
-            >
-              <span>9:41</span>
-              <div className="flex items-center gap-1.5">
-                {/* Cellular Signal Bars */}
-                <svg
-                  width="14"
-                  height="10"
-                  viewBox="0 0 14 10"
-                  fill="currentColor"
-                  className="shrink-0"
-                >
-                  <rect x="0.5" y="6.8" width="2.2" height="3.2" rx="0.7" />
-                  <rect x="4" y="4.8" width="2.2" height="5.2" rx="0.7" />
-                  <rect x="7.5" y="2.6" width="2.2" height="7.4" rx="0.7" />
-                  <rect x="11" y="0.4" width="2.2" height="9.6" rx="0.7" />
-                </svg>
-                {/* Wi-Fi Arc */}
-                <svg
-                  width="13"
-                  height="10"
-                  viewBox="0 0 14 10"
-                  fill="none"
-                  className="shrink-0"
-                >
-                  <path
-                    d="M1.2 3.3C4.4 0.5 9.6 0.5 12.8 3.3"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M3.4 5.7C5.4 3.9 8.6 3.9 10.6 5.7"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    strokeLinecap="round"
-                  />
-                  <circle cx="7" cy="8.4" r="1.2" fill="currentColor" />
-                </svg>
-                {/* Battery Icon */}
-                <svg
-                  width="20"
-                  height="10"
-                  viewBox="0 0 22 11"
-                  fill="none"
-                  className="shrink-0"
-                >
-                  <rect
-                    x="0.8"
-                    y="1"
-                    width="17.4"
-                    height="9"
-                    rx="2.6"
-                    stroke="currentColor"
-                    strokeOpacity="0.85"
-                    strokeWidth="1.2"
-                  />
-                  <rect
-                    x="2.6"
-                    y="2.7"
-                    width="13.8"
-                    height="5.6"
-                    rx="1.2"
-                    fill="currentColor"
-                  />
-                  <path
-                    d="M19.8 3.8C20.5 4 21 4.6 21 5.5C21 6.4 20.5 7 19.8 7.2V3.8Z"
-                    fill="currentColor"
-                    fillOpacity="0.7"
-                  />
-                </svg>
-              </div>
-            </div>
-
-            {/* Authentic Dynamic Island Pill */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-[9px] z-30 flex h-[23px] w-[88px] -translate-x-1/2 items-center justify-end rounded-full bg-[#060608] pr-[7px]"
-              style={{
-                boxShadow:
-                  "inset 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.25)",
-              }}
-            >
-              <span
-                className="relative h-[8px] w-[8px] rounded-full"
-                style={{
-                  background:
-                    "radial-gradient(circle at 36% 36%, #314B75 0%, #10182B 52%, #050507 100%)",
-                  boxShadow: "inset 0 0 0 0.6px rgba(255, 255, 255, 0.18)",
-                }}
-              >
-                <span className="absolute left-[2px] top-[1.8px] h-[2px] w-[2px] rounded-full bg-[#9FC5FF]/60" />
-              </span>
-            </div>
-
-            {/* Live Interactive TokoAI App Chapters */}
-            <div className="relative h-full w-full">
-              <PhoneAppScreens
-                lang={lang}
-                activeChapter={activeChapter}
-                activeChannelIndex={activeChannelIndex}
-                obsidianMix={isDarkChrome ? 1 : 0}
-              />
-            </div>
-
-            {/* Subtle Diagonal OLED Glass Specular Reflection */}
-            <div
-              ref={glareRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-[24%] z-30 will-change-transform"
-              style={{
-                opacity: 0.28,
-                mixBlendMode: "screen",
-                background:
-                  "linear-gradient(116deg, rgba(255,255,255,0) 26%, rgba(255,255,255,0.2) 44%, rgba(255,255,255,0.05) 53%, rgba(255,255,255,0) 68%)",
-              }}
-            />
-
-            {/* iOS Home Indicator */}
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute bottom-[7px] left-1/2 z-30 h-[4px] w-[106px] -translate-x-1/2 rounded-full transition-colors duration-300 ${
-                isDarkChrome ? "bg-white/35" : "bg-[#0D0D10]/25"
-              }`}
-            />
-          </div>,
-          portalHost,
-        )}
 
       {/* Graceful CSS 3D Chassis Fallback (SSR, GLB loading, headless CI, or WebGL unavailable) */}
       {!isWebGLActive && (

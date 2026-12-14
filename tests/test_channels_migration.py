@@ -26,8 +26,8 @@ async def test_channel_head_matches_models_and_keeps_legacy_channel_identity(mig
     await migrate(engine, schema)
     async with engine.begin() as c:
         await c.execute(text(f'SET LOCAL search_path TO "{schema}", public'))
-        assert await c.scalar(text('SELECT version_num FROM alembic_version')) == '20261119_0007'
-        assert await c.scalar(text("SELECT count(*) FROM information_schema.tables WHERE table_schema=:schema AND table_name<>'alembic_version'"), {"schema": schema}) == 22
+        assert await c.scalar(text('SELECT version_num FROM alembic_version')) == '20261214_0008'
+        assert await c.scalar(text("SELECT count(*) FROM information_schema.tables WHERE table_schema=:schema AND table_name<>'alembic_version'"), {"schema": schema}) == 24
         assert await c.run_sync(schema_diffs) == []
         if baseline != "base":
             assert await c.scalar(text('SELECT tiktok_page_id FROM shops WHERE id=:id'), {"id": shop}) == 'legacy-page'

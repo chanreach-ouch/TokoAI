@@ -39,16 +39,16 @@ interface AmbientCardSpec {
 
 const AMBIENT_CARDS: readonly AmbientCardSpec[] = [
   {
-    id: "hero-card-tee",
-    src: "/images/landing/streetwear-tee.png",
-    // Far top-right gallery air (soft mid-far depth tier, clear of phone & right ScrollRuler)
+    id: "hero-card-skincare",
+    src: "/images/landing/skincare-serum.jpg",
+    // Top-right gallery air — Skincare & Beauty (crisp near-mid depth)
     positionStyle: {
       left: "clamp(81%, 82.5%, calc(100% - 180px))",
       top: "16%",
     },
     sizeClass: "w-[102px] xl:w-[116px]",
-    blurPx: 1.35,
-    baseOpacity: 0.84,
+    blurPx: 0.45,
+    baseOpacity: 0.92,
     parallaxPx: 12,
     repelPx: 16,
     exitX: 68,
@@ -61,16 +61,16 @@ const AMBIENT_CARDS: readonly AmbientCardSpec[] = [
     phase: 0.5,
   },
   {
-    id: "hero-card-denim",
-    src: "/images/landing/relaxed-denim.png",
-    // Mid-right studio flank (near foreground tier — razor crisp)
+    id: "hero-card-tech",
+    src: "/images/landing/wireless-earbuds.jpg",
+    // Mid-right studio flank — Electronics & Gadgets (foreground tier, razor sharp)
     positionStyle: {
       left: "clamp(82%, 85.5%, calc(100% - 196px))",
       top: "48%",
     },
     sizeClass: "w-[110px] xl:w-[126px]",
     blurPx: 0,
-    baseOpacity: 0.98,
+    baseOpacity: 0.99,
     parallaxPx: 22,
     repelPx: 25,
     exitX: 84,
@@ -83,16 +83,16 @@ const AMBIENT_CARDS: readonly AmbientCardSpec[] = [
     phase: 2.8,
   },
   {
-    id: "hero-card-tote",
-    src: "/images/landing/canvas-tote.png",
-    // Far bottom-right gallery air (mid depth tier)
+    id: "hero-card-cafe",
+    src: "/images/landing/matcha-coffee-box.jpg",
+    // Bottom-right gallery air — Food, Café & Bakery
     positionStyle: {
       left: "clamp(81%, 82%, calc(100% - 182px))",
       top: "74%",
     },
     sizeClass: "w-[104px] xl:w-[118px]",
-    blurPx: 0.95,
-    baseOpacity: 0.9,
+    blurPx: 0.4,
+    baseOpacity: 0.94,
     parallaxPx: 15,
     repelPx: 19,
     exitX: 74,

@@ -199,17 +199,25 @@ export default function LoginPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <label
-                    htmlFor="login-password"
-                    className="flex items-center gap-1.5 text-xs font-medium text-[#1D1D1F]"
-                  >
-                    <Lock
-                      size={14}
-                      aria-hidden="true"
-                      className="text-[#6E6E73]"
-                    />
-                    Password
-                  </label>
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="login-password"
+                      className="flex items-center gap-1.5 text-xs font-medium text-[#1D1D1F]"
+                    >
+                      <Lock
+                        size={14}
+                        aria-hidden="true"
+                        className="text-[#6E6E73]"
+                      />
+                      Password
+                    </label>
+                    <Link
+                      href="/forgot-password"
+                      className="toko-link-line text-xs font-medium text-[#6E6E73] hover:text-[#1D1D1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] rounded"
+                    >
+                      Forgot password?
+                    </Link>
+                  </div>
                   <div className="relative">
                     <input
                       id="login-password"

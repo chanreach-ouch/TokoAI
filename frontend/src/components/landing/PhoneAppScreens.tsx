@@ -8,42 +8,128 @@ import type { LandingLang, PhoneChapterIndex } from "./types";
 export interface PhoneAppScreensProps {
   lang: LandingLang;
   activeChapter: PhoneChapterIndex;
+  activeChannelIndex?: number;
   obsidianMix: number;
 }
 
-type ShirtSize = "M" | "L" | "XL";
+type BusinessPresetId = "beauty" | "tech" | "cafe" | "fashion";
 
-const SHIRT_SIZES: readonly ShirtSize[] = ["M", "L", "XL"] as const;
-
-function formatStockForSize(baseStock: string, size: ShirtSize): string {
-  if (size === "L") {
-    return baseStock;
-  }
-  const enCount = size === "M" ? "4" : "2";
-  const khCount = size === "M" ? "៤" : "២";
-  return baseStock
-    .replace("7", enCount)
-    .replace("៧", khCount)
-    .replace(/\bL\b/g, size)
-    .replace("(L)", `(${size})`);
+interface BusinessPreset {
+  id: BusinessPresetId;
+  labelEn: string;
+  labelKh: string;
+  shopName: string;
+  image: string;
+  productName: string;
+  variantEn: string;
+  variantKh: string;
+  price: string;
+  stockEn: string;
+  stockKh: string;
+  tagEn: string;
+  tagKh: string;
+  buyerMsg: string;
+  buyerConfirmKh: string;
+  aiReplyKh: string;
+  orderRefEn: string;
+  orderRefKh: string;
 }
 
-function formatVariantForSize(baseVariant: string, size: ShirtSize): string {
-  if (size === "L") {
-    return baseVariant;
-  }
-  return baseVariant.replace(/\bL\b/g, size);
-}
+const BUSINESS_PRESETS: readonly BusinessPreset[] = [
+  {
+    id: "beauty",
+    labelEn: "Beauty",
+    labelKh: "សម្អាង",
+    shopName: "MALIS SKINCARE PP",
+    image: "/images/landing/skincare-serum.jpg",
+    productName: "Glow Vitamin C Serum",
+    variantEn: "30ml · All Skin Types",
+    variantKh: "30ml · គ្រប់ប្រភេទស្បែក",
+    price: "$16.00",
+    stockEn: "12 in stock",
+    stockKh: "សល់ ១២ ដប",
+    tagEn: "Skincare",
+    tagKh: "ថែស្បែក",
+    buyerMsg: "Bong serum ni mean stock ot? tlai ponman?",
+    buyerConfirmKh: "អរគុណបង! យកសេរ៉ូម ១ ដប លេខ 012 884 921 បឹងកេងកង",
+    aiReplyKh:
+      "ចាសបង! សេរ៉ូម Glow Vitamin C (30ml) នៅមានស្តុក ១២ ដប តម្លៃ $16.00 ប្រើបានគ្រប់ប្រភេទស្បែក។ បងចង់កម្ម៉ង់ប៉ុន្មានដបដែរ?",
+    orderRefEn: "Order #TK-4029 · 1× 30ml",
+    orderRefKh: "កម្ម៉ង់ #TK-4029 · ១× 30ml",
+  },
+  {
+    id: "tech",
+    labelEn: "Tech",
+    labelKh: "អេឡិចត្រូនិក",
+    shopName: "KHM TECH STUDIO",
+    image: "/images/landing/wireless-earbuds.jpg",
+    productName: "Wireless Earbuds Pro",
+    variantEn: "ANC · 6-Month Warranty",
+    variantKh: "ANC · ធានា ៦ ខែ",
+    price: "$35.00",
+    stockEn: "8 in stock",
+    stockKh: "សល់ ៨ ឈុត",
+    tagEn: "Gadgets",
+    tagKh: "គ្រឿងអេឡិចត្រូនិក",
+    buyerMsg: "Earbuds ni mean warranty ot? tlai ponman?",
+    buyerConfirmKh: "អរគុណបង! យក Earbuds ១ ឈុត លេខ 012 884 921 បឹងកេងកង",
+    aiReplyKh:
+      "បាទបង! Wireless Earbuds Pro មានធានា ៦ ខែ នៅសល់ស្តុក ៨ ឈុត តម្លៃ $35.00។ បងចង់ឱ្យខ្ញុំរៀបចំសន្លឹក KHQR ជូនទេ?",
+    orderRefEn: "Order #TK-4082 · 1× Set",
+    orderRefKh: "កម្ម៉ង់ #TK-4082 · ១× ឈុត",
+  },
+  {
+    id: "cafe",
+    labelEn: "Café",
+    labelKh: "កាហ្វេ",
+    shopName: "SORA CAFE & BAKERY",
+    image: "/images/landing/matcha-coffee-box.jpg",
+    productName: "Matcha & Pastry Box",
+    variantEn: "Fresh Daily · Iced Matcha",
+    variantKh: "ធ្វើថ្មីរាល់ថ្ងៃ · ម៉ាត់ឆា",
+    price: "$12.00",
+    stockEn: "15 boxes left",
+    stockKh: "សល់ ១៥ ប្រអប់",
+    tagEn: "Food & Drink",
+    tagKh: "អាហារ និងភេសជ្ជៈ",
+    buyerMsg: "Bong matcha box ni mean deliver BKK ot? tlai ponman?",
+    buyerConfirmKh: "អរគុណបង! យក Matcha Box ១ ប្រអប់ លេខ 012 884 921 បឹងកេងកង",
+    aiReplyKh:
+      "ចាសបង! ឈុត Matcha & Pastry Box តម្លៃ $12.00 ធ្វើថ្មីៗ មានដឹកជូនដល់បឹងកេងកង ៣០ នាទី។ បងចង់យកប៉ុន្មានប្រអប់ដែរ?",
+    orderRefEn: "Order #TK-4105 · 1× Box",
+    orderRefKh: "កម្ម៉ង់ #TK-4105 · ១× ប្រអប់",
+  },
+  {
+    id: "fashion",
+    labelEn: "Fashion",
+    labelKh: "សម្លៀកបំពាក់",
+    shopName: "BKK FASHION STUDIO",
+    image: "/images/landing/streetwear-tee.png",
+    productName: "Oversized Heavy Tee",
+    variantEn: "Matte Black · Size L",
+    variantKh: "ពណ៌ខ្មៅ · ទំហំ L",
+    price: "$18.00",
+    stockEn: "7 left in L",
+    stockKh: "សល់ ៧ អាវ",
+    tagEn: "Apparel",
+    tagKh: "សម្លៀកបំពាក់",
+    buyerMsg: "Bong aov ni mean size L ot? tlai ponman?",
+    buyerConfirmKh: "អរគុណបង! យក size L ១ អាវ លេខ 012 884 921 បឹងកេងកង",
+    aiReplyKh:
+      "ចាសបង! អាវ Oversized Heavy Tee ទំហំ L មានស្តុក ៧ អាវ តម្លៃ $18.00។ បងចង់កម្ម៉ង់ប៉ុន្មានអាវដែរ?",
+    orderRefEn: "Order #TK-4029 · 1× Size L",
+    orderRefKh: "កម្ម៉ង់ #TK-4029 · ១× ទំហំ L",
+  },
+] as const;
 
 interface InboxChannelPill {
   id: "messenger" | "tiktok" | "instagram" | "telegram";
   label: string;
   name: string;
-  active?: boolean;
 }
 
 const UNIFIED_CHANNELS: readonly InboxChannelPill[] = [
-  { id: "messenger", label: "FB", name: "Facebook Messenger", active: true },
+  { id: "messenger", label: "FB", name: "Facebook Messenger" },
   { id: "tiktok", label: "TikTok", name: "TikTok" },
   { id: "instagram", label: "IG", name: "Instagram" },
   { id: "telegram", label: "TG", name: "Telegram" },
@@ -65,9 +151,11 @@ function getPaneTransitionClass(
 export function PhoneAppScreens({
   lang,
   activeChapter,
+  activeChannelIndex = 0,
   obsidianMix,
 }: PhoneAppScreensProps) {
-  const [selectedSize, setSelectedSize] = useState<ShirtSize>("L");
+  const [selectedPresetId, setSelectedPresetId] =
+    useState<BusinessPresetId>("beauty");
   const [khqrPreviewChecked, setKhqrPreviewChecked] = useState(false);
   const [aiPaused, setAiPaused] = useState(true);
 
@@ -77,9 +165,16 @@ export function PhoneAppScreens({
     ? "font-khmer leading-relaxed tracking-normal"
     : "font-display";
   const isDarkSurface = obsidianMix > 0.55 || activeChapter === 3;
-  const activeStockText = formatStockForSize(s.stockCount, selectedSize);
-  const activeVariantText = formatVariantForSize(s.productSku, selectedSize);
-  const activeOrderRef = formatVariantForSize(s.khqrOrderRef, selectedSize);
+  const preset =
+    BUSINESS_PRESETS.find((item) => item.id === selectedPresetId) ??
+    BUSINESS_PRESETS[0];
+  const syncedChannelIdx =
+    ((activeChannelIndex % UNIFIED_CHANNELS.length) + UNIFIED_CHANNELS.length) %
+    UNIFIED_CHANNELS.length;
+  const syncedChannel = UNIFIED_CHANNELS[syncedChannelIdx];
+  const activeStockText = isKh ? preset.stockKh : preset.stockEn;
+  const activeVariantText = isKh ? preset.variantKh : preset.variantEn;
+  const activeOrderRef = isKh ? preset.orderRefKh : preset.orderRefEn;
 
   return (
     <div
@@ -123,31 +218,31 @@ export function PhoneAppScreens({
           className="mb-2.5 grid grid-cols-4 gap-1 border-b border-black/[0.07] pb-2.5"
           aria-label="Facebook Messenger, TikTok, Instagram, Telegram"
         >
-          {UNIFIED_CHANNELS.map((channel) => (
-            <div
-              key={channel.id}
-              title={channel.name}
-              className={`relative flex items-center justify-center gap-1 rounded-lg px-1 py-1 text-[8.5px] font-semibold transition-colors ${
-                channel.active
-                  ? "bg-[#111215] text-white shadow-[0_2px_8px_rgba(13,13,16,0.16)]"
-                  : "border border-black/[0.07] bg-[#F6F7F9] text-[#3F4450]"
-              }`}
-            >
-              <ChannelBrandGlyph
-                channel={channel.id}
-                inverted={Boolean(channel.active)}
-              />
-              <span className="truncate font-display leading-none">
-                {channel.label}
-              </span>
-              {!channel.active ? (
-                <span
-                  aria-hidden="true"
-                  className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-[#00897B] ring-1 ring-white"
-                />
-              ) : null}
-            </div>
-          ))}
+          {UNIFIED_CHANNELS.map((channel, idx) => {
+            const isActive = idx === syncedChannelIdx;
+            return (
+              <div
+                key={channel.id}
+                title={channel.name}
+                className={`relative flex items-center justify-center gap-1 rounded-lg px-1 py-1 text-[8.5px] font-semibold transition-colors ${
+                  isActive
+                    ? "bg-[#111215] text-white shadow-[0_2px_8px_rgba(13,13,16,0.16)]"
+                    : "border border-black/[0.07] bg-[#F6F7F9] text-[#3F4450]"
+                }`}
+              >
+                <ChannelBrandGlyph channel={channel.id} inverted={isActive} />
+                <span className="truncate font-display leading-none">
+                  {channel.label}
+                </span>
+                {!isActive ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-[#00897B] ring-1 ring-white"
+                  />
+                ) : null}
+              </div>
+            );
+          })}
         </div>
 
         {/* Active Buyer Thread Row */}
@@ -159,7 +254,7 @@ export function PhoneAppScreens({
                 aria-hidden="true"
                 className="absolute -bottom-0.5 -right-0.5 grid h-3.5 w-3.5 place-items-center rounded-full bg-white shadow-sm ring-1 ring-black/[0.08]"
               >
-                <ChannelBrandGlyph channel="messenger" compact />
+                <ChannelBrandGlyph channel={syncedChannel.id} compact />
               </span>
             </div>
             <div className="min-w-0">
@@ -190,13 +285,13 @@ export function PhoneAppScreens({
             ·
           </span>
           <span className="truncate font-display font-semibold text-[#1D1D1F]">
-            {s.productName}
+            {preset.productName}
           </span>
         </div>
 
         {/* Incoming Buyer Chat Bubble */}
         <div className="mb-3 max-w-[90%] self-start rounded-[16px] rounded-bl-[5px] bg-[#F1F2F6] px-3 py-2 text-[11.5px] leading-[1.42] text-[#0D0D10]">
-          {s.buyerMessage}
+          {preset.buyerMsg}
         </div>
 
         {/* Live Matched Product Chip */}
@@ -213,14 +308,14 @@ export function PhoneAppScreens({
             <span
               className={`shrink-0 rounded-full bg-[#00897B]/10 px-2 py-0.5 text-[9px] font-semibold tabular-nums text-[#00695C] ${khClass}`}
             >
-              {s.stockCount}
+              {activeStockText}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
             <Image
-              src="/images/landing/streetwear-tee.png"
-              alt={s.productName}
+              src={preset.image}
+              alt={preset.productName}
               width={96}
               height={96}
               unoptimized
@@ -228,16 +323,16 @@ export function PhoneAppScreens({
             />
             <div className="min-w-0 flex-1">
               <div className="truncate text-[10.5px] font-semibold leading-tight text-[#0D0D10]">
-                {s.productName}
+                {preset.productName}
               </div>
               <div className="mt-0.5 flex items-center gap-1.5 text-[9.5px] text-[#646975]">
                 <span className="shrink-0 font-bold tabular-nums text-[#0D0D10]">
-                  {s.productPrice}
+                  {preset.price}
                 </span>
                 <span aria-hidden="true" className="text-[#C2C6D0]">
                   ·
                 </span>
-                <span className={`truncate ${khClass}`}>{s.productSku}</span>
+                <span className={`truncate ${khClass}`}>{activeVariantText}</span>
               </div>
             </div>
           </div>
@@ -246,7 +341,7 @@ export function PhoneAppScreens({
             <span
               className={`rounded-full border border-black/[0.07] bg-white px-2 py-0.5 text-[8.5px] font-medium text-[#4B505C] ${khClass}`}
             >
-              {isKh ? "សួរទំហំ L" : "Size L"}
+              {isKh ? preset.tagKh : preset.tagEn}
             </span>
             <span
               className={`rounded-full border border-black/[0.07] bg-white px-2 py-0.5 text-[8.5px] font-medium text-[#4B505C] ${khClass}`}
@@ -327,7 +422,7 @@ export function PhoneAppScreens({
 
         {/* Compact Buyer Prompt */}
         <div className="mb-2 max-w-[90%] self-start rounded-[14px] rounded-bl-[4px] bg-[#F1F2F6] px-2.5 py-1.5 text-[10.5px] leading-[1.38] text-[#1D1D1F]">
-          {s.buyerMessage}
+          {preset.buyerMsg}
         </div>
 
         {/* Crisp Saved Catalog Match Card */}
@@ -347,8 +442,8 @@ export function PhoneAppScreens({
 
           <div className="flex items-center gap-2.5">
             <Image
-              src="/images/landing/streetwear-tee.png"
-              alt={s.productName}
+              src={preset.image}
+              alt={preset.productName}
               width={96}
               height={96}
               unoptimized
@@ -356,7 +451,7 @@ export function PhoneAppScreens({
             />
             <div className="min-w-0 flex-1">
               <div className="truncate text-[11px] font-semibold leading-tight text-[#0D0D10]">
-                {s.productName}
+                {preset.productName}
               </div>
               <div
                 className={`mt-0.5 truncate text-[9.5px] font-medium text-[#7A7F8C] ${khClass}`}
@@ -364,33 +459,37 @@ export function PhoneAppScreens({
                 {activeVariantText}
               </div>
               <div className="mt-1 text-[13px] font-bold tabular-nums leading-none text-[#0D0D10]">
-                {s.productPrice}
+                {preset.price}
               </div>
             </div>
           </div>
 
-          {/* Interactive Size Selector Pills */}
-          <div className="mt-2.5 flex items-center justify-between border-t border-black/[0.06] pt-2">
-            <span className={`text-[9.5px] font-medium text-[#646975] ${khClass}`}>
-              {s.sizeLabel}
-            </span>
-            <div className="flex items-center gap-1.5" role="group" aria-label={s.sizeLabel}>
-              {SHIRT_SIZES.map((size) => {
-                const isSelected = selectedSize === size;
+          {/* Interactive Business Switcher Pills (Beauty · Tech · Café · Fashion) */}
+          <div className="mt-2.5 border-t border-black/[0.06] pt-2">
+            <div
+              className="grid grid-cols-4 gap-1"
+              role="group"
+              aria-label={s.sizeLabel}
+            >
+              {BUSINESS_PRESETS.map((item) => {
+                const isSelected = selectedPresetId === item.id;
                 return (
                   <button
-                    key={size}
+                    key={item.id}
                     type="button"
                     tabIndex={activeChapter === 1 ? 0 : -1}
                     aria-pressed={isSelected}
-                    onClick={() => setSelectedSize(size)}
-                    className={`min-w-[28px] cursor-pointer rounded-full px-2 py-0.5 text-[10px] font-semibold transition-colors ${
+                    onClick={() => {
+                      setSelectedPresetId(item.id);
+                      setKhqrPreviewChecked(false);
+                    }}
+                    className={`cursor-pointer truncate rounded-full px-1.5 py-1 text-[9px] font-semibold transition-colors ${khClass} ${
                       isSelected
                         ? "bg-[#111215] text-white"
                         : "border border-black/[0.1] bg-[#F6F7F9] text-[#454954] hover:border-black/25 hover:text-[#0D0D10]"
                     }`}
                   >
-                    {size}
+                    {isKh ? item.labelKh : item.labelEn}
                   </button>
                 );
               })}
@@ -406,7 +505,7 @@ export function PhoneAppScreens({
             {s.aiReplyBadge}
           </span>
           <div className="font-khmer max-w-[94%] rounded-[16px] rounded-br-[5px] bg-[#111215] px-3 py-2 text-[10.5px] leading-relaxed tracking-normal text-white">
-            {s.aiReplyKhmer}
+            {preset.aiReplyKh}
           </div>
         </div>
       </div>
@@ -443,12 +542,12 @@ export function PhoneAppScreens({
           <div className="flex flex-1 flex-col px-3 pb-2.5 pt-2.5">
             <div className="pr-4">
               <div className="truncate font-display text-[10.5px] font-semibold tracking-[0.04em] text-[#0D0D10]">
-                {s.khqrRecipient.toUpperCase()}
+                {preset.shopName}
               </div>
               <div className="mt-0.5 flex items-baseline justify-between gap-2">
                 <div className="flex items-baseline gap-1">
                   <span className="font-display text-[18px] font-bold tracking-[-0.03em] tabular-nums leading-none text-[#0D0D10]">
-                    {s.productPrice}
+                    {preset.price}
                   </span>
                   <span className="font-display text-[9.5px] font-semibold text-[#5C606B]">
                     USD
@@ -615,8 +714,8 @@ export function PhoneAppScreens({
         {/* Manual Handover / COD Pending Fulfillment Chip */}
         <div className="mb-3 flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-[#1A1C22] p-2">
           <Image
-            src="/images/landing/streetwear-tee.png"
-            alt={s.productName}
+            src={preset.image}
+            alt={preset.productName}
             width={96}
             height={96}
             unoptimized
@@ -625,10 +724,10 @@ export function PhoneAppScreens({
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-1.5">
               <span className="truncate text-[10px] font-semibold text-[#F5F5F7]">
-                {s.productName}
+                {preset.productName}
               </span>
               <span className="shrink-0 text-[10px] font-semibold tabular-nums text-[#D5D8E2]">
-                {s.productPrice}
+                {preset.price}
               </span>
             </div>
             <div
@@ -645,7 +744,7 @@ export function PhoneAppScreens({
             {s.buyerHandle} · 2:16 PM
           </span>
           <div className="font-khmer max-w-[92%] rounded-[16px] rounded-bl-[5px] border border-white/[0.08] bg-[#1C1E26] px-3 py-2 text-[10.5px] leading-relaxed tracking-normal text-[#E9ECF4]">
-            អរគុណបង! យក size L ១ អាវ លេខ 012 884 921 បឹងកេងកង
+            {preset.buyerConfirmKh}
           </div>
         </div>
 

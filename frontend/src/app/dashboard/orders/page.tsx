@@ -10,6 +10,7 @@ import { OrderFulfillment } from "@/components/OrderFulfillment";
 import { makeFulfillmentSender, paymentLabel, shipmentLabel } from "@/lib/fulfillment";
 import { MerchantState } from "@/components/MerchantState";
 import { apiErrorMessage } from "@/lib/errors";
+import { useMerchantQuery } from "@/lib/merchant-query";
 
 const formatDateSafe = (dateStr?: string) => {
   if (!dateStr) return "Recent";
@@ -47,6 +48,8 @@ function OrdersSession() {
   const [loadStatus, setLoadStatus] = useState(0);
   const requestSequence = useRef(0);
   const { token, user } = useAuth();
+  const isOwner = user?.role === 'OWNER';
+  const integrations = useMerchantQuery<{ shop_id?: string | null; bakong_merchant_id?: string }>('/seller/integrations', true);
   const sendFulfillment = useMemo(() => ({ token, send: makeFulfillmentSender() }), [token]).send;
   const sessionRef = useRef(token);
   useLayoutEffect(() => { sessionRef.current = token; return () => { sessionRef.current = null; }; }, [token]);
@@ -75,6 +78,12 @@ function OrdersSession() {
   useEffect(() => { void fetchOrders(page); }, [page, fetchOrders]);
 
   const isSettled = (order: OrderView) => ['OWNER_ATTESTED_KHQR', 'OWNER_ATTESTED_COD'].includes(order.payment_status);
+  const needsOwnerKhqrAttestation = (order: OrderView) =>
+    isOwner &&
+    order.payment_method === 'KHQR' &&
+    order.payment_status === 'UNPAID' &&
+    order.status === 'PENDING' &&
+    !order.legacy_shipping_unverified;
   const getStatusBadge = (order: OrderView) => <div className="space-y-1 text-[10px] leading-relaxed whitespace-normal">
     <Badge>{order.order_status || 'LEGACY_UNKNOWN'}</Badge>
     <p>{paymentLabel(order.payment_status)}</p><p>{shipmentLabel(order.shipment_status)}</p>
@@ -327,6 +336,12 @@ function OrdersSession() {
                         </div>
                       </div>
 
+                      {needsOwnerKhqrAttestation(order) && (
+                        <p className="flex items-center gap-1.5 rounded-xl border border-amber-200/80 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800">
+                          <QrCode size={12} className="shrink-0 text-[#00938C]" />
+                          Owner KHQR bank attestation required before packing
+                        </p>
+                      )}
                       <Button variant="secondary" onClick={() => setFulfillmentOrder(order)}>Manage fulfillment</Button>
                       {order.shipment?.error_code && <p className="text-xs text-rose-700">{order.shipment.error_code}</p>}
                     </div>
@@ -402,7 +417,14 @@ function OrdersSession() {
                           {getStatusBadge(order)}
                         </td>
                         <td className="px-5 py-3.5">
-                          <Button variant="secondary" onClick={() => setFulfillmentOrder(order)}>Manage fulfillment</Button>
+                          <div className="flex flex-col items-start gap-1">
+                            <Button variant="secondary" onClick={() => setFulfillmentOrder(order)}>Manage fulfillment</Button>
+                            {needsOwnerKhqrAttestation(order) && (
+                              <span className="text-[10px] font-semibold text-amber-800">
+                                Attest KHQR receipt before packing
+                              </span>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -421,7 +443,9 @@ function OrdersSession() {
           <Button variant="secondary" disabled={isLoading || (page + 1) * limit >= total} onClick={() => { setIsLoading(true); setPage(previous => previous + 1); }}>Next</Button>
         </div>
       </div>
-      {fulfillmentOrder && <OrderFulfillment key={fulfillmentOrder.id} order={fulfillmentOrder} owner={user?.role === 'OWNER'}
+      {fulfillmentOrder && <OrderFulfillment key={fulfillmentOrder.id} order={fulfillmentOrder} owner={isOwner}
+        merchantId={integrations.data?.bakong_merchant_id || undefined}
+        shopId={user?.shop_id || integrations.data?.shop_id || undefined}
         send={sendFulfillment} onClose={() => setFulfillmentOrder(null)} onSaved={() => fetchOrders(page)} />}
 
     </div>

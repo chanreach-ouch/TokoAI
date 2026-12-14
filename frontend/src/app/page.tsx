@@ -14,8 +14,8 @@ import type { LandingLang } from "@/components/landing/types";
 const NAV_COPY = {
   en: {
     skip: "Skip to main content",
-    walkthrough: "How it works",
-    howItWorks: "Your day",
+    walkthrough: "AI agent",
+    howItWorks: "SaaS system",
     liveTrace: "Try it live",
     faqs: "FAQs",
     signIn: "Sign in",
@@ -23,8 +23,8 @@ const NAV_COPY = {
   },
   kh: {
     skip: "រំលងទៅមាតិកាសំខាន់",
-    walkthrough: "របៀបដំណើរការ",
-    howItWorks: "ជីវិតលក់ដូរ",
+    walkthrough: "ជំនួយការ AI",
+    howItWorks: "ប្រព័ន្ធ SaaS",
     liveTrace: "សាកល្បងផ្ទាល់",
     faqs: "សំណួរញឹកញាប់",
     signIn: "ចូលគណនី",
@@ -221,10 +221,10 @@ export default function LandingPage() {
           onModelProgress={handleModelProgress}
         />
 
-        {/* Chapter 5: Premotio Tilted Kinetic Marquee Wall (Obsidian -> Pure White handover) */}
+        {/* Section 02: Clean Interactive TokoAI Merchant SaaS System */}
         <KineticGalleryWall lang={lang} />
 
-        {/* Chapter 6: Premotio-Style Interactive Khmer DM & Deterministic Tool-Call Trace */}
+        {/* Section 03: Flagship Live 4-App Multi-Business Chat Sandbox + 3D KHQR */}
         <PremotioToolTrace lang={lang} />
 
         {/* Chapters 7–8: 3D Capability Deck, Smooth FAQs & Pure-Black Ticker Finale */}

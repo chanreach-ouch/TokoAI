@@ -21,7 +21,7 @@ import test_payments_postgres as payment_fixtures
 
 payment_database = payment_fixtures.payment_database
 
-HEAD = '20261119_0007'
+HEAD = '20261214_0008'
 
 
 async def pre_channel_fixture(connection):

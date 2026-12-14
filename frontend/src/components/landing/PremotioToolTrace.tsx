@@ -15,6 +15,8 @@ import type { LandingLang } from "./types";
 
 interface SampleProduct {
   id: string;
+  category: string;
+  shopName: string;
   name: string;
   khName: string;
   sku: string;
@@ -42,59 +44,103 @@ interface ActivePassState {
 
 const SAMPLE_CATALOG: readonly SampleProduct[] = [
   {
-    id: "tote",
-    name: "Heavy Canvas Tote",
-    khName: "កាបូប Heavy Canvas Tote",
-    sku: "SKU-TOTE-ECR",
-    price: 14,
-    stock: 9,
-    sizes: "One Size · Natural Ecru",
-    image: "/images/landing/canvas-tote.png",
-    keywords: ["tote", "bag", "ecru", "កាបូប", "កាប៊ូប"],
+    id: "serum",
+    category: "Skincare",
+    shopName: "MALIS SKINCARE PP",
+    name: "Glow Vitamin C Serum",
+    khName: "សេរ៉ូម Glow Vitamin C",
+    sku: "30ml",
+    price: 16,
+    stock: 12,
+    sizes: "30ml · All Skin Types",
+    image: "/images/landing/skincare-serum.jpg",
+    keywords: [
+      "serum",
+      "skin",
+      "cream",
+      "skincare",
+      "beauty",
+      "cosmetic",
+      "vitamin",
+      "សេរ៉ូម",
+      "ស្បែក",
+      "គ្រឿងសម្អាង",
+    ],
   },
   {
-    id: "jacket",
-    name: "Minimalist Work Jacket",
-    khName: "អាវក្រៅ Minimalist Work Jacket",
-    sku: "SKU-JKT-OLV",
-    price: 42,
-    stock: 4,
-    sizes: "M / L · Olive Twill",
-    image: "/images/landing/work-jacket.png",
-    keywords: ["jacket", "olive", "coat", "អាវក្រៅ", "អូលីវ"],
+    id: "earbuds",
+    category: "Electronics",
+    shopName: "KHM TECH STUDIO",
+    name: "Wireless Earbuds Pro",
+    khName: "កាស Wireless Earbuds Pro",
+    sku: "ANC",
+    price: 35,
+    stock: 8,
+    sizes: "ANC · 6-Month Warranty",
+    image: "/images/landing/wireless-earbuds.jpg",
+    keywords: [
+      "earbud",
+      "airpod",
+      "tech",
+      "phone",
+      "gadget",
+      "warranty",
+      "watch",
+      "charger",
+      "កាស",
+      "ទូរស័ព្ទ",
+    ],
   },
   {
-    id: "denim",
-    name: "Relaxed Indigo Denim",
-    khName: "ខោខូវប៊យ Relaxed Indigo Denim",
-    sku: "SKU-DNM-IND",
-    price: 28,
-    stock: 4,
-    sizes: "30 / 32 / 34 · Indigo",
-    image: "/images/landing/relaxed-denim.png",
-    keywords: ["denim", "jean", "pants", "32", "ខោ", "ខូវប៊យ"],
-  },
-  {
-    id: "sneaker",
-    name: "Court Low Sneaker",
-    khName: "ស្បែកជើង Court Low Sneaker",
-    sku: "SKU-SNK-CHK",
-    price: 48,
-    stock: 5,
-    sizes: "40 / 41 / 42 · Chalk",
-    image: "/images/landing/minimal-sneaker.png",
-    keywords: ["sneaker", "shoe", "42", "ស្បែកជើង"],
+    id: "matcha",
+    category: "Café & Food",
+    shopName: "SORA CAFE & BAKERY",
+    name: "Matcha & Pastry Box",
+    khName: "ឈុត Matcha & Pastry Box",
+    sku: "Fresh Box",
+    price: 12,
+    stock: 15,
+    sizes: "Iced Matcha + 2 Pastries",
+    image: "/images/landing/matcha-coffee-box.jpg",
+    keywords: [
+      "matcha",
+      "coffee",
+      "cafe",
+      "cake",
+      "pastry",
+      "food",
+      "box",
+      "កាហ្វេ",
+      "ម៉ាត់ឆា",
+      "នំ",
+      "ប្រអប់",
+    ],
   },
   {
     id: "tee",
+    category: "Fashion",
+    shopName: "BKK FASHION STUDIO",
     name: "Oversized Heavy Tee",
     khName: "អាវយឺត Oversized Heavy Tee",
-    sku: "SKU-TEE-BLK",
+    sku: "Size L",
     price: 18,
     stock: 7,
     sizes: "M / L / XL · Matte Black",
     image: "/images/landing/streetwear-tee.png",
-    keywords: ["tee", "shirt", "aov", "អាវ", "size l", "heavy"],
+    keywords: ["tee", "shirt", "aov", "អាវ", "size l", "heavy", "fashion"],
+  },
+  {
+    id: "tote",
+    category: "Accessories & Gifts",
+    shopName: "PHNOM PENH GIFTS",
+    name: "Heavy Canvas Tote",
+    khName: "កាបូប Heavy Canvas Tote",
+    sku: "Ecru",
+    price: 14,
+    stock: 9,
+    sizes: "One Size · Natural Ecru",
+    image: "/images/landing/canvas-tote.png",
+    keywords: ["tote", "bag", "gift", "ecru", "កាបូប", "កាប៊ូប"],
   },
 ] as const;
 
@@ -104,7 +150,6 @@ interface SocialChannelMeta {
   id: SocialChannelId;
   label: string;
   buyerHandle: string;
-  dotColor: string;
 }
 
 const SOCIAL_CHANNELS: readonly SocialChannelMeta[] = [
@@ -112,49 +157,44 @@ const SOCIAL_CHANNELS: readonly SocialChannelMeta[] = [
     id: "messenger",
     label: "Messenger",
     buyerHandle: "Sokha Phan",
-    dotColor: "#0084FF",
   },
   {
     id: "tiktok",
     label: "TikTok",
     buyerHandle: "@dara_khm",
-    dotColor: "#5EEAD4",
   },
   {
     id: "instagram",
     label: "Instagram",
     buyerHandle: "@nita.pp",
-    dotColor: "#F472B6",
   },
   {
     id: "telegram",
     label: "Telegram",
     buyerHandle: "@vanna_kh",
-    dotColor: "#38BDF8",
   },
 ] as const;
 
 const SANDBOX_COPY = {
   en: {
-    indexLabel: "06 / Try It Live",
-    headlineTop: "Try chatting with TokoAI",
-    headlineBottomPrefix: "right",
-    headlineAccent: "(now)",
+    indexLabel: "03 / Try It Live",
+    headlineTop: "Test a real Khmer chat",
+    headlineAccent: "yourself.",
     subtitle:
-      "Pick a social app and type any Khmer, Khmeringlish, or English buyer message — or tap Pause AI to reply yourself. Move your cursor over the KHQR card to tilt it in 3D.",
-    liveBadge: "AI replying for you",
-    pausedBadge: "AI paused · You're replying",
+      "Works for skincare, tech, food, fashion, or any business. Pick an app and test any Khmer or English customer message — or pause AI to reply yourself.",
+    liveBadge: "AI active",
+    pausedBadge: "AI paused",
     pauseBtn: "Pause AI",
     resumeBtn: "Resume AI",
     resetBtn: "Reset",
     quickPrompts: [
-      "Bong tote bag ni mean stock ot? tlai ponman?",
-      "យក ២ ផ្ញើ QR មកបង",
-      "Can I pay COD in Phnom Penh? Denim 32",
-      "Work jacket size M mean ot?",
+      "Bong serum ni brer ban skin sensitive ot? tlai ponman?",
+      "Earbuds ni mean warranty ot? យក ១ ផ្ញើ QR",
+      "យក Matcha ២ ប្រអប់ ដឹកមកបឹងកេងកង COD បានអត់បង?",
+      "Aov size L mean stock ot?",
     ],
     buyerPlaceholder:
-      "Type a buyer message (e.g. “tote 2 qr” or “jacket tlai ponman?”)...",
+      "Type any customer message (e.g. “serum 2 qr”, “earbuds”, “matcha cod”)...",
     ownerPlaceholder: "AI paused — type your own reply to the buyer...",
     ownerModeNotice:
       "You're in control · AI is paused on this chat. Your next message goes straight from you.",
@@ -172,25 +212,24 @@ const SANDBOX_COPY = {
       "Sample shop preview · Real social app links and payment checks stay in your control during Early Access.",
   },
   kh: {
-    indexLabel: "០៦ / សាកល្បងផ្ទាល់",
-    headlineTop: "សាកឆាតលេងជាមួយ TokoAI",
-    headlineBottomPrefix: "ភ្លាមៗ",
-    headlineAccent: "(ឥឡូវនេះ)",
+    indexLabel: "០៣ / សាកល្បងផ្ទាល់",
+    headlineTop: "សាកឆាតជាភាសាខ្មែរ",
+    headlineAccent: "ដោយផ្ទាល់។",
     subtitle:
-      "ជ្រើសរើសកម្មវិធីសង្គម រួចវាយសារខ្មែរ ខ្មែរឡាតាំង ឬអង់គ្លេសខាងក្រោម ឬចុចផ្អាក AI ដើម្បីឆ្លើយផ្ទាល់។ រំកិលកណ្តុរលើសន្លឹក KHQR ខាងស្តាំដើម្បីមើលពន្លឺ 3D។",
-    liveBadge: "AI កំពុងជួយឆ្លើយ",
-    pausedBadge: "បានផ្អាក AI · បងកំពុងឆ្លើយ",
+      "ប្រើបានទាំងគ្រឿងសម្អាង អេឡិចត្រូនិក អាហារ សម្លៀកបំពាក់ ឬគ្រប់អាជីវកម្ម។ ជ្រើសរើសកម្មវិធីសង្គម រួចសាកវាយសារខ្មែរ ឬអង់គ្លេសខាងក្រោម ឬផ្អាក AI ដើម្បីឆ្លើយផ្ទាល់។",
+    liveBadge: "AI កំពុងឆ្លើយ",
+    pausedBadge: "បានផ្អាក AI",
     pauseBtn: "ផ្អាក AI",
     resumeBtn: "បើក AI វិញ",
     resetBtn: "ចាប់ផ្តើមឡើងវិញ",
     quickPrompts: [
-      "Bong tote bag ni mean stock ot? tlai ponman?",
-      "យក ២ ផ្ញើ QR មកបង",
-      "Can I pay COD in Phnom Penh? Denim 32",
-      "Work jacket size M mean ot?",
+      "Bong serum ni brer ban skin sensitive ot? tlai ponman?",
+      "Earbuds ni mean warranty ot? យក ១ ផ្ញើ QR",
+      "យក Matcha ២ ប្រអប់ ដឹកមកបឹងកេងកង COD បានអត់បង?",
+      "Aov size L mean stock ot?",
     ],
     buyerPlaceholder:
-      "វាយសារភ្ញៀវ (ឧ. «យកកាបូប ២ ផ្ញើ QR» ឬ «jacket tlai ponman?»)...",
+      "វាយសារភ្ញៀវ (ឧ. «យកសេរ៉ូម ២ ផ្ញើ QR» ឬ «earbuds tlai ponman?»)...",
     ownerPlaceholder: "បានផ្អាក AI — វាយសារឆ្លើយផ្ទាល់ទៅកាន់ភ្ញៀវ...",
     ownerModeNotice:
       "បងជាអ្នកគ្រប់គ្រង · បានផ្អាក AI លើឆាតនេះហើយ។ សារបន្ទាប់នឹងផ្ញើចេញពីបងផ្ទាល់។",
@@ -338,13 +377,13 @@ const INITIAL_MESSAGES: readonly SandboxMessage[] = [
   {
     id: "init-1",
     sender: "buyer",
-    text: "Bong tote bag ni mean stock ot? tlai ponman?",
+    text: "Bong serum ni brer ban skin sensitive ot? tlai ponman?",
   },
   {
     id: "init-2",
     sender: "ai",
-    text: "ចាសបង! កាបូប Heavy Canvas Tote (One Size · Natural Ecru) នៅមានស្តុក ៩ តម្លៃ $14.00 ណាបង។ បងចង់យកប៉ុន្មាន ដើម្បីខ្ញុំរៀបចំសន្លឹក KHQR ជូន?",
-    meta: "Heavy Canvas Tote · $14.00 · 9 in stock",
+    text: "ចាសបង! សេរ៉ូម Glow Vitamin C (30ml · All Skin Types) ប្រើបានសម្រាប់ស្បែកងាយប្រតិកម្ម នៅមានស្តុក ១២ ដប តម្លៃ $16.00។ បងចង់យកប៉ុន្មានដប ដើម្បីខ្ញុំរៀបចំសន្លឹក KHQR ជូន?",
+    meta: "Glow Vitamin C Serum · $16.00 · 12 in stock",
   },
 ];
 
@@ -487,7 +526,7 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
       id="live-trace"
       data-dark-band="true"
       aria-label={copy.indexLabel}
-      className="scroll-mt-28 relative overflow-hidden bg-[#0A0A0C] py-28 sm:py-36 text-[#F5F5F7]"
+      className="scroll-mt-28 relative overflow-hidden bg-[#0A0A0C] py-24 sm:py-28 lg:py-32 text-[#F5F5F7]"
     >
       {/* Subtle monochrome studio skylight */}
       <div
@@ -495,31 +534,28 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(60% 45% at 72% 48%, rgba(225,35,46,0.08) 0%, rgba(10,10,12,0) 62%), radial-gradient(58% 44% at 24% 12%, rgba(94,234,212,0.06) 0%, rgba(10,10,12,0) 64%)",
+            "radial-gradient(56% 42% at 74% 48%, rgba(225,35,46,0.06) 0%, rgba(10,10,12,0) 64%), radial-gradient(52% 40% at 22% 10%, rgba(255,255,255,0.03) 0%, rgba(10,10,12,0) 64%)",
         }}
       />
 
       <div className="relative mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
         {/* Wide Editorial Header */}
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <p
-              className={`text-xs font-semibold tracking-[0.06em] tabular-nums text-[#8E93A0] ${khClass}`}
+              className={`text-xs font-medium tracking-[0.04em] tabular-nums text-[#8E93A0] ${khClass}`}
             >
               {copy.indexLabel}
             </p>
             <h2
-              className={`mt-4 text-[2.6rem] sm:text-[3.6rem] lg:text-[4.65rem] font-bold text-white ${
+              className={`mt-3.5 text-[2.5rem] sm:text-[3.5rem] lg:text-[4.5rem] font-bold text-white ${
                 isKh
                   ? "font-khmer font-semibold leading-[1.34] tracking-normal"
-                  : "font-display leading-[0.94] tracking-[-0.032em]"
+                  : "font-display leading-[0.95] tracking-[-0.032em]"
               }`}
             >
               <span className="block">{copy.headlineTop}</span>
-              <span className="block">
-                {copy.headlineBottomPrefix}{" "}
-                <span className="text-[#5EEAD4]">{copy.headlineAccent}</span>
-              </span>
+              <span className="block text-[#5EEAD4]">{copy.headlineAccent}</span>
             </h2>
           </div>
 
@@ -533,36 +569,54 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
         </div>
 
         {/* Main 12-Column Interactive Stage: Live Typing Sandbox (Left) + Physical 3D KHQR Pass (Right) */}
-        <div className="mt-14 sm:mt-16 grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="mt-10 sm:mt-12 grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
           {/* LEFT (7 cols): REAL Interactive Khmer / Khmeringlish Live Chat Sandbox */}
-          <div className="lg:col-span-7 flex flex-col overflow-hidden rounded-[28px] border border-white/[0.10] bg-[#111216] shadow-[0_38px_100px_-32px_rgba(0,0,0,0.9)]">
-            {/* Sandbox Control Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#15171D] px-5 sm:px-6 py-4">
-              <span
-                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${khClass} ${
-                  aiPaused
-                    ? "border-[#FCA5A5]/25 bg-[#EF4444]/10 text-[#FCA5A5]"
-                    : "border-[#5EEAD4]/25 bg-[#5EEAD4]/10 text-[#5EEAD4]"
-                }`}
+          <div className="lg:col-span-7 flex flex-col overflow-hidden rounded-2xl border border-white/[0.10] bg-[#111216] shadow-[0_32px_84px_-28px_rgba(0,0,0,0.88)]">
+            {/* Unified Channel Tab Bar + AI Takeover Controls */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#14161B] px-5 sm:px-6">
+              <div
+                role="tablist"
+                aria-label="Choose social channel"
+                className="flex items-center gap-5 overflow-x-auto no-scrollbar"
               >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    aiPaused ? "bg-[#F87171]" : "bg-[#5EEAD4]"
-                  }`}
-                  aria-hidden="true"
-                />
-                {aiPaused ? copy.pausedBadge : copy.liveBadge}
-              </span>
+                {SOCIAL_CHANNELS.map((channel) => {
+                  const isActive = channel.id === channelId;
+                  return (
+                    <button
+                      key={channel.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setChannelId(channel.id)}
+                      className={`shrink-0 border-b-2 py-3.5 text-xs font-medium transition-colors -mb-px focus-visible:outline-none ${
+                        isActive
+                          ? "border-white text-white"
+                          : "border-transparent text-[#8E93A0] hover:text-white"
+                      }`}
+                    >
+                      {channel.label}
+                    </button>
+                  );
+                })}
+              </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5 py-2">
+                <span
+                  className={`hidden sm:inline text-xs font-medium ${khClass} ${
+                    aiPaused ? "text-[#FCA5A5]" : "text-[#5EEAD4]"
+                  }`}
+                >
+                  {aiPaused ? copy.pausedBadge : copy.liveBadge}
+                </span>
+
                 <button
                   type="button"
                   aria-pressed={aiPaused}
                   onClick={() => setAiPaused((prev) => !prev)}
-                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors ${khClass} ${
+                  className={`inline-flex min-h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors ${khClass} ${
                     aiPaused
                       ? "bg-[#5EEAD4] text-[#0A0A0C] hover:bg-[#99F6E4]"
-                      : "border border-white/15 bg-white/[0.08] text-white hover:bg-white/[0.16]"
+                      : "border border-white/15 bg-white/[0.06] text-white hover:bg-white/[0.14]"
                   }`}
                 >
                   {aiPaused ? (
@@ -577,51 +631,15 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
                   type="button"
                   onClick={handleReset}
                   aria-label={copy.resetBtn}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-white/[0.04] text-[#A1A5B0] transition-colors hover:bg-white/[0.12] hover:text-white"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#8E93A0] transition-colors hover:bg-white/[0.08] hover:text-white"
                 >
                   <RotateCcw size={13} aria-hidden="true" />
                 </button>
               </div>
             </div>
 
-            {/* 4-Channel Switcher Strip (Facebook Messenger · TikTok · Instagram · Telegram) */}
-            <div
-              role="tablist"
-              aria-label="Choose social channel"
-              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-white/[0.06] bg-[#121419] px-5 sm:px-6 py-2.5"
-            >
-              {SOCIAL_CHANNELS.map((channel) => {
-                const isActive = channel.id === channelId;
-                return (
-                  <button
-                    key={channel.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setChannelId(channel.id)}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                      isActive
-                        ? "bg-white text-[#0A0A0C]"
-                        : "border border-white/10 bg-white/[0.03] text-[#A1A5B0] hover:border-white/20 hover:text-white"
-                    }`}
-                  >
-                    <span
-                      className="h-1.5 w-1.5 rounded-full"
-                      style={{
-                        backgroundColor: isActive
-                          ? "#00897B"
-                          : channel.dotColor,
-                      }}
-                      aria-hidden="true"
-                    />
-                    <span>{channel.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
             {/* Quick Clickable Phnom Penh Prompts */}
-            <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] px-5 sm:px-6 py-3">
+            <div className="flex flex-wrap items-center gap-1.5 border-b border-white/[0.06] bg-[#121419] px-5 sm:px-6 py-2.5">
               {copy.quickPrompts.map((prompt) => (
                 <button
                   key={prompt}
@@ -630,7 +648,7 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
                     if (aiPaused) setAiPaused(false);
                     sendMessage(prompt);
                   }}
-                  className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#D5D8E2] transition-colors hover:border-white/25 hover:bg-white/[0.10] hover:text-white"
+                  className="rounded-lg bg-white/[0.05] px-2.5 py-1.5 text-left text-xs font-medium text-[#D5D8E2] transition-colors hover:bg-white/[0.11] hover:text-white"
                 >
                   {prompt}
                 </button>
@@ -640,7 +658,7 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
             {/* Live Message Stream */}
             <div
               ref={scrollBoxRef}
-              className="h-[340px] sm:h-[370px] overflow-y-auto px-5 sm:px-6 py-6 space-y-5"
+              className="h-[340px] flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-4"
             >
               {messages.map((msg) => {
                 if (msg.sender === "buyer") {
@@ -649,15 +667,10 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
                       key={msg.id}
                       className="toko-msg-enter flex flex-col items-start"
                     >
-                      <span className="mb-1.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#8E93A0]">
-                        <span
-                          className="h-1.5 w-1.5 rounded-full"
-                          style={{ backgroundColor: activeChannel.dotColor }}
-                          aria-hidden="true"
-                        />
+                      <span className="mb-1.5 text-[11px] font-medium text-[#8E93A0]">
                         {activeChannel.buyerHandle} · {activeChannel.label}
                       </span>
-                      <div className="max-w-[85%] rounded-[20px] rounded-tl-md bg-white/[0.10] px-4 py-3 text-sm sm:text-[15px] leading-[1.55] text-white">
+                      <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-white/[0.09] px-4 py-2.5 text-sm leading-[1.55] text-white">
                         {msg.text}
                       </div>
                     </div>
@@ -675,7 +688,7 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
                       >
                         {copy.ownerTag}
                       </span>
-                      <div className="max-w-[85%] rounded-[20px] rounded-tr-md border border-[#FCA5A5]/25 bg-[#EF4444]/15 px-4 py-3 text-sm sm:text-[15px] leading-[1.55] text-white">
+                      <div className="max-w-[85%] rounded-2xl rounded-tr-sm border border-[#FCA5A5]/20 bg-[#EF4444]/12 px-4 py-2.5 text-sm leading-[1.55] text-white">
                         {msg.text}
                       </div>
                     </div>
@@ -688,15 +701,11 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
                     className="toko-msg-enter flex flex-col items-end"
                   >
                     <span
-                      className={`mb-1.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#5EEAD4] ${khClass}`}
+                      className={`mb-1.5 text-[11px] font-medium text-[#5EEAD4] ${khClass}`}
                     >
-                      <span
-                        className="h-1.5 w-1.5 rounded-full bg-[#5EEAD4]"
-                        aria-hidden="true"
-                      />
                       {copy.aiTag}
                     </span>
-                    <div className="max-w-[88%] rounded-[20px] rounded-tr-md bg-white px-4 py-3.5 text-[#0D0D10] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.55)]">
+                    <div className="max-w-[88%] rounded-2xl rounded-tr-sm bg-white px-4 py-3 text-[#0D0D10] shadow-[0_12px_30px_-14px_rgba(0,0,0,0.55)]">
                       <p className="font-khmer text-[13.5px] sm:text-sm leading-relaxed">
                         {msg.text}
                       </p>
@@ -711,7 +720,7 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
               })}
 
               {aiPaused ? (
-                <div className="toko-msg-enter rounded-2xl border border-[#F87171]/25 bg-[#EF4444]/[0.08] px-4 py-3 text-xs text-[#FCA5A5]">
+                <div className="toko-msg-enter rounded-xl border border-[#F87171]/20 bg-[#EF4444]/[0.08] px-4 py-2.5 text-xs text-[#FCA5A5]">
                   <span className={khClass}>{copy.ownerModeNotice}</span>
                 </div>
               ) : null}
@@ -723,9 +732,9 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
                 e.preventDefault();
                 sendMessage(inputVal);
               }}
-              className="border-t border-white/[0.08] bg-[#14161B] p-4 sm:px-6"
+              className="border-t border-white/[0.08] bg-[#14161B] px-4 py-3.5 sm:px-5"
             >
-              <div className="flex items-center gap-2 rounded-full border border-white/15 bg-[#0C0D10] py-1.5 pl-4 pr-1.5 focus-within:border-[#5EEAD4]/60 transition-colors">
+              <div className="flex items-center gap-2 rounded-xl border border-white/12 bg-[#0C0D10] py-1.5 pl-4 pr-1.5 focus-within:border-white/30 transition-colors">
                 <input
                   type="text"
                   value={inputVal}
@@ -739,7 +748,7 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
                 <button
                   type="submit"
                   aria-label="Send message"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#0A0A0C] transition-transform duration-200 hover:scale-105 active:scale-95"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#0A0A0C] transition-transform duration-200 hover:bg-[#F2F2F5] active:scale-95"
                 >
                   <ArrowUp size={16} aria-hidden="true" />
                 </button>
@@ -748,15 +757,15 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
           </div>
 
           {/* RIGHT (5 cols): Tactile 3D Mouse-Tiltable Official Crimson KHQR / COD Merchant Pass */}
-          <div className="lg:col-span-5 flex flex-col items-center">
+          <div className="lg:col-span-5 flex flex-col items-center lg:items-end justify-between">
             <div
               onPointerMove={handleCardPointerMove}
               onPointerLeave={handleCardPointerLeave}
-              className="w-full max-w-[390px] py-2"
+              className="w-full max-w-[400px]"
             >
               <div
                 ref={cardRef}
-                className="relative overflow-hidden rounded-[28px] bg-white text-[#0D0D10] shadow-[0_44px_95px_-28px_rgba(0,0,0,0.92),0_0_0_1px_rgba(255,255,255,0.14)] will-change-transform"
+                className="relative overflow-hidden rounded-2xl bg-white text-[#0D0D10] shadow-[0_36px_84px_-28px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.12)] will-change-transform"
               >
                 {/* Live Lenticular Cursor Specular Glare */}
                 <div
@@ -784,7 +793,7 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
                 {/* Live Matched Order + Authentic KHQR / COD Body */}
                 <div className="relative z-10 px-6 pb-6 pt-5">
                   <div className="flex items-center gap-3.5 pr-4">
-                    <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-black/[0.08] bg-[#F5F6F8]">
+                    <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-black/[0.08] bg-[#F5F6F8]">
                       <Image
                         src={pass.product.image}
                         alt={pass.product.name}
@@ -796,7 +805,7 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-[11px] font-semibold tracking-[0.05em] text-[#6E6E73]">
-                        STREETWEAR PHNOM PENH
+                        {pass.product.shopName}
                       </p>
                       <p className="truncate font-display text-base font-bold tracking-[-0.02em] text-[#0D0D10]">
                         {pass.product.name}
@@ -816,21 +825,21 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
                         USD
                       </span>
                     </div>
-                    <span className="rounded-full bg-[#00897B]/10 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-[#00695C]">
+                    <span className="text-xs font-semibold tabular-nums text-[#00695C]">
                       {pass.product.stock} in stock
                     </span>
                   </div>
 
                   {pass.mode === "cod" ? (
-                    <div className="my-6 rounded-2xl border border-black/[0.08] bg-[#F6F7F9] p-5 text-center">
+                    <div className="my-6 rounded-xl border border-black/[0.08] bg-[#F6F7F9] p-5 text-center">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full bg-[#0D0D10] px-3 py-1 text-xs font-semibold text-white ${khClass}`}
+                        className={`inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D0D10] ${khClass}`}
                       >
-                        <ShieldCheck size={13} aria-hidden="true" />
+                        <ShieldCheck size={14} aria-hidden="true" />
                         {copy.codBadge}
                       </span>
                       <p
-                        className={`mt-3 text-xs text-[#5C606B] ${
+                        className={`mt-2.5 text-xs text-[#5C606B] ${
                           isKh ? "font-khmer leading-[1.8]" : "leading-[1.55]"
                         }`}
                       >
@@ -842,20 +851,15 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
                       <TactileKhqrMatrix />
 
                       <div
-                        className={`mt-4 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${khClass} ${
+                        className={`mt-4 inline-flex items-center gap-1.5 text-xs font-semibold transition-colors ${khClass} ${
                           pass.ownerChecked
-                            ? "border-[#00897B]/30 bg-[#00897B]/10 text-[#00695C]"
-                            : "border-black/[0.10] bg-[#F6F7F9] text-[#4B505C]"
+                            ? "text-[#00695C]"
+                            : "text-[#5C606B]"
                         }`}
                       >
                         {pass.ownerChecked ? (
                           <Check size={13} aria-hidden="true" />
-                        ) : (
-                          <span
-                            className="h-1.5 w-1.5 rounded-full bg-[#E1232E]"
-                            aria-hidden="true"
-                          />
-                        )}
+                        ) : null}
                         <span>
                           {pass.ownerChecked
                             ? copy.khqrVerified
@@ -874,7 +878,7 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
                           ownerChecked: !prev.ownerChecked,
                         }))
                       }
-                      className={`min-h-11 w-full rounded-full text-xs sm:text-[13px] font-semibold transition-colors ${khClass} ${
+                      className={`min-h-11 w-full rounded-xl text-xs sm:text-[13px] font-semibold transition-colors ${khClass} ${
                         pass.ownerChecked
                           ? "border border-black/15 bg-white text-[#0D0D10] hover:bg-[#F5F5F7]"
                           : "bg-[#0D0D10] text-white hover:bg-black"
@@ -889,14 +893,16 @@ export function PremotioToolTrace({ lang }: { lang: LandingLang }) {
               </div>
             </div>
 
-            <p className={`mt-4 text-center text-xs text-[#8E93A0] ${khClass}`}>
+            <p
+              className={`mt-3 w-full max-w-[400px] text-center text-xs text-[#8E93A0] ${khClass}`}
+            >
               {copy.passHint}
             </p>
           </div>
         </div>
 
         <p
-          className={`mt-12 text-center text-xs text-[#7A7F8C] ${
+          className={`mt-10 text-center text-xs text-[#7A7F8C] ${
             isKh ? "font-khmer leading-relaxed" : ""
           }`}
         >

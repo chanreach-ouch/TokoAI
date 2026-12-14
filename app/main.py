@@ -17,6 +17,7 @@ from app.api.v1.customers import router as customers_router
 from app.api.v1.social_comments import router as social_comments_router
 from app.api.v1.consultant import router as consultant_router
 from app.api.v1.payments import router as payments_router
+from app.api.v1.billing import router as billing_router
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from slowapi import _rate_limit_exceeded_handler
@@ -128,6 +129,7 @@ app.include_router(orders_router, prefix="/api/v1/orders", tags=["Order Manageme
 app.include_router(social_comments_router, prefix="/api/v1")
 app.include_router(consultant_router, prefix="/api/v1")
 app.include_router(payments_router, prefix="/api/v1")
+app.include_router(billing_router, prefix="/api/v1/billing", tags=["SaaS Billing"])
 
 @app.get("/health")
 async def health_check():

@@ -36,5 +36,9 @@ class Seller(Base):
     ai_token_usage: Mapped[int] = mapped_column(default=0)
     ai_message_limit: Mapped[int] = mapped_column(default=50) # 50 messages for free tier
     subscription_tier: Mapped[str] = mapped_column(String, default="FREE")
-    
+    subscription_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    stripe_customer_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    email_verified: Mapped[bool] = mapped_column(default=False, server_default="false")
+    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))

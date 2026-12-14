@@ -3,7 +3,10 @@ import React, {createContext, useContext, useEffect, useRef, useState} from 'rea
 import {usePathname, useRouter} from 'next/navigation';
 import api, {browserCsrf, setBrowserSession} from '@/lib/api';
 
-interface Profile { sub: string; email: string; role: 'OWNER' | 'AGENT'; shop_id: string | null; is_superadmin: boolean; exp: number }
+interface Profile {
+  sub: string; email: string; role: 'OWNER' | 'AGENT'; shop_id: string | null; is_superadmin: boolean; exp: number;
+  email_verified?: boolean; subscription_tier?: string; subscription_expires_at?: string | null;
+}
 interface Session {user: Omit<Profile,'sub'|'exp'> & {id: string}; expires_at: number; session_id: string; csrf_token: string}
 interface AuthContextType {
   /** Opaque view identifier, never a JWT or an authentication credential. */
@@ -49,7 +52,7 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
   }, []);
   useEffect(() => {
     if (isLoading) return;
-    const publicPath = ['/', '/login', '/register'].includes(pathname || '');
+    const publicPath = ['/', '/login', '/register', '/forgot-password', '/reset-password', '/verify-email'].includes(pathname || '');
     if (!token && !publicPath) router.replace('/login');
     else if (token && ['/login','/register'].includes(pathname || '') && !redirected.current) {
       router.replace(user?.is_superadmin ? '/dashboard/admin' : user?.role === 'AGENT' ? '/dashboard/inbox' : '/dashboard');

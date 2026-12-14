@@ -81,12 +81,16 @@ function ConsultantSession() {
       role: "user",
       content: text
     };
+    const recentHistory = chatMessages
+      .filter(m => m.id !== "init")
+      .slice(-6)
+      .map(m => ({ role: m.role === "user" ? "user" : "model", content: m.content }));
     setChatMessages(prev => [...prev, userMsg]);
     setInputMessage("");
     setSending(true);
 
     try {
-      const res = await api.post("/consultant/chat", { message: text });
+      const res = await api.post("/consultant/chat", { message: text, history: recentHistory });
       if (sessionRef.current !== sessionToken) return;
       const advisorMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
@@ -96,14 +100,17 @@ function ConsultantSession() {
         data: res.data.data
       };
       setChatMessages(prev => [...prev, advisorMsg]);
-    } catch {
+    } catch (err: unknown) {
       if (sessionRef.current !== sessionToken) return;
+      const detail = (err as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
       setChatMessages(prev => [
         ...prev,
         {
           id: (Date.now() + 1).toString(),
           role: "advisor",
-          content: "សុំទោសបង ពេលនេះប្រព័ន្ធប្រឹក្សាយោបល់កំពុងរវល់បន្តិច សូមសាកល្បងសួរម្ដងទៀតណា៎បង!"
+          content: typeof detail === "string" && detail.trim()
+            ? detail
+            : "Consultant is temporarily unavailable. Your recorded KPI and stock planning table above remains live — please retry shortly."
         }
       ]);
     } finally {
@@ -286,24 +293,33 @@ function ConsultantSession() {
                         )}
                       </td>
                       <td className="py-4 px-4 align-top whitespace-nowrap">
-                        {f.stock_status === "CRITICAL_RESTOCK" && (
+                        {f.stock_status === "CRITICAL_RESTOCK" ? (
                           <span className="inline-flex items-center bg-amber-50 text-amber-900 font-semibold px-2.5 py-1 rounded-full text-xs border border-amber-200">
                             Order +{f.recommended_reorder_qty} units
                           </span>
-                        )}
-                        {f.stock_status === "OUT_OF_STOCK" && (
+                        ) : f.stock_status === "OUT_OF_STOCK" ? (
                           <span className="inline-flex items-center bg-rose-50 text-rose-800 font-semibold px-2.5 py-1 rounded-full text-xs border border-rose-200">
                             Restock urgently
                           </span>
-                        )}
-                        {f.stock_status === "HEALTHY" && (
+                        ) : f.stock_status === "LOW_STOCK" ? (
+                          <span className="inline-flex items-center bg-amber-50 text-amber-800 font-semibold px-2.5 py-1 rounded-full text-xs border border-amber-200">
+                            Low stock
+                          </span>
+                        ) : f.stock_status === "HEALTHY" ? (
                           <span className="inline-flex items-center bg-emerald-50 text-emerald-800 font-semibold px-2.5 py-1 rounded-full text-xs border border-emerald-200">
                             Healthy
                           </span>
-                        )}
-                        {f.stock_status === "LOW_VELOCITY" && (
+                        ) : f.stock_status === "NO_SALES_HISTORY" ? (
+                          <span className="inline-flex items-center bg-slate-100 text-slate-700 font-semibold px-2.5 py-1 rounded-full text-xs border border-slate-200">
+                            No sales yet
+                          </span>
+                        ) : f.stock_status === "LOW_VELOCITY" ? (
                           <span className="inline-flex items-center bg-slate-100 text-slate-700 font-semibold px-2.5 py-1 rounded-full text-xs border border-slate-200">
                             Low velocity
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center bg-slate-100 text-slate-700 font-semibold px-2.5 py-1 rounded-full text-xs border border-slate-200">
+                            {f.stock_status}
                           </span>
                         )}
                       </td>

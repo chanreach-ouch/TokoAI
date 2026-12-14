@@ -38,3 +38,22 @@ async def test_consultant_failure_never_returns_success_analysis():
         with pytest.raises(HTTPException) as failure:
             await chat_consultant(ConsultantChatRequest(message='Report'), seller_id='fixture-owner', db=SimpleNamespace())
     assert failure.value.status_code == 503
+
+
+@pytest.mark.asyncio
+async def test_consultant_forwards_bounded_history_turns():
+    generate = AsyncMock(return_value=SimpleNamespace(function_calls=None, text='Follow-up guidance'))
+    history = [{'role': 'user', 'content': f'Turn {i}'} for i in range(10)]
+    with patch('app.core.tenancy.authorized_shop', AsyncMock(return_value=SimpleNamespace(name='Fixture shop'))), \
+        patch('app.api.v1.consultant.client.aio.models.generate_content', generate):
+        result = await chat_consultant(
+            ConsultantChatRequest(message='What should I restock next?', history=history),
+            seller_id='fixture-owner',
+            db=SimpleNamespace(),
+        )
+    assert result['reply'] == 'Follow-up guidance'
+    sent_contents = generate.await_args.kwargs['contents']
+    # At most 6 prior turns + current user turn = 7
+    assert len(sent_contents) == 7
+    assert sent_contents[0].parts[0].text == 'Turn 4'
+    assert sent_contents[-1].parts[0].text == 'What should I restock next?'

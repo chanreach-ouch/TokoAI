@@ -44,7 +44,7 @@ api.interceptors.response.use(
         setBrowserSession('', '');
         window.dispatchEvent(new Event('tokoai-session-invalid'));
         // Redirect to login if needed
-        if (!['/auth/session','/auth/browser-login','/auth/login','/auth/register'].includes(error.config?.url)) {
+        if (!['/auth/session','/auth/browser-login','/auth/login','/auth/register','/auth/forgot-password','/auth/reset-password','/auth/verify-email/confirm'].includes(error.config?.url)) {
           window.location.href = new URL('/login', window.location.origin).href;
         }
       }

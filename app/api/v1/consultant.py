@@ -1,7 +1,8 @@
+import asyncio
 import logging
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from google import genai
 from google.genai import types
@@ -15,8 +16,23 @@ router = APIRouter(prefix="/consultant", tags=["AI Business Consultant"])
 client = genai.Client(api_key=settings.GEMINI_API_KEY, http_options={"api_version": "v1beta"})
 
 class ConsultantChatRequest(BaseModel):
-    message: str
+    message: str = Field(min_length=1, max_length=2000)
     history: Optional[List[dict]] = None
+
+
+def _build_history_contents(history: Optional[List[dict]]) -> list[types.Content]:
+    if not history:
+        return []
+    contents: list[types.Content] = []
+    for item in history[-6:]:
+        if not isinstance(item, dict):
+            continue
+        raw_role = str(item.get("role") or "").strip().lower()
+        role = "user" if raw_role == "user" else "model" if raw_role in {"model", "advisor", "assistant"} else ""
+        text = str(item.get("content") or item.get("text") or "").strip()[:1000]
+        if role and text:
+            contents.append(types.Content(role=role, parts=[types.Part.from_text(text=text)]))
+    return contents
 
 @router.post("/chat", summary="Chat with TokoAI Merchant Business Consultant")
 async def chat_consultant(
@@ -76,17 +92,24 @@ You provide sharp, data-backed insights on inventory restocks, pricing, product 
 - Label forecasts as estimates. Null costs, margins or drop-off causes are unknown; never invent them. Receipts are owner attestations, not bank verification.
 """
 
-    user_parts = [types.Part.from_text(text=payload.message)]
+    message_text = payload.message.strip()
+    if not message_text:
+        raise HTTPException(422, "Message cannot be blank")
+
+    user_parts = [types.Part.from_text(text=message_text)]
+    prior_contents = _build_history_contents(payload.history)
+    turn_contents = [*prior_contents, types.Content(role="user", parts=user_parts)]
 
     try:
-        response = await client.aio.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=[types.Content(role="user", parts=user_parts)],
-            config=types.GenerateContentConfig(
-                system_instruction=system_instruction,
-                tools=[consultant_tools]
+        async with asyncio.timeout(20):
+            response = await client.aio.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=turn_contents,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_instruction,
+                    tools=[consultant_tools]
+                )
             )
-        )
 
         if response.function_calls:
             fc = response.function_calls[0]
@@ -114,24 +137,30 @@ You provide sharp, data-backed insights on inventory restocks, pricing, product 
                 name=fc.name,
                 response=tool_data
             )
-            final_response = await client.aio.models.generate_content(
-                model="gemini-2.5-flash",
-                contents=[
-                    types.Content(role="user", parts=user_parts),
-                    response.candidates[0].content,
-                    types.Content(role="tool", parts=[part_result])
-                ],
-                config=types.GenerateContentConfig(
-                    system_instruction=system_instruction,
-                    tools=[consultant_tools]
+            async with asyncio.timeout(20):
+                final_response = await client.aio.models.generate_content(
+                    model="gemini-2.5-flash",
+                    contents=[
+                        *turn_contents,
+                        response.candidates[0].content,
+                        types.Content(role="tool", parts=[part_result])
+                    ],
+                    config=types.GenerateContentConfig(
+                        system_instruction=system_instruction,
+                        tools=[consultant_tools]
+                    )
                 )
-            )
-            return {"reply": final_response.text.strip(), "tool_called": fc.name, "data": tool_data}
+            return {"reply": (final_response.text or "").strip(), "tool_called": fc.name, "data": tool_data}
 
-        return {"reply": response.text.strip(), "tool_called": None, "data": None}
+        return {"reply": (response.text or "").strip(), "tool_called": None, "data": None}
 
     except HTTPException:
         raise
     except Exception:
         logger.warning("Consultant report request failed")
+        if not (settings.GEMINI_API_KEY or "").strip():
+            raise HTTPException(
+                503,
+                "AI Business Consultant requires a configured Gemini API key. Your KPI and stock planning table above remains live.",
+            )
         raise HTTPException(503, "Consultant unavailable. Retry later; no analysis was completed.")

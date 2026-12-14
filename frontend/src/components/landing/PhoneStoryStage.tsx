@@ -228,7 +228,6 @@ export function PhoneStoryStage({
   const runwayRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const obsidianRimRef = useRef<HTMLDivElement | null>(null);
-  const watermarkRef = useRef<HTMLDivElement | null>(null);
   const mobileSectionRef = useRef<HTMLElement | null>(null);
   const storyRefs = useRef<(HTMLDivElement | null)[]>([null, null, null, null]);
   const lenisRef = useRef<Lenis | null>(null);
@@ -508,15 +507,6 @@ export function PhoneStoryStage({
           interpolateStageColor(mp);
       }
 
-      // Whisper-subtle architectural TokoAI horizon watermark parallax + clean dissolve
-      if (watermarkRef.current) {
-        const wmFade = 1 - smoothstep(0.02, 0.18, p);
-        const wmShiftY = smoothstep(0.0, 0.2, p) * 44;
-        const wmShiftX = -normPtrX * 14;
-        watermarkRef.current.style.opacity = wmFade.toFixed(3);
-        watermarkRef.current.style.transform = `translate3d(${wmShiftX.toFixed(1)}px, ${wmShiftY.toFixed(1)}px, 0)`;
-      }
-
       // All 4 Editorial Story Blocks (Ch 0..3) unified with Chapter 4's clean 50/50 poise
       for (let i = 0; i < 4; i += 1) {
         const node = storyRefs.current[i];
@@ -638,18 +628,7 @@ export function PhoneStoryStage({
             isVisible={stageVisible}
           />
 
-          {/* z-10: Whisper-Subtle Architectural TokoAI Watermark (never fights chapter pill) */}
-          <div
-            ref={watermarkRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-[14vh] z-10 flex justify-center overflow-hidden select-none"
-          >
-            <span className="font-display text-[17.5vw] font-bold leading-[0.82] tracking-[-0.045em] text-[#0D0D10]/[0.04] whitespace-nowrap">
-              TokoAI
-            </span>
-          </div>
-
-          {/* z-20: Single WebGL iPhone 15 Pro + Hybrid Interactive Screen Layer */}
+          {/* z-20: Single WebGL iPhone 15 Pro + Razor-Sharp 4x HiDPI Screen Layer */}
           <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
             {viewportMode === "desktop" ? (
               <Phone3DWebGL
@@ -811,24 +790,20 @@ export function PhoneStoryStage({
                       >
                         <ArrowDown size={14} aria-hidden="true" />
                         <span>
-                          {lang === "kh" ? "មើលជីវិតលក់ដូរ" : "See your day"}
+                          {lang === "kh"
+                            ? "មើលប្រព័ន្ធគ្រប់គ្រង"
+                            : "See the SaaS system"}
                         </span>
                       </a>
                     </div>
                   ) : null}
 
                   <p
-                    className={`mt-6 inline-flex items-center gap-2 text-xs font-medium ${
+                    className={`mt-6 text-xs font-medium ${
                       isDarkStory ? "text-[#7A7F8C]" : "text-[#86868B]"
                     } ${khClass}`}
                   >
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${
-                        isDarkStory ? "bg-[#5EEAD4]" : "bg-[#00897B]"
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span>{chapter.footnote}</span>
+                    {chapter.footnote}
                   </p>
                 </div>
               );

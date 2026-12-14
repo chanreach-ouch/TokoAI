@@ -12,6 +12,7 @@ from app.models.payment_transaction import PaymentTransaction
 from app.models.messaging import InboundEvent, InboundTurn, OutboundMessage, DeliveryAttempt
 from app.models.fulfillment import Shipment, FulfillmentAction, CODCollection
 from app.models.channels import ChannelConnection, ChannelAudit, ProviderReceipt, MessageAttachment
+from app.models.billing import AccountToken, SubscriptionInvoice
 
 __all__ = [
     "Base",
@@ -29,4 +30,5 @@ __all__ = [
     "InboundEvent", "InboundTurn", "OutboundMessage", "DeliveryAttempt",
     "Shipment", "FulfillmentAction", "CODCollection",
     "ChannelConnection", "ChannelAudit", "ProviderReceipt", "MessageAttachment",
+    "AccountToken", "SubscriptionInvoice",
 ]

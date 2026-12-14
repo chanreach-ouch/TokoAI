@@ -778,13 +778,15 @@ function InboxSession() {
                 <h3 className="text-xs font-semibold text-slate-500">Bargaining telemetry</h3>
                 <div className="p-3.5 bg-emerald-50/70 rounded-2xl border border-emerald-200 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-emerald-800 font-semibold">Negotiated price</span>
+                    <span className="text-emerald-800 font-semibold">Quoted price</span>
                     <span className="font-bold text-emerald-700 text-sm tabular-nums">
-                      ${activeConv.bargain_offered_price ? Number(activeConv.bargain_offered_price).toFixed(2) : '15.00'}
+                      {activeConv.bargain_offered_price !== null && activeConv.bargain_offered_price !== undefined
+                        ? `$${Number(activeConv.bargain_offered_price).toFixed(2)}`
+                        : 'Not recorded'}
                     </span>
                   </div>
                   <p className="text-xs text-emerald-800 leading-relaxed">
-                    Win-back cron scheduled if buyer stops responding for &gt;45 mins.
+                    Bargain quote recorded for merchant review. Automated win-back follow-ups are disabled.
                   </p>
                 </div>
               </section>

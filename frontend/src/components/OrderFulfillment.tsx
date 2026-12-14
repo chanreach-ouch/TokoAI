@@ -1,13 +1,33 @@
 "use client";
 import type { OrderView } from "@/lib/types";
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Button, Input } from '@/components/ui/design-system';
 import api from '@/lib/api';
-import { FulfillmentCommand, fulfillmentError, paymentLabel, shipmentLabel } from '@/lib/fulfillment';
+import { confirmKhqrPayment, FulfillmentCommand, fulfillmentError, paymentLabel, shipmentLabel } from '@/lib/fulfillment';
 
-export function OrderFulfillment({ order, owner, send, onClose, onSaved }: {
-  order: OrderView; owner: boolean; send: (id: number, body: FulfillmentCommand) => Promise<unknown>;
+const KHQR_BANKS = ['ABA Bank', 'ACLEDA Bank', 'Bakong', 'Wing Bank', 'Other'] as const;
+
+function khqrAttestationError(cause: unknown): string {
+  const detail = (cause as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) {
+    const first = detail.find(
+      (item): item is { msg: string } => Boolean(item && typeof item === 'object' && 'msg' in item && typeof item.msg === 'string'),
+    );
+    if (first) return first.msg;
+  }
+  if (detail && typeof detail === 'object' && 'message' in detail && typeof detail.message === 'string') return detail.message;
+  if (cause instanceof Error && !('response' in cause) && !('isAxiosError' in cause) && !('code' in cause)) {
+    return cause.message;
+  }
+  return fulfillmentError(cause);
+}
+
+export function OrderFulfillment({ order, owner, merchantId, shopId, send, onClose, onSaved }: {
+  order: OrderView; owner: boolean; merchantId?: string; shopId?: string;
+  send: (id: number, body: FulfillmentCommand) => Promise<unknown>;
   onClose: () => void; onSaved: () => Promise<void>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -17,9 +37,16 @@ export function OrderFulfillment({ order, owner, send, onClose, onSaved }: {
   const [reference, setReference] = useState('');
   const [amount, setAmount] = useState('');
   const [confirmed, setConfirmed] = useState(false);
+  const [khqrBank, setKhqrBank] = useState<(typeof KHQR_BANKS)[number]>('ABA Bank');
+  const [khqrCustomBank, setKhqrCustomBank] = useState('');
+  const [khqrMerchantInput, setKhqrMerchantInput] = useState<string | null>(null);
+  const [khqrAmount, setKhqrAmount] = useState('');
+  const [khqrReference, setKhqrReference] = useState('');
+  const [khqrConfirmed, setKhqrConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
+  const khqrMerchantId = khqrMerchantInput ?? (merchantId || '');
   const status = order.shipment_status;
   const actions: FulfillmentCommand['action'][] = status === 'NONE' || status === 'FAILED' ? ['prepare']
     : status === 'PREPARED' ? ['dispatch', 'fail'] : status === 'DISPATCHED' ? ['deliver', 'fail']
@@ -38,11 +65,41 @@ export function OrderFulfillment({ order, owner, send, onClose, onSaved }: {
     fail: 'Record fulfillment problem', collect_cod: 'Attest receipt of COD funds' };
   const canCancel = ['PENDING', 'CONFIRMED'].includes(order.status) && ['NONE', 'PREPARED', 'FAILED'].includes(status) && !order.legacy_shipping_unverified;
   const confirmCod = order.payment_method === 'COD' && order.status === 'PENDING' && status === 'NONE';
+  const needsKhqrAttestation = order.payment_method === 'KHQR'
+    && order.payment_status === 'UNPAID'
+    && order.status === 'PENDING'
+    && !order.legacy_shipping_unverified;
+  const expectedTotal = Number(order.total_amount_usd).toFixed(2);
 
   const changeStatus = async (next: string) => {
     setBusy(true); setError(''); setFeedback('');
     try { await api.patch(`/orders/${order.id}`, { status: next }); await onSaved(); setFeedback(next === 'CANCELLED' ? 'Order cancelled and its exact reservation released.' : 'COD order confirmed. Funds remain uncollected.'); }
     catch (cause) { setError(fulfillmentError(cause)); }
+    finally { setBusy(false); }
+  };
+
+  const submitKhqr = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setBusy(true); setError(''); setFeedback('');
+    try {
+      const resolvedShopId = order.shop_id || shopId || '';
+      const resolvedBank = khqrBank === 'Other' ? khqrCustomBank.trim() : khqrBank;
+      await confirmKhqrPayment(resolvedShopId, order.id, {
+        buyer_id: order.user_id ?? 0,
+        merchant_id: khqrMerchantId,
+        amount: khqrAmount,
+        currency: 'USD',
+        bank_name: resolvedBank,
+        transaction_reference: khqrReference,
+        funds_received: khqrConfirmed,
+      });
+      await onSaved();
+      setKhqrAmount('');
+      setKhqrReference('');
+      setKhqrConfirmed(false);
+      setFeedback('Owner KHQR attestation saved. This records your manual bank check — not an automated bank webhook.');
+    }
+    catch (cause) { setError(khqrAttestationError(cause)); }
     finally { setBusy(false); }
   };
 
@@ -60,7 +117,7 @@ export function OrderFulfillment({ order, owner, send, onClose, onSaved }: {
   };
 
   return <dialog ref={dialog} onCancel={onClose} onClose={onClose} aria-labelledby="fulfillment-title"
-    className="w-full max-w-lg rounded-2xl bg-white p-6 text-slate-900 backdrop:bg-slate-900/50">
+    className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 text-slate-900 backdrop:bg-slate-900/50">
     <div className="flex items-center justify-between gap-4">
       <h2 id="fulfillment-title" className="text-lg font-bold">Fulfillment for ORD-{order.id}</h2>
       <Button variant="ghost" disabled={busy} onClick={onClose}>Close</Button>
@@ -75,8 +132,100 @@ export function OrderFulfillment({ order, owner, send, onClose, onSaved }: {
       {order.legacy_shipping_unverified && <p role="alert">Legacy tracking is unverified. Reconcile it before creating another shipment.</p>}
       {status === 'REVIEW_REQUIRED' && <p role="alert">The parcel or booking outcome is uncertain. Reconcile it before retrying, collecting funds or releasing stock.</p>}
     </div>
+    {needsKhqrAttestation && !owner && (
+      <p role="status" className="mt-5 rounded-xl border border-amber-200/80 bg-amber-50 p-3.5 text-sm leading-relaxed text-amber-900">
+        Only the shop owner can attest KHQR bank funds received before parcel preparation.
+      </p>
+    )}
+    {needsKhqrAttestation && owner && (
+      <form onSubmit={submitKhqr} className="mt-6 space-y-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+        <div className="space-y-1">
+          <h3 className="text-sm font-bold text-[#0F172A]">Owner KHQR Bank Receipt Attestation</h3>
+          <p className="text-xs leading-relaxed text-slate-600">
+            KHQR orders require settled payment before parcel preparation. Attest the full ${expectedTotal} USD only after checking your bank account directly.
+          </p>
+        </div>
+        <label className="block space-y-1.5 text-sm font-semibold text-[#0F172A]">Bank name
+          <select
+            className="h-11 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:border-[#1B38A6] focus-visible:ring-2 focus-visible:ring-[#1B38A6]/15"
+            value={khqrBank}
+            disabled={busy}
+            onChange={event => setKhqrBank(event.target.value as (typeof KHQR_BANKS)[number])}
+          >
+            {KHQR_BANKS.map(bank => <option key={bank} value={bank}>{bank}</option>)}
+          </select>
+        </label>
+        {khqrBank === 'Other' && (
+          <label className="block space-y-1.5 text-sm font-semibold text-[#0F172A]">Custom bank name
+            <Input
+              required
+              maxLength={80}
+              disabled={busy}
+              placeholder="e.g., Canadia Bank"
+              value={khqrCustomBank}
+              onChange={(event: React.ChangeEvent<HTMLInputElement>) => setKhqrCustomBank(event.target.value)}
+            />
+          </label>
+        )}
+        <label className="block space-y-1.5 text-sm font-semibold text-[#0F172A]">Bakong Merchant ID
+          <Input
+            required
+            maxLength={128}
+            disabled={busy}
+            placeholder="Configured Bakong merchant ID"
+            value={khqrMerchantId}
+            onChange={(event: React.ChangeEvent<HTMLInputElement>) => setKhqrMerchantInput(event.target.value)}
+          />
+          {!khqrMerchantId.trim() && (
+            <span className="block text-xs font-normal text-amber-800">
+              No Bakong Merchant ID found. Configure it in{' '}
+              <Link href="/dashboard/integrations" className="font-semibold text-[#1B38A6] underline">
+                /dashboard/integrations
+              </Link>{' '}
+              so it matches your shop record.
+            </span>
+          )}
+        </label>
+        <label className="block space-y-1.5 text-sm font-semibold text-[#0F172A]">USD amount received
+          <Input
+            required
+            inputMode="decimal"
+            disabled={busy}
+            placeholder={expectedTotal}
+            value={khqrAmount}
+            onChange={(event: React.ChangeEvent<HTMLInputElement>) => setKhqrAmount(event.target.value)}
+          />
+          <span className="block text-xs font-normal text-slate-500">
+            Enter the exact full order total: ${expectedTotal} USD.
+          </span>
+        </label>
+        <label className="block space-y-1.5 text-sm font-semibold text-[#0F172A]">Bank transaction reference
+          <Input
+            required
+            maxLength={128}
+            pattern="^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+            disabled={busy}
+            placeholder="e.g., ABA-20261110-001"
+            value={khqrReference}
+            onChange={(event: React.ChangeEvent<HTMLInputElement>) => setKhqrReference(event.target.value)}
+          />
+        </label>
+        <label className="flex items-start gap-2.5 text-sm leading-relaxed text-[#0F172A]">
+          <input
+            type="checkbox"
+            required
+            disabled={busy}
+            className="mt-1 h-4 w-4 shrink-0 accent-[#1B38A6]"
+            checked={khqrConfirmed}
+            onChange={event => setKhqrConfirmed(event.target.checked)}
+          />
+          I checked my bank account directly and received the full stated USD funds. Chat screenshots do not confirm payment.
+        </label>
+        <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Attest KHQR funds received'}</Button>
+      </form>
+    )}
     {confirmCod && <Button className="mt-4" disabled={busy} onClick={() => changeStatus('CONFIRMED')}>Confirm COD order</Button>}
-    {actions.length > 0 && order.status !== 'CANCELLED' && !order.legacy_shipping_unverified && !confirmCod && <form onSubmit={submit} className="mt-6 space-y-4">
+    {actions.length > 0 && order.status !== 'CANCELLED' && !order.legacy_shipping_unverified && !confirmCod && !needsKhqrAttestation && <form onSubmit={submit} className="mt-6 space-y-4">
       <label className="block space-y-2 text-sm font-semibold">Action
         <select className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm" value={action}
           onChange={event => { setAction(event.target.value as FulfillmentCommand['action']); setConfirmed(false); }}>
@@ -94,7 +243,7 @@ export function OrderFulfillment({ order, owner, send, onClose, onSaved }: {
         </label>
       </>}
       {action === 'collect_cod' && <>
-        <p className="text-sm">Attest the full ${Number(order.total_amount_usd).toFixed(2)} USD only after you receive it. Parcel delivery alone does not confirm payment. Batch remittances and partial collections require separate reconciliation.</p>
+        <p className="text-sm">Attest the full ${expectedTotal} USD only after you receive it. Parcel delivery alone does not confirm payment. Batch remittances and partial collections require separate reconciliation.</p>
         <label className="block space-y-2 text-sm font-semibold">USD amount actually received
           <Input required inputMode="decimal" value={amount} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setAmount(event.target.value)} />
         </label>

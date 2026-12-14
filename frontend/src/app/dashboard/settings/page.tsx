@@ -2,18 +2,55 @@
 import { apiErrorMessage } from "@/lib/errors";
 
 import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMerchantQuery } from "@/lib/merchant-query";
 import { MerchantState } from "@/components/MerchantState";
-import { CheckCircle2, ToggleLeft, ToggleRight, Sparkles, CreditCard, Shield, Users } from "lucide-react";
+import { CheckCircle2, ToggleLeft, ToggleRight, Sparkles, CreditCard, Shield, Users, RefreshCw, Lock, Mail } from "lucide-react";
 import { Button, Card, Input, Badge } from "@/components/ui/design-system";
-import api from "@/lib/api";
+import api, { setBrowserSession } from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
 import { useAuth } from "@/context/AuthContext";
+
+const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/;
+
+interface AccountProfile {
+  id: string;
+  email: string;
+  email_verified?: boolean;
+  subscription_tier?: string;
+  subscription_expires_at?: string | null;
+}
+
+interface ProfileQueryState {
+  data: AccountProfile | null;
+  loading: boolean;
+  error: string;
+  refresh: () => void;
+}
+
+interface VerifyEmailRequestResponse {
+  status: string;
+  delivery_status?: "sent" | "disabled" | "failed" | string;
+  detail?: string;
+}
 
 interface Settings {
   bot_tone: string; ai_trust_mode: string; ai_enabled: boolean;
   ai_token_usage: number; ai_message_limit: number; subscription_tier: string;
   ai_preferences?: AIPreferences;
+}
+interface StaffMember {
+  id: string;
+  email: string;
+  is_active: boolean;
+  created_at?: string | null;
+}
+interface StaffQueryState {
+  data: StaffMember[] | null;
+  loading: boolean;
+  error: string;
+  refresh: () => void;
 }
 interface AIPreferences {
   preferred_language: 'auto' | 'km' | 'en';
@@ -34,11 +71,32 @@ const defaultPreferences: AIPreferences = {
 };
 export default function SettingsPage() {
   const query = useMerchantQuery<Settings>('/seller/settings', true);
+  const staffQuery = useMerchantQuery<StaffMember[]>('/auth/staff', true, true);
+  const profileQuery = useMerchantQuery<AccountProfile>('/auth/me', false, true);
   const { token } = useAuth();
-  return query.data ? <SettingsForm key={`${token}:${JSON.stringify(query.data)}`} settings={query.data} refresh={query.refresh}/> : <MerchantState {...query}/>;
+  return query.data ? (
+    <SettingsForm
+      key={`${token}:${JSON.stringify(query.data)}`}
+      settings={query.data}
+      refresh={query.refresh}
+      staffQuery={staffQuery}
+      profileQuery={profileQuery}
+    />
+  ) : <MerchantState {...query}/>;
 }
-function SettingsForm({ settings, refresh }: { settings: Settings; refresh: () => void }) {
+function SettingsForm({
+  settings,
+  refresh,
+  staffQuery,
+  profileQuery,
+}: {
+  settings: Settings;
+  refresh: () => void;
+  staffQuery: StaffQueryState;
+  profileQuery: ProfileQueryState;
+}) {
   const { user } = useAuth();
+  const router = useRouter();
   const [tone, setTone] = useState(settings.bot_tone);
   const [aiTrustMode, setAiTrustMode] = useState(settings.ai_trust_mode);
   const [isActive, setIsActive] = useState(settings.ai_enabled);
@@ -50,6 +108,18 @@ function SettingsForm({ settings, refresh }: { settings: Settings; refresh: () =
   const [staffEmail, setStaffEmail] = useState("");
   const [staffPassword, setStaffPassword] = useState("");
   const [isInviting, setIsInviting] = useState(false);
+  const [togglingStaffId, setTogglingStaffId] = useState<string | null>(null);
+
+  // Account security state
+  const [isRequestingVerify, setIsRequestingVerify] = useState(false);
+  const [verifyFeedback, setVerifyFeedback] = useState<{ tone: "success" | "warning" | "error"; text: string } | null>(null);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+
+  const emailVerified = Boolean(profileQuery.data?.email_verified);
+  const accountEmail = profileQuery.data?.email || user?.email || "";
 
   const toast = useToast();
   const handleSave = async () => {
@@ -75,8 +145,7 @@ function SettingsForm({ settings, refresh }: { settings: Settings; refresh: () =
       toast.warning("Please provide a valid staff email address.");
       return;
     }
-    const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/;
-    if (!passwordRegex.test(staffPassword)) {
+    if (!PASSWORD_REGEX.test(staffPassword)) {
       toast.warning("Password must be 8+ chars and include 1 letter, 1 number, and 1 special character (@$!%*#?&).");
       return;
     }
@@ -91,10 +160,105 @@ function SettingsForm({ settings, refresh }: { settings: Settings; refresh: () =
       toast.success(`Staff agent ${staffEmail} account created. Share access securely.`);
       setStaffEmail("");
       setStaffPassword("");
+      staffQuery.refresh();
     } catch (e: unknown) {
       toast.error(apiErrorMessage(e, "Failed to invite staff agent."));
     } finally {
       setIsInviting(false);
+    }
+  };
+
+  const handleToggleStaff = async (staff: StaffMember) => {
+    setTogglingStaffId(staff.id);
+    try {
+      const res = await api.post(`/auth/staff/${staff.id}/toggle-active`);
+      toast.success(
+        res.data?.message ||
+          (staff.is_active
+            ? `Staff account ${staff.email} suspended.`
+            : `Staff account ${staff.email} reactivated.`)
+      );
+      staffQuery.refresh();
+    } catch (e: unknown) {
+      toast.error(apiErrorMessage(e, "Failed to update staff account status."));
+    } finally {
+      setTogglingStaffId(null);
+    }
+  };
+
+  const handleRequestEmailVerification = async () => {
+    setIsRequestingVerify(true);
+    setVerifyFeedback(null);
+    try {
+      const { data } = await api.post<VerifyEmailRequestResponse>('/auth/verify-email/request');
+      if (data.status === 'already_verified') {
+        setVerifyFeedback({ tone: 'success', text: 'Your email address is already verified.' });
+        toast.success('Your email address is already verified.');
+        profileQuery.refresh();
+      } else if (data.delivery_status === 'sent') {
+        const message = 'Verification email sent. Open the link within 24 hours to confirm your address.';
+        setVerifyFeedback({ tone: 'success', text: message });
+        toast.success(message);
+      } else if (data.delivery_status === 'disabled') {
+        const message =
+          data.detail ||
+          'Email delivery is disabled in this environment (configure EMAIL_PROVIDER=resend or smtp).';
+        setVerifyFeedback({ tone: 'warning', text: message });
+        toast.warning('Email delivery is disabled in this environment.');
+      } else {
+        const message = data.detail || 'Verification email could not be delivered right now. Please try again later.';
+        setVerifyFeedback({ tone: 'error', text: message });
+        toast.error(message);
+      }
+    } catch (e: unknown) {
+      const message = apiErrorMessage(e, 'Could not request a verification email.');
+      setVerifyFeedback({ tone: 'error', text: message });
+      toast.error(message);
+    } finally {
+      setIsRequestingVerify(false);
+    }
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentPassword) {
+      toast.warning('Please enter your current password.');
+      return;
+    }
+    if (!PASSWORD_REGEX.test(newPassword)) {
+      toast.warning('New password must be 8+ chars and include 1 letter, 1 number, and 1 special character (@$!%*#?&).');
+      return;
+    }
+    if (newPassword === currentPassword) {
+      toast.warning('New password must be different from your current password.');
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      toast.warning('New password and confirmation do not match.');
+      return;
+    }
+
+    setIsChangingPassword(true);
+    try {
+      await api.post('/auth/change-password', {
+        current_password: currentPassword,
+        new_password: newPassword,
+      });
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmNewPassword('');
+      toast.success('Password updated. All active sessions have been signed out — please sign in again.');
+      // Server already revoked token_version and cleared the session cookie; clear client state cleanly.
+      setBrowserSession('', '');
+      window.dispatchEvent(new Event('tokoai-session-invalid'));
+      try {
+        localStorage.setItem('tokoai_session_epoch', crypto.randomUUID());
+      } catch {}
+      router.replace('/login');
+    } catch (err: unknown) {
+      toast.error(apiErrorMessage(err, 'Could not change password. Check your current password and try again.'));
+    } finally {
+      setIsChangingPassword(false);
     }
   };
 
@@ -142,9 +306,12 @@ function SettingsForm({ settings, refresh }: { settings: Settings; refresh: () =
               </p>
             )}
           </div>
-          <Button variant="primary" disabled title="Self-service billing is not available" className="text-xs h-9 px-4 shrink-0">
-            Self-service billing unavailable
-          </Button>
+          <Link
+            href="/dashboard/billing"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#1B38A6] hover:bg-[#142C85] text-white shadow-xs font-semibold text-xs h-9 px-4 py-2 shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B38A6]/30"
+          >
+            Manage plan &amp; billing
+          </Link>
         </Card>
       </div>
 
@@ -275,22 +442,31 @@ function SettingsForm({ settings, refresh }: { settings: Settings; refresh: () =
 
       {/* Staff Management */}
       <div className="space-y-3 pt-6 border-t border-slate-200/80">
-        <h2 className="text-sm font-semibold text-slate-600 flex items-center gap-2">
-          <Users size={14} className="text-[#1B38A6]" /> Staff Agent Access
-        </h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-slate-600 flex items-center gap-2">
+            <Users size={14} className="text-[#1B38A6]" /> Staff Agent Access
+          </h2>
+          {staffQuery.data && (
+            <span className="text-xs text-slate-500 tabular-nums">
+              {staffQuery.data.length} {staffQuery.data.length === 1 ? "member" : "members"}
+            </span>
+          )}
+        </div>
         <p className="text-xs text-slate-500">
           Create a staff account for your shop. Staff may handle inbox, CRM and orders; owner settings remain restricted. No invitation email is sent.
         </p>
         
-        <Card className="p-4 bg-white border border-slate-200/80 rounded-2xl shadow-sm space-y-3">
+        <Card className="p-4 bg-white border border-slate-200/80 rounded-2xl shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row gap-2.5">
             <Input 
+              aria-label="Staff email"
               placeholder="Staff Email (e.g. staff@shop.com)" 
               value={staffEmail}
               onChange={(e) => setStaffEmail(e.target.value)}
               className="flex-1 text-xs"
             />
             <Input 
+              aria-label="Staff account password"
               type="password"
               placeholder="Staff account password"
               value={staffPassword}
@@ -306,6 +482,197 @@ function SettingsForm({ settings, refresh }: { settings: Settings; refresh: () =
               {isInviting ? "Creating..." : "Create staff account"}
             </Button>
           </div>
+
+          <div className="border-t border-slate-100 pt-3">
+            {staffQuery.loading && !staffQuery.data ? (
+              <div role="status" className="flex items-center gap-2 py-3 text-xs text-slate-500">
+                <RefreshCw size={14} className="animate-spin text-[#1B38A6]" />
+                Loading shop staff accounts...
+              </div>
+            ) : staffQuery.error ? (
+              <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200/80 bg-rose-50/60 px-3.5 py-2.5 text-xs text-rose-700">
+                <span>{staffQuery.error}</span>
+                <Button variant="secondary" type="button" className="h-8 min-h-8 text-xs px-3" onClick={staffQuery.refresh}>
+                  Retry
+                </Button>
+              </div>
+            ) : !staffQuery.data || staffQuery.data.length === 0 ? (
+              <p className="py-2 text-xs text-slate-500">
+                No staff accounts are assigned to this shop yet.
+              </p>
+            ) : (
+              <ul className="divide-y divide-slate-100" aria-label="Shop staff accounts">
+                {staffQuery.data.map((staff) => {
+                  const isUpdating = togglingStaffId === staff.id;
+                  return (
+                    <li
+                      key={staff.id}
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="truncate text-xs font-semibold text-[#0F172A]">
+                            {staff.email}
+                          </span>
+                          <Badge
+                            variant={staff.is_active ? "success" : "destructive"}
+                            className="text-[10px]"
+                          >
+                            {staff.is_active ? "Active" : "Suspended"}
+                          </Badge>
+                        </div>
+                        {staff.created_at && (
+                          <p className="text-[11px] text-slate-500 mt-0.5">
+                            Added {new Date(staff.created_at).toLocaleDateString()}
+                          </p>
+                        )}
+                      </div>
+                      <Button
+                        type="button"
+                        variant={staff.is_active ? "destructive" : "secondary"}
+                        className="h-8 min-h-8 text-xs px-3 shrink-0"
+                        disabled={isUpdating}
+                        onClick={() => handleToggleStaff(staff)}
+                      >
+                        {isUpdating
+                          ? "Updating..."
+                          : staff.is_active
+                            ? "Suspend"
+                            : "Reactivate"}
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </Card>
+      </div>
+
+      {/* Account Security */}
+      <div className="space-y-3 pt-6 border-t border-slate-200/80">
+        <h2 className="text-sm font-semibold text-slate-600 flex items-center gap-2">
+          <Lock size={14} className="text-[#1B38A6]" /> Account Security
+        </h2>
+        <Card className="bg-white border border-slate-200/80 rounded-2xl shadow-sm divide-y divide-slate-100">
+          {/* Email Verification */}
+          <div className="p-5 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0F172A]">
+                    <Mail size={14} className="text-slate-500" aria-hidden="true" />
+                    Email verification
+                  </span>
+                  {profileQuery.loading && !profileQuery.data ? (
+                    <Badge variant="neutral" className="text-[10px]">Checking...</Badge>
+                  ) : (
+                    <Badge
+                      variant={emailVerified ? "success" : "warning"}
+                      className="text-[10px]"
+                    >
+                      {emailVerified ? "Verified" : "Unverified"}
+                    </Badge>
+                  )}
+                </div>
+                <p className="text-xs text-slate-500 truncate">
+                  {accountEmail || "Signed-in account email"}
+                  {emailVerified
+                    ? " — confirmed for account recovery and notifications."
+                    : " — verify your address to keep account recovery up to date."}
+                </p>
+              </div>
+              {!emailVerified && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="text-xs h-9 px-4 shrink-0"
+                  disabled={isRequestingVerify}
+                  onClick={handleRequestEmailVerification}
+                >
+                  {isRequestingVerify ? "Sending..." : "Send verification email"}
+                </Button>
+              )}
+            </div>
+
+            {verifyFeedback && (
+              <p
+                role={verifyFeedback.tone === "error" ? "alert" : "status"}
+                className={`rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${
+                  verifyFeedback.tone === "success"
+                    ? "border-emerald-200/80 bg-emerald-50/70 text-emerald-800"
+                    : verifyFeedback.tone === "warning"
+                      ? "border-amber-200/90 bg-amber-50/80 text-amber-900"
+                      : "border-rose-200/80 bg-rose-50/70 text-rose-800"
+                }`}
+              >
+                {verifyFeedback.text}
+              </p>
+            )}
+          </div>
+
+          {/* Change Password */}
+          <form onSubmit={handleChangePassword} className="p-5 space-y-4">
+            <div>
+              <h3 className="text-sm font-bold text-[#0F172A]">Change password</h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Updating your password immediately revokes all active sessions and returns you to sign in.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label className="space-y-1 text-xs font-semibold text-slate-700">
+                Current password
+                <Input
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder="Current password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  required
+                  className="text-xs"
+                />
+              </label>
+              <label className="space-y-1 text-xs font-semibold text-slate-700">
+                New password
+                <Input
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="8+ chars, 1 number, 1 symbol"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                  className="text-xs"
+                />
+              </label>
+              <label className="space-y-1 text-xs font-semibold text-slate-700">
+                Confirm new password
+                <Input
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="Re-enter new password"
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  required
+                  className="text-xs"
+                />
+              </label>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p className="text-[11px] text-slate-500">
+                Must be 8+ characters with at least 1 letter, 1 number, and 1 special character (@$!%*#?&).
+              </p>
+              <Button
+                type="submit"
+                variant="dark"
+                className="text-xs h-9 px-4 shrink-0"
+                disabled={isChangingPassword}
+              >
+                {isChangingPassword ? "Updating..." : "Update password"}
+              </Button>
+            </div>
+          </form>
         </Card>
       </div>
 

@@ -1,58 +1,5 @@
 import type { LandingLang } from "./types";
 
-export interface HeadingToken {
-  text: string;
-  accent?: boolean;
-}
-
-export interface KineticStep {
-  number: string;
-  title: string;
-  detail: string;
-}
-
-export interface WallProductCard {
-  kind: "product";
-  id: string;
-  image: string;
-  alt: string;
-  name: string;
-  variant: string;
-  price: string;
-  stock: string;
-}
-
-export interface WallChatCard {
-  kind: "chat";
-  id: string;
-  handle: string;
-  message: string;
-  isKhmer: boolean;
-  meta: string;
-}
-
-export interface WallKhqrCard {
-  kind: "khqr";
-  id: string;
-  orderCode: string;
-  amount: string;
-  format: string;
-  note: string;
-}
-
-export type WallCardItem = WallProductCard | WallChatCard | WallKhqrCard;
-
-export interface KineticWallCopy {
-  chapterTag: string;
-  headingTokens: readonly HeadingToken[];
-  subtitle: string;
-  hoverHint: string;
-  stepsLabel: string;
-  steps: readonly KineticStep[];
-  columnA: readonly WallCardItem[];
-  columnB: readonly WallCardItem[];
-}
-
 export interface FaqItem {
   id: string;
   question: string;
@@ -96,238 +43,13 @@ export interface LandingSectionsCopy {
   };
 }
 
-export const KINETIC_WALL_COPY: Record<LandingLang, KineticWallCopy> = {
-  en: {
-    chapterTag: "05 · Your Real Catalog",
-    headingTokens: [
-      { text: "Start" },
-      { text: "with" },
-      { text: "your" },
-      { text: "real" },
-      { text: "(catalog)", accent: true },
-    ],
-    subtitle:
-      "Keep your photos, prices, sizes, and store rules in one calm place so every buyer reply matches what is actually on your shelf.",
-    hoverHint: "Hover to pause",
-    stepsLabel: "How TokoAI works",
-    steps: [
-      {
-        number: "01",
-        title: "Add your products & store rules",
-        detail:
-          "Save your real photos, prices, sizes, stock counts, and Phnom Penh delivery fees once so replies stay accurate.",
-      },
-      {
-        number: "02",
-        title: "Reply in natural Khmer & Khmeringlish",
-        detail:
-          "Buyers ask however they normally text in chat, and TokoAI answers in polite, everyday spoken Khmer.",
-      },
-      {
-        number: "03",
-        title: "Prepare Bakong KHQR & pause anytime",
-        detail:
-          "Draft clean order slips with KHQR details ready to verify, and switch any thread to manual staff replies in one tap.",
-      },
-    ],
-    columnA: [
-      {
-        kind: "product",
-        id: "tote",
-        image: "/images/landing/canvas-tote.png",
-        alt: "Heavy Canvas Tote in Natural Ecru",
-        name: "Heavy Canvas Tote",
-        variant: "Natural Ecru",
-        price: "$14",
-        stock: "9 in stock",
-      },
-      {
-        kind: "chat",
-        id: "dm-en-1",
-        handle: "@dara_khm",
-        message: "Bong denim indigo mean size 32 ot? tlai ponman?",
-        isKhmer: false,
-        meta: "Catalog match · $28",
-      },
-      {
-        kind: "product",
-        id: "jacket",
-        image: "/images/landing/work-jacket.png",
-        alt: "Minimalist Work Jacket in Olive Twill",
-        name: "Minimalist Work Jacket",
-        variant: "Olive Twill",
-        price: "$42",
-        stock: "4 left",
-      },
-      {
-        kind: "product",
-        id: "tee",
-        image: "/images/landing/streetwear-tee.png",
-        alt: "Oversized Heavy Tee in Black",
-        name: "Oversized Heavy Tee",
-        variant: "Black · Size L",
-        price: "$18",
-        stock: "7 left",
-      },
-    ],
-    columnB: [
-      {
-        kind: "product",
-        id: "denim",
-        image: "/images/landing/relaxed-denim.png",
-        alt: "Relaxed Indigo Denim straight cut jeans",
-        name: "Relaxed Indigo Denim",
-        variant: "Indigo · Size 32",
-        price: "$28",
-        stock: "6 left",
-      },
-      {
-        kind: "khqr",
-        id: "khqr-1",
-        orderCode: "Order #TK-4108",
-        amount: "$28.00 USD",
-        format: "Bakong KHQR",
-        note: "You confirm real bank receipt",
-      },
-      {
-        kind: "product",
-        id: "sneaker",
-        image: "/images/landing/minimal-sneaker.png",
-        alt: "Court Low Sneaker in Chalk",
-        name: "Court Low Sneaker",
-        variant: "Chalk",
-        price: "$48",
-        stock: "5 left",
-      },
-      {
-        kind: "chat",
-        id: "dm-kh-1",
-        handle: "@nita_pp",
-        message: "យកកាបូប Ecru ១ ផ្ញើមកផ្លូវ ២០០៤",
-        isKhmer: true,
-        meta: "Order slip drafted",
-      },
-    ],
-  },
-  kh: {
-    chapterTag: "០៥ · បញ្ជីទំនិញពិតរបស់ហាង",
-    headingTokens: [
-      { text: "ចាប់ផ្តើមពី" },
-      { text: "បញ្ជីទំនិញពិត" },
-      { text: "(របស់ហាង)", accent: true },
-    ],
-    subtitle:
-      "រក្សាទុករូបភាព តម្លៃ ទំហំ និងលក្ខខណ្ឌហាងនៅកន្លែងតែមួយ ដើម្បីឱ្យរាល់ការឆ្លើយសារត្រូវតាមទំនិញពិតដែលមានក្នុងហាង។",
-    hoverHint: "ដាក់ម៉ៅលើដើម្បីផ្អាក",
-    stepsLabel: "របៀបដំណើរការ TokoAI",
-    steps: [
-      {
-        number: "01",
-        title: "បញ្ចូលទំនិញ និងលក្ខខណ្ឌហាង",
-        detail:
-          "ដាក់រូបភាព តម្លៃពិត ទំហំ ចំនួនស្តុក និងថ្លៃដឹកក្នុងភ្នំពេញម្តង ដើម្បីឱ្យការឆ្លើយសារត្រឹមត្រូវជានិច្ច។",
-      },
-      {
-        number: "02",
-        title: "ឆ្លើយជាខ្មែរធម្មជាតិ និងខ្មែរឡាតាំង",
-        detail:
-          "ភ្ញៀវសរសេរសួររបៀបណាក៏យល់ ហើយ TokoAI ឆ្លើយតបវិញជាភាសាខ្មែរនិយាយធម្មតា រួសរាយដូចអ្នកលក់ផ្ទាល់។",
-      },
-      {
-        number: "03",
-        title: "រៀបចំ Bakong KHQR និងផ្អាកបានគ្រប់ពេល",
-        detail:
-          "រៀបចំបង្កាន់ដៃកម្ម៉ង់ជាមួយព័ត៌មាន KHQR រួចរាល់ ហើយផ្អាក AI ដើម្បីឱ្យបុគ្គលិកឆ្លើយផ្ទាល់ដោយចុចតែម្តង។",
-      },
-    ],
-    columnA: [
-      {
-        kind: "product",
-        id: "tote",
-        image: "/images/landing/canvas-tote.png",
-        alt: "កាបូបក្រណាត់ Heavy Canvas Tote",
-        name: "Heavy Canvas Tote",
-        variant: "ពណ៌ Ecru",
-        price: "$14",
-        stock: "នៅសល់ ៩",
-      },
-      {
-        kind: "chat",
-        id: "dm-en-1",
-        handle: "@dara_khm",
-        message: "Bong denim indigo mean size 32 ot? tlai ponman?",
-        isKhmer: false,
-        meta: "ផ្ទៀងផ្ទាត់ស្តុក · $28",
-      },
-      {
-        kind: "product",
-        id: "jacket",
-        image: "/images/landing/work-jacket.png",
-        alt: "អាវក្រៅ Minimalist Work Jacket ពណ៌អូលីវ",
-        name: "Minimalist Work Jacket",
-        variant: "ពណ៌អូលីវ",
-        price: "$42",
-        stock: "នៅសល់ ៤",
-      },
-      {
-        kind: "product",
-        id: "tee",
-        image: "/images/landing/streetwear-tee.png",
-        alt: "អាវយឺតខ្មៅ Oversized Heavy Tee",
-        name: "Oversized Heavy Tee",
-        variant: "ពណ៌ខ្មៅ · L",
-        price: "$18",
-        stock: "នៅសល់ ៧",
-      },
-    ],
-    columnB: [
-      {
-        kind: "product",
-        id: "denim",
-        image: "/images/landing/relaxed-denim.png",
-        alt: "ខោខូវប៊យ Relaxed Indigo Denim",
-        name: "Relaxed Indigo Denim",
-        variant: "ពណ៌ Indigo · 32",
-        price: "$28",
-        stock: "នៅសល់ ៦",
-      },
-      {
-        kind: "khqr",
-        id: "khqr-1",
-        orderCode: "កម្ម៉ង់ #TK-4108",
-        amount: "$28.00 USD",
-        format: "Bakong KHQR",
-        note: "បងពិនិត្យប្រាក់ចូលធនាគារផ្ទាល់",
-      },
-      {
-        kind: "product",
-        id: "sneaker",
-        image: "/images/landing/minimal-sneaker.png",
-        alt: "ស្បែកជើង Court Low Sneaker ពណ៌ Chalk",
-        name: "Court Low Sneaker",
-        variant: "ពណ៌ Chalk",
-        price: "$48",
-        stock: "នៅសល់ ៥",
-      },
-      {
-        kind: "chat",
-        id: "dm-kh-1",
-        handle: "@nita_pp",
-        message: "យកកាបូប Ecru ១ ផ្ញើមកផ្លូវ ២០០៤",
-        isKhmer: true,
-        meta: "បានកត់ត្រាបង្កាន់ដៃ",
-      },
-    ],
-  },
-};
-
 export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
   en: {
     faqs: {
-      indexLabel: "07 / Questions",
+      indexLabel: "04 / Questions",
       headingLine1: "Clear answers",
       headingLine2Prefix: "before you ",
-      headingAccent: "(start)",
+      headingAccent: "start.",
       headingSuffix: "",
       subtitle:
         "Simple, honest answers about how TokoAI helps any Cambodian business sell on Facebook, TikTok, Instagram & Telegram — and what is open right now during Early Access.",
@@ -388,9 +110,9 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
         "Bakong KHQR",
         "1-Tap Takeover",
       ],
-      headingLine1: "Stop losing sales",
-      headingLine2Prefix: "while you ",
-      headingAccent: "(sleep)",
+      headingLine1: "Ready for your",
+      headingLine2Prefix: "next ",
+      headingAccent: "buyer.",
       headingSuffix: "",
       subtitle:
         "Whatever your business sells — add your products or services once, test your 24/7 Khmer sales helper across Facebook, TikTok, Instagram & Telegram, and stay in full control of every payment.",
@@ -400,8 +122,8 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
     footer: {
       navLabel: "Footer",
       links: {
-        walkthrough: "How it works",
-        howItWorks: "Your day",
+        walkthrough: "AI agent",
+        howItWorks: "SaaS system",
         liveTrace: "Try it live",
         faqs: "FAQs",
         signIn: "Sign in",
@@ -416,10 +138,10 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
   },
   kh: {
     faqs: {
-      indexLabel: "០៧ / សំណួរញឹកញាប់",
-      headingLine1: "ចម្លើយងាយយល់",
-      headingLine2Prefix: "មុនពេលបង ",
-      headingAccent: "(ចាប់ផ្តើម)",
+      indexLabel: "០៤ / សំណួរញឹកញាប់",
+      headingLine1: "ចម្លើយច្បាស់លាស់",
+      headingLine2Prefix: "មុនពេលបង",
+      headingAccent: "ចាប់ផ្តើម",
       headingSuffix: "",
       subtitle:
         "ចម្លើយត្រង់ៗអំពីរបៀបដែល TokoAI ជួយលក់ឱ្យគ្រប់អាជីវកម្មនៅកម្ពុជាលើ Facebook, TikTok, Instagram និង Telegram ព្រមទាំងអ្វីដែលបងអាចសាកល្បងបានក្នុងដំណាក់កាល Early Access។",
@@ -480,10 +202,10 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
         "Bakong KHQR",
         "ផ្អាក AI ដោយចុចម្តង",
       ],
-      headingLine1: "ឈប់បាត់ភ្ញៀវ",
-      headingLine2Prefix: "ពេលបង ",
-      headingAccent: "(សម្រាក)",
-      headingSuffix: "",
+      headingLine1: "រួចរាល់សម្រាប់",
+      headingLine2Prefix: "",
+      headingAccent: "ភ្ញៀវបន្ទាប់",
+      headingSuffix: "របស់បង។",
       subtitle:
         "មិនថាបងលក់អ្វី ឬផ្តល់សេវាអ្វីទេ — បញ្ចូលបញ្ជីមុខទំនិញម្តង សាកល្បងអ្នកជួយលក់ ២៤ ម៉ោងលើ Facebook, TikTok, Instagram និង Telegram ហើយបងនៅតែជាអ្នកពិនិត្យលុយផ្ទាល់ជានិច្ច។",
       primaryCta: "ចុះឈ្មោះប្រើសាកល្បង",
@@ -492,8 +214,8 @@ export const LANDING_SECTIONS_COPY: Record<LandingLang, LandingSectionsCopy> = {
     footer: {
       navLabel: "តំណភ្ជាប់ខាងក្រោម",
       links: {
-        walkthrough: "របៀបដំណើរការ",
-        howItWorks: "ជីវិតលក់ដូរ",
+        walkthrough: "ជំនួយការ AI",
+        howItWorks: "ប្រព័ន្ធ SaaS",
         liveTrace: "សាកល្បងផ្ទាល់",
         faqs: "សំណួរញឹកញាប់",
         signIn: "ចូលគណនី",

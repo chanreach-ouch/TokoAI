@@ -29,6 +29,25 @@ class Settings(BaseSettings):
     BAKONG_MERCHANT_ID: str = ""
     BAKONG_ACCOUNT_NAME: str = "TOKOAI STORE"
 
+    # Pluggable Email Delivery (disabled by default locally; no fabricated sends)
+    EMAIL_PROVIDER: Literal["disabled", "resend", "smtp"] = "disabled"
+    EMAIL_FROM: str = "no-reply@tokoai.kh"
+    RESEND_API_KEY: SecretStr | None = None
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USERNAME: str = ""
+    SMTP_PASSWORD: SecretStr | None = None
+    SMTP_USE_TLS: bool = True
+
+    # SaaS Subscription Billing (Bakong KHQR invoice + optional Stripe Checkout)
+    TOKOAI_BILLING_BAKONG_ID: str = ""
+    TOKOAI_BILLING_ACCOUNT_NAME: str = "TOKOAI CAMBODIA"
+    STRIPE_SECRET_KEY: SecretStr | None = None
+    STRIPE_WEBHOOK_SECRET: SecretStr | None = None
+    STRIPE_PRICE_STARTER: str = ""
+    STRIPE_PRICE_PRO: str = ""
+    STRIPE_PRICE_ENTERPRISE: str = ""
+
     model_config = SettingsConfigDict(env_file=None if os.getenv("APP_ENV") in {"production", "staging"} or os.getenv("TOKOAI_NO_DOTENV") == "1" else ".env", extra="ignore", hide_input_in_errors=True,
         secrets_dir=os.getenv("TOKOAI_SECRETS_DIR") or None)
 
