@@ -89,16 +89,48 @@ async def initialize():
     return {"head": "20261119_0007", "tables": 22, "synthetic_owners": 2, "synthetic_shops": 2, "ai_paused": True, "initial_regression_public_empty": True, "external_python_network_denied": True}
 
 
+async def validate_client_target():
+    # No initialization/seed/migration in this second runner. The first runner
+    # already owns this fresh server; tests use only new retained test schemas.
+    if (os.environ.get("APP_ENV") != "test" or not sitecustomize.INSTALLED
+            or os.environ.get("TOKOAI_SYNTHETIC_ONLY") != "1"
+            or os.environ.get("TOKOAI_KEEP_TEST_SCHEMAS") != "1"
+            or Path(".env").exists()):
+        raise RuntimeError("Client runner requires isolated synthetic scope")
+    url = make_url(os.environ["TOKOAI_TEST_POSTGRES_URL"])
+    if (url.host != "127.0.0.1" or url.database != "tokoai_payment_test"
+            or url.username != "fixture_admin" or not url.password):
+        raise RuntimeError("Client runner target is not the fresh regression server")
+    c = await asyncpg.connect(url.set(drivername="postgresql").render_as_string(hide_password=False))
+    try:
+        if (await c.fetchval("SELECT host(inet_server_addr())") != os.environ["TOKOAI_CI_PG_IP"]
+                or await c.fetchval("SELECT count(*) FROM pg_tables WHERE schemaname='public'") != 0):
+            raise RuntimeError("Client runner identity or empty-public check failed")
+    finally:
+        await c.close()
+    return {"head": "20261119_0007", "initialization_by_client_runner": False}
+
+
 def main():
     RESULTS.mkdir(exist_ok=True)
-    summary = asyncio.run(initialize())
-    command([sys.executable, "-m", "pip", "check"], "pip-check.log")
+    if sys.argv[1:] not in ([], ["--clients"]):
+        raise RuntimeError("Unsupported synthetic runner arguments")
+    clients = sys.argv[1:] == ["--clients"]
+    summary = asyncio.run(validate_client_target() if clients else initialize())
+    from dependency_integrity import check
+    summary["runtime_dependencies"] = check()
+    if not clients:
+        from native_probe import main as native_check
+        summary["native"] = native_check()
     sources = [*Path("app").rglob("*.py"), *Path("alembic").rglob("*.py"), *Path("tests").rglob("*.py"), *Path("scripts/ci").rglob("*.py")]
     for path in sources:
         ast.parse(path.read_bytes(), filename=str(path))
     summary["syntax_files"] = len(sources)
-    assert subprocess.check_output(["pg_dump", "--version"], text=True).split()[2].startswith("16.")
-    run = subprocess.run([sys.executable, "-m", "pytest", "tests/", "-v", "-p", "no:cacheprovider", "--junitxml=/app/.venv/pytest.xml"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if clients:
+        for tool in ("pg_dump", "pg_restore"):
+            assert subprocess.check_output([tool, "--version"], text=True).split()[2].startswith("16.")
+    selection = ["tests/test_backup_rehearsal.py"] if clients else ["tests/", "--ignore=tests/test_backup_rehearsal.py"]
+    run = subprocess.run([sys.executable, "-m", "pytest", *selection, "-v", "-p", "no:cacheprovider", "--junitxml=/app/.venv/pytest.xml"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     (RESULTS / "pytest-private.log").write_bytes(run.stdout)
     tree = ET.parse(RESULTS / "pytest.xml")
     suites = list(tree.getroot().iter("testsuite"))

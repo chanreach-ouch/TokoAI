@@ -59,7 +59,7 @@ def main():
         prepared = subprocess.run([sys.executable, str(ROOT / "scripts/prepare_infra_test.py")], cwd=root, env=env, capture_output=True, check=True)
         state["secrets"] = str((root / prepared.stdout.decode().strip()).resolve())
         # Pin test data images; bind no application/data host ports.
-        (target / "runtime-pins.yml").write_text("services:\n  postgres:\n    image: " + PINS["postgres"] + "\n  redis:\n    image: " + PINS["redis"] + "\n")
+        (target / "runtime-pins.yml").write_text("services:\n  postgres:\n    image: " + state["project"] + "-postgres\n  redis:\n    image: " + state["project"] + "-redis\n")
         print("Private rehearsal state: " + str(path), flush=True)
     def save():
         if args.phase != "stop":
@@ -67,7 +67,7 @@ def main():
 
     save()
     target = root / "context"
-    environment = {**os.environ, "APP_ENV": "test", "TOKOAI_SYNTHETIC_ONLY": "1", "TOKOAI_SECRETS_DIR": state["secrets"], "POSTGRES_USER": "postgres", "POSTGRES_DB": "tokoai_payment_test", "FRONTEND_URL": "http://localhost:3000", "NEXT_PUBLIC_API_URL": "http://localhost:8000/api/v1", "SESSION_COOKIE_SECURE": "false"}
+    environment = {**os.environ, "APP_ENV": "test", "TOKOAI_SYNTHETIC_ONLY": "1", "TOKOAI_SECRETS_DIR": state["secrets"], "POSTGRES_USER": "postgres", "POSTGRES_DB": "tokoai_payment_test", "FRONTEND_URL": "http://localhost:3000", "NEXT_PUBLIC_API_URL": "http://localhost:8000/api/v1", "SESSION_COOKIE_SECURE": "false", "REDIS_MAXMEMORY_BYTES": "67108864", "REDIS_CONTAINER_MEMORY": "128m", "TOKOAI_POSTGRES_IMAGE": state["project"] + "-postgres", "TOKOAI_REDIS_IMAGE": state["project"] + "-redis"}
     base = [*docker.argv, "compose", "--project-name", state["project"], "--env-file", str(Path(state["secrets"]) / "compose.env"), "-f", "docker-compose.yml", "-f", "compose.ci.yml", "-f", "runtime-pins.yml"]
 
     def compose(*argv, timeout=120, log=None):
@@ -117,7 +117,7 @@ def main():
             require_capacity(phase)
             if phase == "build":
                 # Network acquisition belongs only to the explicit build phase.
-                compose("pull", "postgres", "redis", timeout=300, log="data-pull-private.log")
+                compose("build", "postgres", "redis", timeout=1800, log="data-build-private.log")
                 require_capacity("build")
                 compose("build", timeout=1800, log="build-private.log")
             elif phase == "start":

@@ -27,7 +27,17 @@ x-app: &app
 
 services:
   postgres:
-    image: pgvector/pgvector:pg16
+    image: "${TOKOAI_POSTGRES_IMAGE:?Set reviewed PostgreSQL image reference}"
+    build:
+      context: .
+      dockerfile: scripts/ci/candidates/Dockerfile.postgres.alpine
+    user: "70:70"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /var/run/postgresql:rw,nosuid,nodev,uid=70,gid=70,mode=0770,size=16777216
+      - /tmp:rw,nosuid,nodev,uid=70,gid=70,mode=0700,size=268435456
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_DB: ${POSTGRES_DB:-tokoai}
@@ -43,8 +53,17 @@ services:
     stop_grace_period: 60s
     logging: *logging
   redis:
-    image: redis:7.4.12-alpine
-    command: [redis-server, /etc/redis/redis.conf]
+    image: "${TOKOAI_REDIS_IMAGE:?Set reviewed Redis image reference}"
+    build:
+      context: .
+      dockerfile: docs/development/Dockerfile.redis-zlib.proposed
+    user: "999:1000"
+    entrypoint: [redis-server]
+    command: [/etc/redis/redis.conf, --maxmemory, "${REDIS_MAXMEMORY_BYTES:?Set reviewed Redis maxmemory bytes}"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: "${REDIS_CONTAINER_MEMORY:?Set reviewed Redis container memory}"
     configs:
       - {source: redis_config, target: /etc/redis/redis.conf}
     secrets: [redis_acl, redis_health_password]

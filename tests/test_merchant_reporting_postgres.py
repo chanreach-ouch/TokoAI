@@ -63,9 +63,9 @@ async def test_receipts_use_actual_receipt_date_and_never_another_shop(payment_d
     assert sum(day["attested_usd"] for day in report["daily_receipts"]) == 100
     async with sessions() as session:
         shop = (await session.execute(select(Shop).where(Shop.id == shops[0][0]))).scalar_one()
-        ledger = await payment_report(session, shop)
+        ledger = await payment_report(session, shop, now=now)
         assert [r["reference"] for r in ledger["data"]] == ["REPORT-OWN"]
-        assert not (await payment_report(session, shop, skip=1))["data"]
+        assert not (await payment_report(session, shop, skip=1, now=now))["data"]
 
 
 @pytest.mark.parametrize('case', ['matching', 'foreign_shop', 'foreign_channel', 'not_generated'])

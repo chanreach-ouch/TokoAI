@@ -5,9 +5,9 @@
   "scope": "Consolidated register; inherited gates remain authoritative and unchanged.",
   "protected_sources": {
     "docs/development/batch6-acceptance.json": "6e2c7b50d6e1fc294a9f5e4520dcb80578d4a905f0af81260b2e4c4e0efa8280",
-    "docs/development/batch7-acceptance.json": "d32efe80f5462973434073b8aeb5b271ac67567037b37899a388928708a95f20",
-    "docs/development/batch8-acceptance.json": "cf4e318b0998394212c3fb26a4a90cc9d40eb46a1615602e3d8baad8b5432c75",
-    "docs/development/batch9-acceptance.json": "aae08d27d01d3e70740fd4319369ce106458a9d9df93e51fc87eec7afd6dcdc4"
+    "docs/development/batch7-acceptance.json": "07eed9b90dd8a51df70e33679a30679731cc29e1f9e8525bd173099f2ad77ad8",
+    "docs/development/batch8-acceptance.json": "a1a3103ae0dc6cbfdaa251b85733ad912d35bcefdffb2569a1beb8f23c4b183b",
+    "docs/development/batch9-acceptance.json": "e8d64565f115254520f636a1b9949573078f8c93e5b859d7aa5ee2e12f2424f9"
   },
   "entries": [
     {
@@ -717,7 +717,7 @@
       "status": "BLOCKED",
       "safe_next_action": "Obtain approved apps/accounts/contracts and sandbox credentials, prove sender/window/receipt semantics, then separately review live cutover. Do not enable providers from this report.",
       "source_file": "docs/development/batch7-acceptance.json",
-      "source_file_sha256": "d32efe80f5462973434073b8aeb5b271ac67567037b37899a388928708a95f20",
+      "source_file_sha256": "07eed9b90dd8a51df70e33679a30679731cc29e1f9e8525bd173099f2ad77ad8",
       "original_gate": {
         "id": "B7-07",
         "criterion": "Outbound messaging",
@@ -751,7 +751,7 @@
       "status": "BLOCKED",
       "safe_next_action": "Owner selects registered Meta app/eligible Page/Instagram account, optional sandbox bot, approved domains/scopes/routing and TikTok contract; provision secrets outside chat and execute a separate approved sandbox plan.",
       "source_file": "docs/development/batch7-acceptance.json",
-      "source_file_sha256": "d32efe80f5462973434073b8aeb5b271ac67567037b37899a388928708a95f20",
+      "source_file_sha256": "07eed9b90dd8a51df70e33679a30679731cc29e1f9e8525bd173099f2ad77ad8",
       "original_gate": {
         "id": "B7-16",
         "criterion": "Provider sandbox verification",
@@ -782,7 +782,7 @@
       "status": "BLOCKED",
       "safe_next_action": "Obtain separately approved live evaluation and independently review actual evidence.",
       "source_file": "docs/development/batch8-acceptance.json",
-      "source_file_sha256": "cf4e318b0998394212c3fb26a4a90cc9d40eb46a1615602e3d8baad8b5432c75",
+      "source_file_sha256": "a1a3103ae0dc6cbfdaa251b85733ad912d35bcefdffb2569a1beb8f23c4b183b",
       "original_gate": {
         "id": "B8-17",
         "area": "Live-model evaluation, if approved and available",
@@ -823,7 +823,7 @@
       "status": "BLOCKED",
       "safe_next_action": "Separate explicit pilot approval, consent, provider/model/operations gates and reviewed rollback/support/retention plan are required.",
       "source_file": "docs/development/batch9-acceptance.json",
-      "source_file_sha256": "aae08d27d01d3e70740fd4319369ce106458a9d9df93e51fc87eec7afd6dcdc4",
+      "source_file_sha256": "e8d64565f115254520f636a1b9949573078f8c93e5b859d7aa5ee2e12f2424f9",
       "original_gate": {
         "id": "B9-18",
         "criterion": "Real merchant pilot",

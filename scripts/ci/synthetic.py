@@ -173,9 +173,15 @@ def main():
     try:
         assert prefix + "-private" not in docker.call("network", "ls", "--format", "{{.Name}}").decode().splitlines()
         build_context = context(root)
-        for image in (PINS["postgres"], PINS["redis"]):
-            docker.call("image", "inspect", image) if subprocess.run([*docker.argv, "image", "inspect", image], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0 else docker.call("pull", image, timeout=300)
-        for name, recipe, extra in (("backend", "Dockerfile.backend", []), ("tests", "Dockerfile.ci", ["--build-arg", "BACKEND_IMAGE=" + prefix + "-backend:test"])):
+        # Build fresh private data images from the reviewed immutable recipes.
+        for role, recipe in (("postgres", "scripts/ci/candidates/Dockerfile.postgres.alpine"), ("redis", "docs/development/Dockerfile.redis-zlib.proposed")):
+            with (root / ("build-" + role + ".log")).open("wb") as log:
+                built = subprocess.run([*docker.argv, "build", "--label", LABEL + "=" + run_id,
+                    "--label", "io.tokoai.synthetic.only=true", "--label", "io.tokoai.source.recipe.sha256=" + hashlib.sha256((build_context / recipe).read_bytes()).hexdigest(),
+                    "-t", prefix + "-" + role + ":test", "-f", str(build_context / recipe), str(build_context)], stdout=log, stderr=subprocess.STDOUT)
+            if built.returncode:
+                raise RuntimeError("Synthetic data image build failed; private evidence retained")
+        for name, recipe, extra in (("backend", "Dockerfile.backend", []), ("tests", "Dockerfile.ci", ["--target", "tests", "--build-arg", "BACKEND_IMAGE=" + prefix + "-backend:test", "--build-arg", "PG_IMAGE=" + prefix + "-postgres:test"]), ("clients", "Dockerfile.ci", ["--target", "pgclients", "--build-arg", "BACKEND_IMAGE=" + prefix + "-backend:test", "--build-arg", "PG_IMAGE=" + prefix + "-postgres:test"])):
             with (root / ("build-" + name + ".log")).open("wb") as log:
                 run = subprocess.run([*docker.argv, "build", "--label", LABEL + "=" + run_id, "-t", prefix + "-" + name + ":test", "-f", str(build_context / recipe), *extra, str(build_context)], stdout=log, stderr=subprocess.STDOUT)
             if run.returncode:
@@ -183,7 +189,7 @@ def main():
         # Mandatory persistence regression, using our built client image rather
         # than a workstation-only tag or a second dependency installation.
         backend_id = json.loads(docker.call("image", "inspect", prefix + "-backend:test"))[0]["Id"]
-        replay_args = [sys.executable, str(ROOT / "scripts/ci/redis_replay.py"), "--case", "fixed", "--backend-image", backend_id]
+        replay_args = [sys.executable, str(ROOT / "scripts/ci/redis_replay.py"), "--case", "fixed", "--backend-image", backend_id, "--redis-image", json.loads(docker.call("image", "inspect", prefix + "-redis:test"))[0]["Id"]]
         if args.context:
             replay_args += ["--context", args.context]
         with (root / "redis-replay-private.log").open("wb") as log:
@@ -204,9 +210,9 @@ def main():
             if os.name != "nt":
                 (root / name).chmod(0o444)
         safe = ["--restart=no", "--security-opt=no-new-privileges:true", "--log-driver=none", *labels]
-        state["postgres"] = docker.call("create", "--name", prefix + "-postgres", *safe, "--network", prefix + "-private", "--network-alias", "postgres", "--memory=512m", "--pids-limit=128", "--mount", "type=volume,src=" + state["volumes"][0] + ",dst=/var/lib/postgresql/data", "--mount", "type=bind,src=" + str(root / "pg-password") + ",dst=/run/secrets/pg-password,readonly", "-e", "POSTGRES_USER=fixture_admin", "-e", "POSTGRES_DB=tokoai_payment_test", "-e", "POSTGRES_PASSWORD_FILE=/run/secrets/pg-password", "-e", "POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 --auth-local=scram-sha-256", PINS["postgres"], "postgres", "-c", "max_wal_size=256MB", "-c", "min_wal_size=64MB", "-c", "shared_buffers=64MB").decode().strip()
+        state["postgres"] = docker.call("create", "--name", prefix + "-postgres", *safe, "--user=70:70", "--read-only", "--cap-drop=ALL", "--tmpfs", "/var/run/postgresql:rw,nosuid,nodev,uid=70,gid=70,mode=0770,size=16777216", "--tmpfs", "/tmp:rw,nosuid,nodev,uid=70,gid=70,mode=0700,size=268435456", "--network", prefix + "-private", "--network-alias", "postgres", "--memory=512m", "--pids-limit=128", "--mount", "type=volume,src=" + state["volumes"][0] + ",dst=/var/lib/postgresql/data", "--mount", "type=bind,src=" + str(root / "pg-password") + ",dst=/run/secrets/pg-password,readonly", "-e", "POSTGRES_USER=fixture_admin", "-e", "POSTGRES_DB=tokoai_payment_test", "-e", "POSTGRES_PASSWORD_FILE=/run/secrets/pg-password", "-e", "POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 --auth-local=scram-sha-256", prefix + "-postgres:test", "postgres", "-c", "max_wal_size=256MB", "-c", "min_wal_size=64MB", "-c", "shared_buffers=64MB").decode().strip()
         save()
-        state["redis"] = docker.call("create", "--name", prefix + "-redis", *safe, "--network", "container:" + state["postgres"], "--user=999:1000", "--entrypoint=redis-server", "--read-only", "--cap-drop=ALL", "--memory=128m", "--mount", "type=volume,src=" + state["volumes"][1] + ",dst=/data", "--mount", "type=bind,src=" + str(root / "redis.conf") + ",dst=/run/redis.conf,readonly", PINS["redis"], "/run/redis.conf").decode().strip()
+        state["redis"] = docker.call("create", "--name", prefix + "-redis", *safe, "--network", "container:" + state["postgres"], "--user=999:1000", "--entrypoint=redis-server", "--read-only", "--cap-drop=ALL", "--memory=128m", "--mount", "type=volume,src=" + state["volumes"][1] + ",dst=/data", "--mount", "type=bind,src=" + str(root / "redis.conf") + ",dst=/run/redis.conf,readonly", prefix + "-redis:test", "/run/redis.conf").decode().strip()
         save()
         for role in ("postgres", "redis"):
             owned(docker, state, state[role])
@@ -236,7 +242,25 @@ def main():
             print(json.dumps({k: summary[k] for k in ("head", "tests", "failures", "errors", "skipped", "pytest_exit_code")}))
         state["exit_code"] = run.returncode
         save()
-        return run.returncode
+        if run.returncode:
+            return run.returncode
+        # A stopped first runner cannot leave a stale signal target while the
+        # isolated glibc client runner tests the same newly created server.
+        if owned(docker, state, state["runner"])["State"]["Running"]:
+            raise RuntimeError("Application test runner did not exit")
+        client_results = root / "client-results"
+        client_results.mkdir()
+        if os.name != "nt":
+            client_results.chmod(0o777)
+        state["application_runner"] = state["runner"]
+        state["runner"] = docker.call("create", "--name", prefix + "-client-runner", *safe, "--network", "container:" + state["postgres"], "--read-only", "--cap-drop=ALL", "--memory=1g", "--pids-limit=128", "--tmpfs", "/tmp:rw,nosuid,nodev,mode=1777,size=268435456", "--mount", "type=bind,src=" + str(client_results) + ",dst=/app/.venv", "--env-file", str(env_path), prefix + "-clients:test").decode().strip()
+        save()
+        owned(docker, state, state["runner"])
+        client_run = subprocess.run([*docker.argv, "start", "--attach", state["runner"]], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        (root / "client-runner-private.log").write_bytes(client_run.stdout)
+        state["exit_code"] = client_run.returncode
+        save()
+        return client_run.returncode
     finally:
         stop(docker, state)
         save()

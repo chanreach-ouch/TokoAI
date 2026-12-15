@@ -102,8 +102,8 @@ async def merchant_summary(session, shop, *, now=None):
     }
 
 
-async def payment_report(session, shop, *, skip=0, limit=50):
-    now = datetime.now(timezone.utc)
+async def payment_report(session, shop, *, skip=0, limit=50, now=None):
+    now = now or datetime.now(timezone.utc)
     receipts = receipt_rows(shop.id)
     rows = (await session.execute(select(receipts).where(receipts.c.received_at <= now)
         .order_by(receipts.c.received_at.desc(), receipts.c.order_id.desc()).offset(skip).limit(limit))).mappings().all()
